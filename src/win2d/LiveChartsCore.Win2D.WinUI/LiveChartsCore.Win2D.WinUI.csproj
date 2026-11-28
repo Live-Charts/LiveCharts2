@@ -1,0 +1,54 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+  Experimental: the WinUI controls of the Win2D backend (LiveChartsCore.Win2D). The chart controls,
+  pointer handling and XAML wrappers are the same code the SkiaSharp WinUI package compiles, only the
+  canvas (a Win2D CanvasControl), the paints and the markup extensions differ.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <UseWinUI>true</UseWinUI>
+    <WinUISDKReferences>false</WinUISDKReferences>
+    <RootNamespace>LiveChartsCore.Win2D.WinUI</RootNamespace>
+    <AssemblyName>LiveChartsCore.Win2D.WinUI</AssemblyName>
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsPackable>false</IsPackable>
+    <!-- Directory.Build.props sets HAS_OS_LVC for multi-targeted projects only, TargetFramework is empty when it runs here. -->
+    <DefineConstants>$(DefineConstants);WINUI_LVC;XAML_LVC;HAS_OS_LVC;WIN2D_LVC</DefineConstants>
+    <NoWarn>$(NoWarn);CS1591;NETSDK1206</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.8.250907003" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.26100.7175" />
+    <PackageReference Include="Microsoft.Graphics.Win2D" Version="1.3.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\LiveChartsCore\LiveChartsCore.csproj" />
+    <ProjectReference Include="..\LiveChartsCore.Win2D\LiveChartsCore.Win2D.csproj" />
+    <ProjectReference Include="..\..\..\generators\LiveChartsGenerators\LiveChartsGenerators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <!-- shared with the SkiaSharp views, compiled unchanged -->
+  <ItemGroup>
+    <Compile Include="..\..\skiasharp\_Shared\SourceGenDrawnView.shared.cs" Link="Shared\%(Filename).cs" />
+    <Compile Include="..\..\skiasharp\_Shared\SourceGenChart.*.cs" Link="Shared\%(Filename).cs" />
+    <Compile Include="..\..\skiasharp\_Shared\SourceGenCartesianChart.*.cs" Link="Shared\%(Filename).cs" />
+    <Compile Include="..\..\skiasharp\_Shared\SourceGenPieChart.*.cs" Link="Shared\%(Filename).cs" />
+    <Compile Include="..\..\skiasharp\_Shared\SourceGenPolarChart.*.cs" Link="Shared\%(Filename).cs" />
+    <Compile Include="..\..\skiasharp\_Shared\SourceGenSankeyChart.*.cs" Link="Shared\%(Filename).cs" />
+    <Compile Include="..\..\skiasharp\_Shared\SourceGenTreemapChart.*.cs" Link="Shared\%(Filename).cs" />
+    <Compile Include="..\..\skiasharp\_Shared.WinUI\SourceGenChart.cs" Link="Shared\SourceGenChart.winui.cs" />
+    <Compile Include="..\..\skiasharp\_Shared.WinUI\SourceGenCartesianChart.winui.cs" Link="Shared\%(Filename).cs" />
+    <Compile Include="..\..\skiasharp\_Shared.WinUI\SourceGenPieChart.winui.cs" Link="Shared\%(Filename).cs" />
+    <Compile Include="..\..\skiasharp\_Shared.WinUI\SourceGenPolarChart.winui.cs" Link="Shared\%(Filename).cs" />
+    <Compile Include="..\..\skiasharp\_Shared.WinUI\SourceGenSankeyChart.winui.cs" Link="Shared\%(Filename).cs" />
+    <Compile Include="..\..\skiasharp\_Shared.WinUI\SourceGenTreemapChart.winui.cs" Link="Shared\%(Filename).cs" />
+    <Compile Include="..\..\_Shared.Native\**\*.cs" Link="Native\%(RecursiveDir)%(Filename).cs" />
+  </ItemGroup>
+
+</Project>
