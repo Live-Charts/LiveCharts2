@@ -15,6 +15,8 @@
     <AssemblyName>LiveChartsCore.Win2D</AssemblyName>
     <IsAotCompatible>true</IsAotCompatible>
     <IsPackable>false</IsPackable>
+    <!-- a library builds as AnyCPU, the apps (with a runtime identifier) copy the native Win2D dll -->
+    <Win2DWarnNoPlatform>false</Win2DWarnNoPlatform>
     <!-- compiles the shared chart code as in-memory (image) charts, as LiveChartsCore.SkiaSharpView does -->
     <DefineConstants>$(DefineConstants);SKIA_IMAGE_LVC;WIN2D_LVC</DefineConstants>
     <NoWarn>$(NoWarn);CS1591;NETSDK1206</NoWarn>

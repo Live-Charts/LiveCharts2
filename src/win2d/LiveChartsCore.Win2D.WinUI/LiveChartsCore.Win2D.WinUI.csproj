@@ -16,6 +16,8 @@
     <AssemblyName>LiveChartsCore.Win2D.WinUI</AssemblyName>
     <IsAotCompatible>true</IsAotCompatible>
     <IsPackable>false</IsPackable>
+    <!-- a library builds as AnyCPU, the apps (with a runtime identifier) copy the native Win2D dll -->
+    <Win2DWarnNoPlatform>false</Win2DWarnNoPlatform>
     <!-- Directory.Build.props sets HAS_OS_LVC for multi-targeted projects only, TargetFramework is empty when it runs here. -->
     <DefineConstants>$(DefineConstants);WINUI_LVC;XAML_LVC;HAS_OS_LVC;WIN2D_LVC</DefineConstants>
     <NoWarn>$(NoWarn);CS1591;NETSDK1206</NoWarn>
