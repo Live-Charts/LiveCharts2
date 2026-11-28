@@ -1,0 +1,120 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+  The snapshot tests of the experimental Win2D backend (src/win2d).
+
+  The tests are the ones in ../SnapshotTests, compiled again against the Win2D in-memory charts:
+  the copies (in w2d) replace SKCartesianChart with Win2DCartesianChart and LiveChartsCore.SkiaSharpView
+  with LiveChartsCore.Win2D. Extensions.cs and TestsInitializer.cs are the Win2D versions, and
+  SkiaColorShim.cs gives SKColor and SKColors to the tests. The tests that need SkiaSharp only API are
+  listed in W2DExcludedTest. The baselines are in Snapshots, drawn by the Win2D software renderer.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <Platforms>x64</Platforms>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <EnableMSTestRunner>true</EnableMSTestRunner>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <UseWinUI>true</UseWinUI>
+    <WinUISDKReferences>false</WinUISDKReferences>
+    <DefaultItemExcludes>$(DefaultItemExcludes);w2d\**</DefaultItemExcludes>
+    <NoWarn>$(NoWarn);NETSDK1206;CS0618</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Remove="Snapshots\*.png" />
+    <Content Include="Snapshots\*.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MSTest" Version="4.0.1" />
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.8.250907003" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.26100.7175" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\win2d\LiveChartsCore.Win2D\LiveChartsCore.Win2D.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
+  </ItemGroup>
+
+  <!-- replaced by the Win2D versions in this folder -->
+  <ItemGroup>
+    <W2DExcludedTest Include="Extensions.cs;TestsInitializer.cs" />
+    <!-- maps are not supported by the Win2D backend yet -->
+    <W2DExcludedTest Include="MapsTests.cs" />
+    <!-- SkiaSharp shaders, image filters, path effects and the SKHeatLegend -->
+    <W2DExcludedTest Include="ShadersAndEffectsTests.cs;DropShadowFloorTests.cs;HeatSeriesTests.cs" />
+    <!-- read the pixels with SKImage, or use the SkiaSharp sample ViewModels and a custom SkiaSharp geometry -->
+    <W2DExcludedTest Include="Issue1970Tests.cs;SpecialCasesTests.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <W2DSource Include="..\SnapshotTests\*.cs" Exclude="@(W2DExcludedTest->'..\SnapshotTests\%(Identity)')">
+      <RelPath>%(Filename)%(Extension)</RelPath>
+    </W2DSource>
+  </ItemGroup>
+
+  <UsingTask
+    TaskName="Win2DRewriteTests"
+    TaskFactory="RoslynCodeTaskFactory"
+    AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Sources ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
+      <OutputDir ParameterType="System.String" Required="true" />
+      <Written ParameterType="Microsoft.Build.Framework.ITaskItem[]" Output="true" />
+    </ParameterGroup>
+    <Task>
+      <Code Type="Fragment" Language="cs"><![CDATA[
+var written = new System.Collections.Generic.List<Microsoft.Build.Framework.ITaskItem>();
+foreach (var item in Sources)
+{
+    var relPath = item.GetMetadata("RelPath");
+    var destination = System.IO.Path.GetFullPath(System.IO.Path.Combine(OutputDir, relPath));
+    var text = System.IO.File.ReadAllText(item.ItemSpec)
+        .Replace("LiveChartsCore.SkiaSharpView.SKCharts", "LiveChartsCore.Win2D.InMemory")
+        .Replace("LiveChartsCore.SkiaSharpView", "LiveChartsCore.Win2D")
+        .Replace("InMemorySkiaSharpChart", "InMemoryWin2DChart")
+        .Replace("SKCartesianChart", "Win2DCartesianChart")
+        .Replace("SKPieChart", "Win2DPieChart")
+        .Replace("SKPolarChart", "Win2DPolarChart")
+        .Replace("SKSankeyChart", "Win2DSankeyChart")
+        .Replace("SKTreemapChart", "Win2DTreemapChart")
+        // a SkiaSharp dash effect is a Win2D dash array, both in pixels.
+        .Replace("new DashEffect(", "(float[])(")
+        .Replace("PathEffect = ", "DashArray = ");
+
+    System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(destination));
+    if (!System.IO.File.Exists(destination) || System.IO.File.ReadAllText(destination) != text)
+        System.IO.File.WriteAllText(destination, text);
+
+    written.Add(new Microsoft.Build.Utilities.TaskItem(System.IO.Path.Combine("w2d", relPath)));
+}
+Written = written.ToArray();
+]]></Code>
+    </Task>
+  </UsingTask>
+
+  <Target Name="Win2DRewriteTests" BeforeTargets="PrepareForBuild">
+    <RemoveDir Directories="$(MSBuildProjectDirectory)\w2d" />
+    <Win2DRewriteTests Sources="@(W2DSource)" OutputDir="$(MSBuildProjectDirectory)\w2d">
+      <Output TaskParameter="Written" ItemName="_W2DTests" />
+    </Win2DRewriteTests>
+    <ItemGroup>
+      <Compile Include="@(_W2DTests)" />
+    </ItemGroup>
+  </Target>
+
+</Project>

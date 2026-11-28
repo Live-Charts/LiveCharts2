@@ -10,6 +10,9 @@
       <Platform Project="x64" />
     </Project>
   </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="tests/Win2DSnapshotTests/Win2DSnapshotTests.csproj" />
+  </Folder>
   <Project Path="generators/LiveChartsGenerators/LiveChartsGenerators.csproj" />
   <Project Path="src/LiveChartsCore/LiveChartsCore.csproj" />
   <Project Path="src/win2d/LiveChartsCore.Win2D/LiveChartsCore.Win2D.csproj" />
