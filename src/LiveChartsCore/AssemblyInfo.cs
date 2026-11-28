@@ -36,6 +36,7 @@ using System.Reflection;
 
 [assembly: InternalsVisibleTo("CoreTests")]
 [assembly: InternalsVisibleTo("SnapshotTests")]
+[assembly: InternalsVisibleTo("Win2DSnapshotTests")]
 [assembly: InternalsVisibleTo("Benchmarks")]
 [assembly: InternalsVisibleTo("LiveChartsCore.SkiaSharpView")]
 [assembly: InternalsVisibleTo("LiveChartsCore.Behaviours")]
