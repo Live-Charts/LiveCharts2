@@ -2,7 +2,7 @@ name: "Run tests"
 description: "Runs the specified tests using ui or core tests"
 inputs:
   test-type:
-    description: 'The type of tests to run (factos, factos-android, factos-ios, core, snapshot, console or generator)'
+    description: 'The type of tests to run (factos, factos-android, factos-ios, core, snapshot, win2d-snapshot, console or generator)'
     required: true
   id:
     description: "Identifier for the test target"
@@ -158,6 +158,15 @@ runs:
         shell: pwsh
         command: dotnet-coverage collect "dotnet run --project tests/SnapshotTests/SnapshotTests.csproj -c Release --report-trx" -o snapshot.coverage
 
+    - name: Run Win2D snapshot tests
+      uses: nick-fields/retry@v3.0.2
+      if : ${{ inputs.test-type == 'win2d-snapshot' }}
+      with:
+        timeout_minutes: 8
+        max_attempts: 3
+        shell: pwsh
+        command: dotnet run --project tests/Win2DSnapshotTests/Win2DSnapshotTests.csproj -c Release -p:Platform=x64 --report-trx
+
     # NOTE: not wrapping in `dotnet-coverage collect` like core/snapshot do — for some
     # reason the parent `Install Coverage Tools` step runs for test-snapshot but gets
     # silently skipped for test-console (same composite action, same commit), so the
@@ -194,6 +203,14 @@ runs:
       with:
         name: snapshots-new
         path: tests/SnapshotTests/bin/Release/net10.0/SnapshotsNew/**/*
+        overwrite: true
+
+    - name: Upload Win2D snapshot diffs
+      if: failure() && inputs.test-type == 'win2d-snapshot'
+      uses: actions/upload-artifact@v6.0.0
+      with:
+        name: win2d-snapshot-diffs
+        path: tests/Win2DSnapshotTests/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/SnapshotsDiff/**/*
         overwrite: true
 
     - name: Upload coverage results

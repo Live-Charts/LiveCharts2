@@ -144,6 +144,21 @@ jobs:
           livecharts-suffix: ${{ needs.prepare.outputs.suffix }}
           test-type: snapshot
 
+  test-win2d-snapshot:
+    runs-on: windows-2025
+    needs: [prepare]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.0.1
+
+      - name: Run tests
+        uses: ./.github/actions/run-tests
+        with:
+          id: win2d-snapshot
+          test-id: win2d-snapshot
+          livecharts-suffix: ${{ needs.prepare.outputs.suffix }}
+          test-type: win2d-snapshot
+
   test-console:
     runs-on: windows-2025
     needs: [prepare]
@@ -298,6 +313,7 @@ jobs:
             tf: net10.0-windows10.0.19041.0
             workloads: maui
           - id: winui
+          - id: winui-win2d
           - id: winforms-net10
           - id: winforms-net10w19041
           - id: winforms-net462
