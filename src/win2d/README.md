@@ -1,0 +1,79 @@
+# Win2D backend (experimental)
+
+A LiveCharts rendering backend built on [Win2D](https://github.com/microsoft/Win2D) (Direct2D and
+DirectWrite) for WinUI, as an alternative to SkiaSharp. It is an experiment: the projects are not
+packed, and the API can change.
+
+| Project | What it is |
+| --- | --- |
+| `LiveChartsCore.Win2D` | The backend: drawing context, paints, geometries, series, axes, theme, tooltip, legend and in-memory (image) charts. It references `LiveChartsCore` only, no SkiaSharp. |
+| `LiveChartsCore.Win2D.WinUI` | The WinUI controls (`CartesianChart`, `PieChart`, `PolarChart`, `SankeyChart`, `TreemapChart`), the XAML wrappers and markup extensions. The chart controls, pointer handling and XAML wrappers are the code the SkiaSharp WinUI package compiles, only the canvas (a Win2D `CanvasControl`) differs. |
+
+Build with `dotnet build LiveCharts.Win2D.slnx` on Windows.
+
+## Using it
+
+The classes keep the names of the SkiaSharp backend in their own namespaces:
+`LiveChartsCore.SkiaSharpView` becomes `LiveChartsCore.Win2D` and `LiveChartsCore.SkiaSharpView.WinUI`
+becomes `LiveChartsCore.Win2D.WinUI`.
+
+```xml
+<Page xmlns:lvc="using:LiveChartsCore.Win2D.WinUI">
+    <lvc:CartesianChart>
+        <lvc:CartesianChart.Series>
+            <lvc:SeriesCollection>
+                <lvc:XamlLineSeries
+                    Values="{Binding Values}"
+                    Stroke="{lvc:SolidColorPaint Color='#1976D2', StrokeWidth=2}" />
+            </lvc:SeriesCollection>
+        </lvc:CartesianChart.Series>
+    </lvc:CartesianChart>
+</Page>
+```
+
+```csharp
+LiveCharts.Configure(config => config.UseWin2DDefaults());
+```
+
+### Paints
+
+The paints are Win2D paints, they take an `LvcColor` (`SolidColorPaint`, `LinearGradientPaint`,
+`RadialGradientPaint`). The XAML markup extensions keep the SkiaSharp names for the common properties
+(`Color`, `Colors`, `StrokeWidth`, `FontFamily`), so most XAML works with both backends. The rest use
+the Win2D vocabulary:
+
+| SkiaSharp | Win2D |
+| --- | --- |
+| `StrokeCap` (`SKStrokeCap`) | `StrokeCap` (`CanvasCapStyle`: `Flat`, `Round`, `Square`, `Triangle`) |
+| `StrokeJoin` (`SKStrokeJoin`) | `StrokeJoin` (`CanvasLineJoin`) |
+| `PathEffect = new DashEffect(...)`, `{lvc:Dashed}` | `DashArray` (pixels) and `DashOffset` |
+| `ImageFilter = new DropShadow(...)`, `new Blur(...)` | `Effect = new DropShadow(dx, dy, blur, color)`, `new Blur(amount)`, `{lvc:DropShadowEffect}`, `{lvc:BlurEffect}` |
+| `SKTypeface`, `FontWeight` (`SKFontStyleWeight`), `FontSlant` | `FontFamily`, `FontWeight` (a name or 1-999), `FontStyle` |
+| `TileMode` (`SKShaderTileMode`) | `EdgeBehavior` (`CanvasEdgeBehavior`) |
+
+Code that builds paints in C# and wants to run on both backends can use the theme defaults or
+`Paint.Parse("#hex")`, which asks the active backend for a solid color paint.
+
+### Images
+
+`Win2DCartesianChart`, `Win2DPieChart`, `Win2DPolarChart`, `Win2DSankeyChart` and `Win2DTreemapChart`
+(namespace `LiveChartsCore.Win2D.InMemory`) draw a chart to a bitmap without a window, as the SkiaSharp
+`SKCartesianChart` does: `GetImage()`, `GetPixels()`, `SaveImageAsync(path)`. Win2D falls back to its
+software renderer when the machine has no usable GPU, `LiveChartsWin2D.ForceSoftwareRenderer` forces it.
+
+## Not supported yet
+
+- Maps (`GeoMap`, `HeatLandSeries`).
+- The heat legend (`SKHeatLegend`).
+- The corner radius of the circular sankey nodes (Direct2D has no corner path effect).
+- Code written against SkiaSharp types (`SKColor`, `SKPath`, custom geometries that draw on an `SKCanvas`).
+
+LiveCharts has one backend per process: the provider and theme are global (`LiveCharts.DefaultSettings`),
+so an app uses either the SkiaSharp or the Win2D backend.
+
+## Samples and tests
+
+- `samples/WinUISample/WinUISample.Win2D` runs the WinUI samples on this backend, it compiles the views
+  of `samples/WinUISample/WinUISample` and the shared ViewModels with the namespace replaced. The samples
+  that need SkiaSharp only API are listed, with the reason, in its project file.
+- `samples/Win2DBenchmark` compares frame rates and app size with SkiaSharp.
