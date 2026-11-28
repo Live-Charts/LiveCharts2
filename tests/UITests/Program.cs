@@ -116,6 +116,7 @@ TestRecord[] toTest = [
     new($"{root}/{unoDir}",                     "uno-ios",              [..iphoneBuild, tf_var, new("RuntimeIdentifier", "iossimulator-arm64")]),
 
     new($"{root}/WinUISample/WinUISample",      "winui",                winUIArgs),
+    new($"{root}/WinUISample/WinUISample.Win2D", "winui-win2d",         winUIArgs),
     new($"{root}/EtoFormsSample",               "eto",                  msBuildArgs),
 
     // for winforms and wpf we ensure the nuget packages work on multiple target frameworks
