@@ -512,6 +512,7 @@ public class XamlFriendlyObjectsGenerator : IIncrementalGenerator
             "LiveChartsCore.SkiaSharpView.Maui" => "Maui",
             "LiveChartsCore.SkiaSharpView.WinUI" => "WinUI",
             "LiveChartsCore.SkiaSharpView.Uno.WinUI" => "WinUI",
+            "LiveChartsCore.Win2D.WinUI" => "WinUI.Win2D",
             "LiveChartsCore.SkiaSharpView.Avalonia" => "Avalonia",
             "LiveChartsCore.SkiaSharpView.WPF" => "WPF",
             "LiveChartsCore.SkiaSharpView.Blazor" => "Blazor",
@@ -527,6 +528,7 @@ public class XamlFriendlyObjectsGenerator : IIncrementalGenerator
         {
             "Maui" => new MauiTemplate(context),
             "WinUI" => new WinUITemplate(context),
+            "WinUI.Win2D" => new WinUITemplate(context) { TypeConvertersNamespace = "LiveChartsCore.Win2D.WinUI.TypeConverters" },
             "Avalonia" => new AvaloniaTemplate(context),
             "WPF" => new WPFTemplate(context),
             "WinForms" => new WinformsTemplate(context),
