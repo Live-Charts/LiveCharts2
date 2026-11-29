@@ -137,13 +137,10 @@ Written = written.ToArray();
 
   <!-- UI tests (Factos), the same setup as ../WinUISample -->
   <ItemGroup Condition="$(UITesting) == 'true'">
-    <!--
-    rewritten like the samples, the tests name SkiaSharp namespaces; the map and dispose tests use
-    samples this app excludes (maps are not supported by the Win2D backend yet).
-    -->
+    <!-- rewritten like the samples, the tests name SkiaSharp namespaces; the dispose tests use Test\Dispose, excluded above -->
     <W2DSource
       Include="..\..\..\tests\SharedUITests\**\*.cs"
-      Exclude="..\..\..\tests\SharedUITests\MapChartTests.cs;..\..\..\tests\SharedUITests\DisposeTests.cs">
+      Exclude="..\..\..\tests\SharedUITests\DisposeTests.cs">
       <RelPath>UITests\%(RecursiveDir)%(Filename)%(Extension)</RelPath>
     </W2DSource>
     <PackageReference Include="Factos.WinUI" Version="$(FactosVersion)" />
