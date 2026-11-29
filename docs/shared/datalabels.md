@@ -1,5 +1,5 @@
 <!--
-To get help on editing this file, see https://github.com/beto-rodriguez/LiveCharts2/blob/master/docs/readme.md
+To get help on editing this file, see {{ source_url }}docs/readme.md
 content is normally pulled from the examples in the repository.
 -->
 
@@ -28,4 +28,4 @@ new {{ name  | to_title_case_no_spaces }}<double>
 
 The previous series will result in the following chart:
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/1.8.datalabels.png)
+![image]({{ assets_url }}docs/_assets/1.8.datalabels.png)

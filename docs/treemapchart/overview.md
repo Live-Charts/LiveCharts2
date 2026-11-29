@@ -1,5 +1,5 @@
 <!--
-To get help on editing this file, see https://github.com/beto-rodriguez/LiveCharts2/blob/master/docs/readme.md
+To get help on editing this file, see {{ source_url }}docs/readme.md
 Samples are pulled from the repository with render_sample, the code shown always matches the samples.
 -->
 
@@ -56,7 +56,7 @@ between a node and its children. With `0`, the children cover their parent compl
 
 `CornerRadius` rounds the corners of every tile, in pixels, `0` by default.
 
-![image](https://raw.githubusercontent.com/Live-Charts/LiveCharts2/refs/heads/master/tests/SnapshotTests/Snapshots/TreemapSeriesTests_HierarchicalTwoLevel.png)
+![image]({{ assets_url }}tests/SnapshotTests/Snapshots/TreemapSeriesTests_HierarchicalTwoLevel.png)
 
 ```csharp
 new TreemapSeries<TreemapNode>
@@ -138,7 +138,7 @@ between the visible series with the same squarified layout, in proportion to the
 series, and then every series lays out its nodes in its own part. Use it to compare data sets, or to give each group
 its own color. In this image the 2023 series has a total of 153 and the 2024 series a total of 92:
 
-![image](https://raw.githubusercontent.com/Live-Charts/LiveCharts2/refs/heads/master/tests/SnapshotTests/Snapshots/TreemapSeriesTests_TwoSeriesWithTitleAndLegend.png)
+![image]({{ assets_url }}tests/SnapshotTests/Snapshots/TreemapSeriesTests_TwoSeriesWithTitleAndLegend.png)
 
 ```csharp
 Series = new ISeries[]
@@ -185,7 +185,7 @@ set, and the label and value of the leaf, as `China: 1400`, or only the value wh
 has no header. With `TooltipPosition` set to `Auto`, the default, it points at the center of the tile; the other
 positions work as on a Cartesian chart, and `Hidden` disables the tooltips.
 
-![image](https://raw.githubusercontent.com/Live-Charts/LiveCharts2/refs/heads/master/tests/SnapshotTests/Snapshots/TreemapSeriesTests_HoverTooltip.png)
+![image]({{ assets_url }}tests/SnapshotTests/Snapshots/TreemapSeriesTests_HoverTooltip.png)
 
 `ToolTipLabelFormatter` builds the text instead. The point's `Model` is the leaf node, and `Coordinate.PrimaryValue`
 is its value:

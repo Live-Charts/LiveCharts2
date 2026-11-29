@@ -1,5 +1,5 @@
 <!--
-To get help on editing this file, see https://github.com/beto-rodriguez/LiveCharts2/blob/master/docs/readme.md
+To get help on editing this file, see {{ source_url }}docs/readme.md
 Samples are pulled from the repository with render_sample, the code shown always matches the samples.
 -->
 
@@ -117,14 +117,14 @@ Content = new CartesianChart
 ```
 {{~ end ~}}
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/cc-mvp.png)
+![image]({{ assets_url }}docs/_assets/cc-mvp.png)
 
 The main components of the chart are the series, the
 [axes]({{ website_url }}/docs/{{ platform }}/{{ version }}/CartesianChart.Axes), the
 [tooltip]({{ website_url }}/docs/{{ platform }}/{{ version }}/CartesianChart.Tooltips%20and%20crosshairs) and the
 [legend]({{ website_url }}/docs/{{ platform }}/{{ version }}/CartesianChart.Legends):
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/chart-overview.png)
+![image]({{ assets_url }}docs/_assets/chart-overview.png)
 
 The previous snippet does not set the axes, the tooltip, the legend or the colors of the series: LiveCharts picks them
 from the current theme. Set them only when you need something different.
@@ -137,84 +137,84 @@ any image below is a link to an article explaining more about them.
 
 <a href="{{ website_url }}/docs/{{ platform }}/{{ version }}/CartesianChart.Line%20and%20step%20line%20series">
 <div class="series-miniature">
-<img src="https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/samples/lines/basic/result.png" alt="series"/>
+<img src="{{ assets_url }}docs/samples/lines/basic/result.png" alt="series"/>
 <div class="text-center"><b>Line series</b></div>
 </div>
 </a>
 
 <a href="{{ website_url }}/docs/{{ platform }}/{{ version }}/CartesianChart.Column%20and%20row%20series">
 <div class="series-miniature">
-<img src="https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/samples/bars/basic/result.png"  alt="series"/>
+<img src="{{ assets_url }}docs/samples/bars/basic/result.png"  alt="series"/>
 <div class="text-center"><b>Column series</b></div>
 </div>
 </a>
 
 <a href="{{ website_url }}/docs/{{ platform }}/{{ version }}/CartesianChart.Scatter%20and%20bubble%20series">
 <div class="series-miniature">
-<img src="https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/samples/scatter/basic/result.png"  alt="series"/>
+<img src="{{ assets_url }}docs/samples/scatter/basic/result.png"  alt="series"/>
 <div class="text-center"><b>Scatter series</b></div>
 </div>
 </a>
 
 <a href="{{ website_url }}/docs/{{ platform }}/{{ version }}/CartesianChart.Line%20and%20step%20line%20series#step-lines">
 <div class="series-miniature">
-<img src="https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/samples/steplines/basic/result.png" alt="series"/>
+<img src="{{ assets_url }}docs/samples/steplines/basic/result.png" alt="series"/>
 <div class="text-center"><b>Step line series</b></div>
 </div>
 </a>
 
 <a href="{{ website_url }}/docs/{{ platform }}/{{ version }}/CartesianChart.Heat%20series">
 <div class="series-miniature">
-<img src="https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/samples/heat/basic/result.png" alt="series"/>
+<img src="{{ assets_url }}docs/samples/heat/basic/result.png" alt="series"/>
 <div class="text-center"><b>Heat series</b></div>
 </div>
 </a>
 
 <a href="{{ website_url }}/docs/{{ platform }}/{{ version }}/CartesianChart.Financial%20series">
 <div class="series-miniature">
-<img src="https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/samples/financial/basicCandlesticks/result.png" alt="series"/>
+<img src="{{ assets_url }}docs/samples/financial/basicCandlesticks/result.png" alt="series"/>
 <div class="text-center"><b>Candle sticks series</b></div>
 </div>
 </a>
 
 <a href="{{ website_url }}/docs/{{ platform }}/{{ version }}/CartesianChart.Stacked%20series#stacked-area">
 <div class="series-miniature">
-<img src="https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/samples/stackedArea/basic/result.png" alt="series"/>
+<img src="{{ assets_url }}docs/samples/stackedArea/basic/result.png" alt="series"/>
 <div class="text-center"><b>Stacked line series</b></div>
 </div>
 </a>
 
 <a href="{{ website_url }}/docs/{{ platform }}/{{ version }}/CartesianChart.Stacked%20series#stacked-columns">
 <div class="series-miniature">
-<img src="https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/samples/stackedBars/basic/result.png" alt="series"/>
+<img src="{{ assets_url }}docs/samples/stackedBars/basic/result.png" alt="series"/>
 <div class="text-center"><b>Stacked column series</b></div>
 </div>
 </a>
 
 <a href="{{ website_url }}/docs/{{ platform }}/{{ version }}/CartesianChart.Stacked%20series#stacked-step-area">
 <div class="series-miniature">
-<img src="https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/samples/stackedArea/stepArea/result.png" alt="series"/>
+<img src="{{ assets_url }}docs/samples/stackedArea/stepArea/result.png" alt="series"/>
 <div class="text-center"><b>Stacked step line series</b></div>
 </div>
 </a>
 
 <a href="{{ website_url }}/docs/{{ platform }}/{{ version }}/CartesianChart.Box%20series%20and%20error%20bars#box-series">
 <div class="series-miniature">
-<img src="https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/samples/box/basic/result.png" alt="series"/>
+<img src="{{ assets_url }}docs/samples/box/basic/result.png" alt="series"/>
 <div class="text-center"><b>Box series</b></div>
 </div>
 </a>
 
 <a href="{{ website_url }}/docs/{{ platform }}/{{ version }}/CartesianChart.Box%20series%20and%20error%20bars#error-bars">
 <div class="series-miniature">
-<img src="https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/samples/error/basic/result.png" alt="series"/>
+<img src="{{ assets_url }}docs/samples/error/basic/result.png" alt="series"/>
 <div class="text-center"><b>Error series</b></div>
 </div>
 </a>
 
 <a href="{{ website_url }}/docs/{{ platform }}/{{ version }}/CartesianChart.Scatter%20and%20bubble%20series#bubbles">
 <div class="series-miniature">
-<img src="https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/samples/scatter/bubbles/result.png" alt="series"/>
+<img src="{{ assets_url }}docs/samples/scatter/bubbles/result.png" alt="series"/>
 <div class="text-center"><b>Bubble series</b></div>
 </div>
 </a>
@@ -271,7 +271,7 @@ YAxes = new Axis[]
 ```
 {{~ end ~}}
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/1.7.labels.png)
+![image]({{ assets_url }}docs/_assets/1.7.labels.png)
 
 The [axes article]({{ website_url }}/docs/{{ platform }}/{{ version }}/CartesianChart.Axes) covers every axis
 feature: names, labels, separators, paints, limits, positions and multiple axes. Date, time and logarithmic axes are
@@ -358,7 +358,7 @@ DrawMargin = new Margin(100);
 DrawMargin = new Margin(70, Margin.Auto, Margin.Auto, Margin.Auto);
 ```
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/drawmargin.png)
+![image]({{ assets_url }}docs/_assets/drawmargin.png)
 
 When you set a side, the axis labels, the title or the legend on that side must fit in that space.
 
@@ -434,7 +434,7 @@ cartesianChart.DrawMarginFrame = new DrawMarginFrame
 ```
 {{~ end ~}}
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/drawmarginframe.png)
+![image]({{ assets_url }}docs/_assets/drawmarginframe.png)
 
 ## Sections
 
@@ -479,7 +479,7 @@ Sections = new RectangularSection[]
 };
 ```
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/samples/general/sections/result2.png)
+![image]({{ assets_url }}docs/samples/general/sections/result2.png)
 
 With more than one axis, `ScalesXAt` and `ScalesYAt` set the index of the axes the section uses, `0` by default.
 
