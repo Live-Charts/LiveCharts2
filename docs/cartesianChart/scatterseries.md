@@ -1,5 +1,5 @@
 <!--
-To get help on editing this file, see https://github.com/beto-rodriguez/LiveCharts2/blob/master/docs/readme.md
+To get help on editing this file, see {{ source_url }}docs/readme.md
 Samples are pulled from the repository with render_sample, the code shown always matches the samples.
 -->
 
@@ -29,7 +29,7 @@ X and Y of the point.
 
 `GeometrySize` sets the width and height of the geometry, in pixels. It is `24` by default.
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/scattergeometrysize.png)
+![image]({{ assets_url }}docs/_assets/scattergeometrysize.png)
 
 ```csharp
 var r = new Random();
@@ -66,7 +66,7 @@ geometry is interpolated linearly between two properties: the point with the sma
 
 In the next example the geometries of both series go from `15` to `40` pixels:
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/scattermgs.png)
+![image]({{ assets_url }}docs/_assets/scattermgs.png)
 
 ```csharp
 var r = new Random();
@@ -115,7 +115,7 @@ no `Stroke`.
 
 `Stroke` draws the border of each geometry:
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/scatterstroke.png)
+![image]({{ assets_url }}docs/_assets/scatterstroke.png)
 
 ```csharp
 Series = new ISeries[]
@@ -137,7 +137,7 @@ Series = new ISeries[]
 
 `Fill` paints the inside of each geometry:
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/scatterfill.png)
+![image]({{ assets_url }}docs/_assets/scatterfill.png)
 
 ```csharp
 Series = new ISeries[]

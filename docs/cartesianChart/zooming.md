@@ -1,5 +1,5 @@
 <!--
-To get help on editing this file, see https://github.com/beto-rodriguez/LiveCharts2/blob/master/docs/readme.md
+To get help on editing this file, see {{ source_url }}docs/readme.md
 Samples are pulled from the repository with render_sample, the code shown always matches the samples.
 -->
 
@@ -96,7 +96,7 @@ With `Y` the user moves only the Y axis, and the X axis fits the points visible 
 the user moves both axes; it is easy to get lost in the data, so consider a button that
 [clears the zoom](#clearing-the-zoom).
 
-![zoom on both axes](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/zoom-both.gif)
+![zoom on both axes]({{ assets_url }}docs/_assets/zoom-both.gif)
 
 ## Mouse and touch
 
@@ -142,7 +142,7 @@ The user can draw a rectangle over the chart and zoom to it. The feature is enab
 is ignored. When only one axis zooms, the rectangle covers the full height (or width) of the plot area, and only that
 axis changes. The rectangle is drawn with a semi-transparent blue fill.
 
-![zoom by section](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/samples/lines/zoom/selection-zoom.gif)
+![zoom by section]({{ assets_url }}docs/samples/lines/zoom/selection-zoom.gif)
 
 ## Zooming speed
 
@@ -190,7 +190,7 @@ By default the chart keeps the data in view:
 
 Add the `NoFit` flag to let the user zoom and pan freely, past the data:
 
-![zoom on both axes with NoFit](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/samples/lines/zoom/zoom-both-nofit.gif)
+![zoom on both axes with NoFit]({{ assets_url }}docs/samples/lines/zoom/zoom-both-nofit.gif)
 
 ## Minimum zoom
 

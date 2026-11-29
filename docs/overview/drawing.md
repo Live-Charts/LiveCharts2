@@ -1,5 +1,5 @@
 <!--
-To get help on editing this file, see https://github.com/beto-rodriguez/LiveCharts2/blob/master/docs/readme.md
+To get help on editing this file, see {{ source_url }}docs/readme.md
 Samples are pulled from the repository with render_sample, the code shown always matches the samples.
 -->
 
@@ -114,7 +114,7 @@ already has animated `X`, `Y`, `Width` and `Height` properties, and implement `I
 `Draw` runs once for each paint of the geometry, its `Fill` and then its `Stroke`; `context.Canvas` is the SkiaSharp
 canvas and `context.ActiveSkiaPaint` the paint being drawn:
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/samples/general/visualElements/custom.png)
+![image]({{ assets_url }}docs/samples/general/visualElements/custom.png)
 
 ```csharp
 public class CustomSkiaShape : BoundedDrawnGeometry, IDrawnElement<SkiaSharpDrawingContext>
@@ -152,7 +152,7 @@ legends. They are in the `LiveChartsCore.SkiaSharpView.Drawing.Layouts` namespac
 - `Container` draws a shape behind its `Content` and takes the size of the content; set the `Fill` and `Stroke` of its
   `Geometry` to paint the background and the border (`ContainerVisual`).
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/samples/general/visualElements/table.png)
+![image]({{ assets_url }}docs/samples/general/visualElements/table.png)
 
 ```csharp
 protected override TableLayout DrawnElement { get; } =

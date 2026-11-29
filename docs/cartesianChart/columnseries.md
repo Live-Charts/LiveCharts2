@@ -1,5 +1,5 @@
 <!--
-To get help on editing this file, see https://github.com/beto-rodriguez/LiveCharts2/blob/master/docs/readme.md
+To get help on editing this file, see {{ source_url }}docs/readme.md
 Samples are pulled from the repository with render_sample, the code shown always matches the samples.
 -->
 
@@ -42,7 +42,7 @@ chart's series collection. The default theme draws bars with no `Stroke`.
 
 :::: variations
 ::: variation
-![Two column series drawn only with a blue and a red border](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/columnstroke.png)
+![Two column series drawn only with a blue and a red border]({{ assets_url }}docs/_assets/columnstroke.png)
 
 `Stroke` draws the border of each bar.
 
@@ -65,7 +65,7 @@ Series = new ISeries[]
 ```
 :::
 ::: variation
-![Two column series filled in blue and red, without a border](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/columnfill.png)
+![Two column series filled in blue and red, without a border]({{ assets_url }}docs/_assets/columnfill.png)
 
 `Fill` paints the inside of each bar.
 
@@ -99,7 +99,7 @@ Paints can also draw gradients and dashed lines, see the
 `Rx` and `Ry` set the radius of the corners, in pixels, on the X and Y directions. The default theme rounds them by
 `3` pixels.
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/columnr.png)
+![image]({{ assets_url }}docs/_assets/columnr.png)
 
 ```csharp
 Series = new ISeries[]
@@ -122,7 +122,7 @@ The space of each category is shared by the bar series in it, then two propertie
 
 :::: variations
 ::: variation
-![Thin columns, ten pixels wide](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/columnmw10.png)
+![Thin columns, ten pixels wide]({{ assets_url }}docs/_assets/columnmw10.png)
 
 With `MaxBarWidth = 10` the bars are thin.
 
@@ -138,7 +138,7 @@ Series = new ISeries[]
 ```
 :::
 ::: variation
-![Columns that take all the width of their category](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/columnmwmax.png)
+![Columns that take all the width of their category]({{ assets_url }}docs/_assets/columnmwmax.png)
 
 With `MaxBarWidth = double.MaxValue` the bars take all the space they get.
 
@@ -154,7 +154,7 @@ Series = new ISeries[]
 ```
 :::
 ::: variation
-![Columns that touch each other](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/columnmwmaxp0.png)
+![Columns that touch each other]({{ assets_url }}docs/_assets/columnmwmaxp0.png)
 
 And with `Padding = 0` too, the bars touch each other.
 

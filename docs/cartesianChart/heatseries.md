@@ -1,5 +1,5 @@
 <!--
-To get help on editing this file, see https://github.com/beto-rodriguez/LiveCharts2/blob/master/docs/readme.md
+To get help on editing this file, see {{ source_url }}docs/readme.md
 Samples are pulled from the repository with render_sample, the code shown always matches the samples.
 -->
 
@@ -41,7 +41,7 @@ at least two colors. The first color is used for the lowest weight (the "coldest
 you need.{{ if xaml }} In XAML, set it as a list of hex colors separated by commas, as the sample above does:
 `HeatMap="#FFF176, #2F4F4F, #0000FF"`.{{ end }}
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/heathm.png)
+![image]({{ assets_url }}docs/_assets/heathm.png)
 
 ```csharp
 using SkiaSharp;
@@ -73,7 +73,7 @@ placed, from `0` (the coldest) to `1` (the hottest), and must have one item for 
 sample the black to blue part of the gradient only takes the last 10% of the range, and the yellow to black part
 takes the other 90%.
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/heatcs.png)
+![image]({{ assets_url }}docs/_assets/heatcs.png)
 
 ```csharp
 using SkiaSharp;
@@ -105,7 +105,7 @@ Series = new ISeries[]
 `PointPadding` is the space, in pixels, between the edges of the cell and the drawn rectangle. It is `4` on every
 side by default. This sample uses `20`, with the data and axes of the basic sample:
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/heatp.png)
+![image]({{ assets_url }}docs/_assets/heatp.png)
 
 ```csharp
 Series = new ISeries[]

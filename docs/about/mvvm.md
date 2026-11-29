@@ -1,5 +1,5 @@
 <!--
-To get help on editing this file, see https://github.com/beto-rodriguez/LiveCharts2/blob/master/docs/readme.md
+To get help on editing this file, see {{ source_url }}docs/readme.md
 -->
 
 # About MVVM and this site examples
@@ -7,7 +7,7 @@ To get help on editing this file, see https://github.com/beto-rodriguez/LiveChar
 The examples in this site use MVVM, **it is not necessary to follow the MVVM pattern to use LiveCharts**, but MVVM is helpful, in the case
 because we need to share the same data for all the supported platforms and we also need automatic updates. 
 
-The repository contains the [ViewModelsSamples.csproj](https://github.com/beto-rodriguez/LiveCharts2/tree/master/samples/ViewModelsSamples)
+The repository contains the [ViewModelsSamples.csproj]({{ source_url }}samples/ViewModelsSamples)
 project, there we can find all the view models of the plots we are building for this site, then each view (WinForms, WPF, Uno, Maui... etc) consumes the 
 same view models to render the plot on different frameworks, it means that we are reusing the same data (view model) to render a chart in mobile, desktop or the web.
 Because LiveCharts follows this architecture, it is easy to run LiveCharts on cross platform frameworks such as Maui, Uno Platform or Avalonia.

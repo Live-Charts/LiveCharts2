@@ -1,5 +1,5 @@
 <!--
-To get help on editing this file, see https://github.com/beto-rodriguez/LiveCharts2/blob/master/docs/readme.md
+To get help on editing this file, see {{ source_url }}docs/readme.md
 Samples are pulled from the repository with render_sample, the code shown always matches the samples.
 -->
 
@@ -85,7 +85,7 @@ chart's series collection. The default theme draws stacked series with no `Strok
 
 `Stroke` draws the line on top of each area:
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/stackedareastroke.png)
+![image]({{ assets_url }}docs/_assets/stackedareastroke.png)
 
 ```csharp
 Series = new ISeries[]
@@ -120,7 +120,7 @@ Series = new ISeries[]
 `Fill` paints each area. Every area is filled down to the bottom of the chart and the lower series are drawn on top
 of the upper ones, so with a transparent fill the colors of the layers mix:
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/stackedareafill.png)
+![image]({{ assets_url }}docs/_assets/stackedareafill.png)
 
 ```csharp
 Series = new ISeries[]
@@ -154,7 +154,7 @@ Series = new ISeries[]
 
 On stacked columns and rows, `Stroke` draws the border of each bar:
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/stackedcolstroke.png)
+![image]({{ assets_url }}docs/_assets/stackedcolstroke.png)
 
 ```csharp
 Series = new ISeries[]
@@ -182,7 +182,7 @@ Series = new ISeries[]
 
 And `Fill` paints the inside of each bar:
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/stackedcolfill.png)
+![image]({{ assets_url }}docs/_assets/stackedcolfill.png)
 
 ```csharp
 Series = new ISeries[]
@@ -218,7 +218,7 @@ Paints can also draw gradients and dashed lines, see the
 Stacked area and step area series hide their point geometries: `GeometrySize` is `0` by default. Set `GeometrySize`,
 `GeometryFill` and `GeometryStroke` to show them:
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/stackedareageometrystrokefill.png)
+![image]({{ assets_url }}docs/_assets/stackedareageometrystrokefill.png)
 
 ```csharp
 Series = new ISeries[]
@@ -252,7 +252,7 @@ Series = new ISeries[]
 `Rx` and `Ry` set the radius of the corners of each bar, in pixels. On stacked bars the default theme sets them to
 `0`, a column series gets `3`.
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/stackedcolcr.png)
+![image]({{ assets_url }}docs/_assets/stackedcolcr.png)
 
 ```csharp
 Series = new ISeries[]

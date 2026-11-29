@@ -1,5 +1,5 @@
 <!--
-To get help on editing this file, see https://github.com/beto-rodriguez/LiveCharts2/blob/master/docs/readme.md
+To get help on editing this file, see {{ source_url }}docs/readme.md
 Samples are pulled from the repository with render_sample, the code shown always matches the samples.
 -->
 
@@ -57,7 +57,7 @@ A point is drawn with `UpFill` and `UpStroke` when its close price is greater th
 and `DownStroke` otherwise. When they are not set, the default theme draws up points in green and down points in red,
 with a stroke of `3` pixels.
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/financialpaints.png)
+![image]({{ assets_url }}docs/_assets/financialpaints.png)
 
 ```csharp
 XAxes = new[]
@@ -120,7 +120,7 @@ Paints can also draw gradients and dashed lines, see the
 `MaxBarWidth` limits the width of each candle, in pixels. It is `25` by default, so candles stop growing on wide
 charts. The point can still be hovered across the whole unit of the axis. With `MaxBarWidth = 10`:
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/financialw10.png)
+![image]({{ assets_url }}docs/_assets/financialw10.png)
 
 ```csharp
 XAxes = new[]

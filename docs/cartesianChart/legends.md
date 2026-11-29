@@ -1,5 +1,5 @@
 <!--
-To get help on editing this file, see https://github.com/beto-rodriguez/LiveCharts2/blob/master/docs/readme.md
+To get help on editing this file, see {{ source_url }}docs/readme.md
 Sample code is pulled from the repository, the code shown always matches the samples.
 -->
 
@@ -9,7 +9,7 @@ A legend lists the series of a chart, each one with a small shape drawn with the
 the series name. Charts do not show a legend until you set `LegendPosition`. The default legend can be styled with a
 few chart properties, and it can be replaced by your own legend.
 
-![legends](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/samples/bars/basic/result.png)
+![legends]({{ assets_url }}docs/samples/bars/basic/result.png)
 
 :::info
 This article highlights the most used features. Every member is listed in the API explorer:
@@ -129,7 +129,7 @@ cartesianChart1.LegendTextSize = 16; // mark
 ```
 {{~ end ~}}
 
-![custom](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/legend-custom-style.png)
+![custom]({{ assets_url }}docs/_assets/legend-custom-style.png)
 
 A name wider than 170 pixels wraps to the next line; the limit is `MaxTooltipsAndLegendsLabelsWidth` in
 `LiveCharts.DefaultSettings`, and tooltips use it too. Tooltips also have their own `TooltipTextPaint`,
@@ -194,7 +194,7 @@ visible.
 
 A legend can be any class that implements `IChartLegend`. The chart calls its `Measure()` method to know how much
 space to reserve, `Draw()` to place it, and `Hide()` when `LegendPosition` is `Hidden`. Use the
-[SKDefaultLegend source code](https://github.com/beto-rodriguez/LiveCharts2/blob/master/src/skiasharp/LiveChartsCore.SkiaSharp/SKCharts/SKDefaultLegend.cs)
+[SKDefaultLegend source code]({{ source_url }}src/skiasharp/LiveChartsCore.SkiaSharp/SKCharts/SKDefaultLegend.cs)
 as a guide, it is the legend the library uses by default.
 
 You can also build the legend with your UI framework instead of the LiveCharts API.

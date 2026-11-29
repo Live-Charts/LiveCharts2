@@ -1,5 +1,5 @@
 <!--
-To get help on editing this file, see https://github.com/beto-rodriguez/LiveCharts2/blob/master/docs/readme.md
+To get help on editing this file, see {{ source_url }}docs/readme.md
 Samples are pulled from the repository with render_sample, the code shown always matches the samples.
 -->
 
@@ -104,7 +104,7 @@ geoHeatMap.SaveImage("geoHeatMap.png");
 
 An image chart has no animations: every time it builds an image, it measures the chart and draws it at its final state.
 The complete console app is in the repository, in
-[samples/ConsoleSample](https://github.com/beto-rodriguez/LiveCharts2/tree/master/samples/ConsoleSample).
+[samples/ConsoleSample]({{ source_url }}samples/ConsoleSample).
 
 ## Size and background
 

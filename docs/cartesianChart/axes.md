@@ -1,5 +1,5 @@
 <!--
-To get help on editing this file, see https://github.com/beto-rodriguez/LiveCharts2/blob/master/docs/readme.md
+To get help on editing this file, see {{ source_url }}docs/readme.md
 Samples are pulled from the repository with render_sample, the code shown always matches the samples.
 -->
 
@@ -9,7 +9,7 @@ A `CartesianChart` has two collections of axes, `XAxes` and `YAxes`. When a coll
 chart uses one default `Axis` for it. An axis sets the range of the data that is visible, and draws the name, the
 labels, the separators and the ticks:
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/1.7.diagram.png)
+![image]({{ assets_url }}docs/_assets/1.7.diagram.png)
 
 :::info
 This article highlights the most used features. Every property is listed in the API explorer:
@@ -40,7 +40,7 @@ A paint that is `null` is not drawn. The default theme sets `NamePaint` and `Lab
 
 The same kind of paints set in code:
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/axes-paints.png)
+![image]({{ assets_url }}docs/_assets/axes-paints.png)
 
 ```csharp
 XAxes = new Axis[]
@@ -82,7 +82,7 @@ Paints can also draw gradients and dashed lines, see the
 `Position` places the axis at the `Start` or at the `End` of the chart. `Start`, the default, is the bottom for an
 X axis and the left for a Y axis; `End` is the top for an X axis and the right for a Y axis.
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/1.7.position.png)
+![image]({{ assets_url }}docs/_assets/1.7.position.png)
 
 ```csharp
 YAxes = new Axis[]
@@ -146,7 +146,7 @@ of the paint, for example `SKTypeface.FromFamilyName("Noto Sans SC")`.
 
 `LabelsRotation` rotates the labels, in degrees. This chart rotates the Y labels 45 degrees:
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/1.7.rotation.png)
+![image]({{ assets_url }}docs/_assets/1.7.rotation.png)
 
 ```csharp
 YAxes = new Axis[]
@@ -165,7 +165,7 @@ The axis calculates how many labels fit, based on the data, the size of the char
 more, and values below `0` let them overlap. The default is `0.85`. It is not used while the labels are rotated
 between 20 and 70 degrees.
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/labelsdensity.gif)
+![image]({{ assets_url }}docs/_assets/labelsdensity.gif)
 
 ## Step
 

@@ -1,5 +1,5 @@
 <!--
-To get help on editing this file, see https://github.com/beto-rodriguez/LiveCharts2/blob/master/docs/readme.md
+To get help on editing this file, see {{ source_url }}docs/readme.md
 Samples are pulled from the repository with render_sample, the code shown always matches the samples.
 -->
 
@@ -176,7 +176,7 @@ public class CustomNeedle : NeedleGeometry
 }
 ```
 
-![custom needle](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/samples/pies/angularGauge/needle-rect.png)
+![custom needle]({{ assets_url }}docs/samples/pies/angularGauge/needle-rect.png)
 
-The default [NeedleGeometry source](https://github.com/beto-rodriguez/LiveCharts2/blob/master/src/skiasharp/LiveChartsCore.SkiaSharp/Drawing/Geometries/NeedleGeometry.cs)
+The default [NeedleGeometry source]({{ source_url }}src/skiasharp/LiveChartsCore.SkiaSharp/Drawing/Geometries/NeedleGeometry.cs)
 is a good starting point.
