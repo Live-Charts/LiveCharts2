@@ -1,5 +1,5 @@
 <!--
-To get help on editing this file, see https://github.com/beto-rodriguez/LiveCharts2/blob/master/docs/readme.md
+To get help on editing this file, see {{ source_url }}docs/readme.md
 Samples are pulled from the repository with render_sample, the code shown always matches the samples.
 -->
 

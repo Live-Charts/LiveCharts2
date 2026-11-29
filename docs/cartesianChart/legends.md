@@ -1,5 +1,5 @@
 <!--
-To get help on editing this file, see https://github.com/beto-rodriguez/LiveCharts2/blob/master/docs/readme.md
+To get help on editing this file, see {{ source_url }}docs/readme.md
 Sample code is pulled from the repository, the code shown always matches the samples.
 -->
 
@@ -194,7 +194,7 @@ visible.
 
 A legend can be any class that implements `IChartLegend`. The chart calls its `Measure()` method to know how much
 space to reserve, `Draw()` to place it, and `Hide()` when `LegendPosition` is `Hidden`. Use the
-[SKDefaultLegend source code](https://github.com/beto-rodriguez/LiveCharts2/blob/master/src/skiasharp/LiveChartsCore.SkiaSharp/SKCharts/SKDefaultLegend.cs)
+[SKDefaultLegend source code]({{ source_url }}src/skiasharp/LiveChartsCore.SkiaSharp/SKCharts/SKDefaultLegend.cs)
 as a guide, it is the legend the library uses by default.
 
 You can also build the legend with your UI framework instead of the LiveCharts API.

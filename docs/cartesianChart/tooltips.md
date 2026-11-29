@@ -1,5 +1,5 @@
 <!--
-To get help on editing this file, see https://github.com/beto-rodriguez/LiveCharts2/blob/master/docs/readme.md
+To get help on editing this file, see {{ source_url }}docs/readme.md
 Samples are pulled from the repository with render_sample, the code shown always matches the samples.
 -->
 
@@ -151,7 +151,7 @@ tooltip (`FindPointFor.HoverEvent`) and of the pointer events (`FindPointFor.Poi
 :::tip
 Another option is to replace the `HoverArea` of each point, the area that makes a point selectable and suggests
 where the tooltip goes. See
-[this example](https://github.com/beto-rodriguez/LiveCharts2/blob/master/samples/ViewModelsSamples/General/TooltipHoverArea/ViewModel.cs).
+[this example]({{ source_url }}samples/ViewModelsSamples/General/TooltipHoverArea/ViewModel.cs).
 :::
 
 ## Tooltip text
@@ -347,7 +347,7 @@ The XAML parser of this platform does not take generic types, so the sample decl
 
 A tooltip can be any class that implements `IChartTooltip`: the chart calls `Show()` with the points to show, and
 `Hide()` to close it. Use the
-[SKDefaultTooltip source code](https://github.com/beto-rodriguez/LiveCharts2/blob/master/src/skiasharp/LiveChartsCore.SkiaSharp/SKCharts/SKDefaultTooltip.cs)
+[SKDefaultTooltip source code]({{ source_url }}src/skiasharp/LiveChartsCore.SkiaSharp/SKCharts/SKDefaultTooltip.cs)
 as a guide, it is the tooltip the library uses by default.
 
 A tooltip drawn with the LiveCharts API can only draw inside the bounds of the chart control, which can cut it in

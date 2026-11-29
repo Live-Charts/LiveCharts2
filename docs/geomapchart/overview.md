@@ -1,5 +1,5 @@
 <!--
-To get help on editing this file, see https://github.com/beto-rodriguez/LiveCharts2/blob/master/docs/readme.md
+To get help on editing this file, see {{ source_url }}docs/readme.md
 Samples are pulled from the repository with render_sample, the code shown always matches the samples.
 -->
 
@@ -27,7 +27,7 @@ Add a `HeatLandSeries` to the `Series` of the map and fill its `Lands` with `Hea
 `HeatLand` is the short name of a land in the map, and its `Value` sets the color of that land. In the built-in world
 map the short names are the [ISO 3166-1 alpha-3](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-3) codes in lowercase,
 `bra` for Brazil or `usa` for the United States; the full list is in
-[word-map-index.json](https://github.com/beto-rodriguez/LiveCharts2/blob/master/docs/_assets/word-map-index.json).
+[word-map-index.json]({{ source_url }}docs/_assets/word-map-index.json).
 Write the names in lowercase: the map stores every short name in lowercase and finds lands with a case-sensitive
 match, so `BRA` paints nothing.
 
