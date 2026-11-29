@@ -203,7 +203,7 @@ Series = new ISeries[]
 A `null` value creates a gap in the line. This is controlled by `EnableNullSplitting`, which is `true` by default.
 `IsClosed` applies to each piece of the line, so this snippet sets it to `false` to keep the pieces open:
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/polarlinesnullsplit.png)
+![image]({{ assets_url }}docs/_assets/polarlinesnullsplit.png)
 
 ```csharp
 Series = new ISeries[]
@@ -295,7 +295,7 @@ AngleAxes = new PolarAxis[]
 ```
 {{~ end ~}}
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/polar-axes-style.png)
+![image]({{ assets_url }}docs/_assets/polar-axes-style.png)
 
 A polar axis shares most of its properties with a Cartesian axis: `Labels`, `Labeler`, `MinLimit`, `MaxLimit`,
 `MinStep`, `ForceStepToMin`, `CustomSeparators`, `ShowSeparatorLines`, `IsInverted` and `IsVisible` work as described
@@ -349,7 +349,7 @@ AngleAxes = new PolarAxis[]
 };
 ```
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/polar-star.png)
+![image]({{ assets_url }}docs/_assets/polar-star.png)
 
 ## Labels position and rotation
 
@@ -379,7 +379,7 @@ AngleAxes = new PolarAxis[]
 };
 ```
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/polar-labels-rotation.png)
+![image]({{ assets_url }}docs/_assets/polar-labels-rotation.png)
 
 With `LiveCharts.CotangentAngle` the angle labels point to the center:
 
@@ -393,7 +393,7 @@ AngleAxes = new PolarAxis[]
 };
 ```
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/polar-labels-rotation2.png)
+![image]({{ assets_url }}docs/_assets/polar-labels-rotation2.png)
 
 Both constants also take extra degrees: `LiveCharts.TangentAngle + 30` is the tangent plus 30 degrees.
 
@@ -428,7 +428,7 @@ polarChart1.InitialRotation = -45;
 
 Changes to `InitialRotation`, `InnerRadius` and `TotalAngle` are animated like any other update:
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/polar-rotation.gif)
+![image]({{ assets_url }}docs/_assets/polar-rotation.gif)
 
 ## Inner radius
 
@@ -459,7 +459,7 @@ polarChart1.InnerRadius = 50;
 ```
 {{~ end ~}}
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/polar-innerRadius.gif)
+![image]({{ assets_url }}docs/_assets/polar-innerRadius.gif)
 
 ## Total angle
 
@@ -490,7 +490,7 @@ polarChart1.TotalAngle = 270;
 ```
 {{~ end ~}}
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/polar-totalangle.gif)
+![image]({{ assets_url }}docs/_assets/polar-totalangle.gif)
 
 `FitToBounds`, `false` by default, moves the center of the chart and scales it so the series fill the control, which
 helps when they use only part of the circle.

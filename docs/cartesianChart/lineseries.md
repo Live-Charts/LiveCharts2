@@ -47,7 +47,7 @@ based on the position of the series in the chart's series collection. Set them t
 
 `Stroke` draws the line:
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/linestroke.png)
+![image]({{ assets_url }}docs/_assets/linestroke.png)
 
 ```csharp
 Series = new ISeries[]
@@ -81,7 +81,7 @@ Series = new ISeries[]
 
 `Fill` draws the area. The alpha channel goes from `0` (transparent) to `255` (opaque):
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/linefill.png)
+![image]({{ assets_url }}docs/_assets/linefill.png)
 
 ```csharp
 Series = new ISeries[]
@@ -147,7 +147,7 @@ new LineSeries<double>
 
 The step line, polar line and range line series work the same way.
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/geometrystrokefill.png)
+![image]({{ assets_url }}docs/_assets/geometrystrokefill.png)
 
 ```csharp
 Series = new ISeries[]
@@ -205,7 +205,7 @@ gaps and data labels in this article work the same way on it.
 
 Data labels draw a label next to every point:
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/1.8.datalabels.png)
+![image]({{ assets_url }}docs/_assets/1.8.datalabels.png)
 
 ```csharp
 new LineSeries<double>
@@ -227,7 +227,7 @@ new LineSeries<double>
 `DataPadding` is the space between the first and last points and the edges of the chart, measured in axis ticks
 (the distance between two separators). It is a `LvcPoint`, `X` for the horizontal edges and `Y` for the vertical ones.
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/1.8.padding00.png)
+![image]({{ assets_url }}docs/_assets/1.8.padding00.png)
 
 ```csharp
 new LineSeries<double>

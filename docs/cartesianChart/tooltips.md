@@ -11,7 +11,7 @@ series. A crosshair is a line that follows the pointer across the plot area, wit
 the axes. Legends have their own
 [article]({{ website_url }}/docs/{{ platform }}/{{ version }}/CartesianChart.Legends).
 
-![tooltips](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/tooltips.gif)
+![tooltips]({{ assets_url }}docs/_assets/tooltips.gif)
 
 :::info
 This article highlights the most used features. Every member is listed in the API explorer:
@@ -77,19 +77,19 @@ the points shown in the tooltip and the points passed to the pointer events, suc
 
 **CompareAll**: selects the points whose hover area contains the pointer.
 
-![tooltips](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/tsm_cac.gif)
+![tooltips]({{ assets_url }}docs/_assets/tsm_cac.gif)
 
 **CompareOnlyX**: selects the points whose hover area contains the pointer on the X axis, the Y position is ignored.
 
-![tooltips](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/tsm_cxc.gif)
+![tooltips]({{ assets_url }}docs/_assets/tsm_cxc.gif)
 
 **CompareOnlyY**: selects the points whose hover area contains the pointer on the Y axis, the X position is ignored.
 
-![tooltips](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/tsm_cyc.gif)
+![tooltips]({{ assets_url }}docs/_assets/tsm_cyc.gif)
 
 **ExactMatch**: selects the points whose drawn shape contains the pointer.
 
-![tooltips](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/tsm_cec.gif)
+![tooltips]({{ assets_url }}docs/_assets/tsm_cec.gif)
 
 **CompareAllTakeClosest**, **CompareOnlyXTakeClosest**, **CompareOnlyYTakeClosest** and **ExactMatchTakeClosest**
 compare the same way, but when several points of a series match, they keep only the closest to the pointer, one
@@ -135,11 +135,11 @@ the unit that matches your data, see
 When no strategy fits, override how a series finds its points. By default, a column series selects all the columns
 that share the X coordinate of the pointer:
 
-![custom tooltip](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/custom-ha-compare.gif)
+![custom tooltip]({{ assets_url }}docs/_assets/custom-ha-compare.gif)
 
 To show only the column under the pointer instead:
 
-![custom tooltip](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/custom-ha.gif)
+![custom tooltip]({{ assets_url }}docs/_assets/custom-ha.gif)
 
 inherit from the series and override `FindPointsInPosition()`. The library calls it to resolve the points of the
 tooltip (`FindPointFor.HoverEvent`) and of the pointer events (`FindPointFor.PointerDownEvent`):
@@ -190,7 +190,7 @@ public ISeries[] Series { get; set; } = [
 
 By default the tooltip is:
 
-![tooltip](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/tooltip-format1.png)
+![tooltip]({{ assets_url }}docs/_assets/tooltip-format1.png)
 
 `YToolTipLabelFormatter` changes the value:
 
@@ -213,7 +213,7 @@ public ISeries[] Series { get; set; } = [
 ];
 ```
 
-![tooltip](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/tooltip-format2.png)
+![tooltip]({{ assets_url }}docs/_assets/tooltip-format2.png)
 
 `point.Model` is the item of the `Values` collection, so with your own types it gives access to all their
 properties. In the next case it is a `City`:
@@ -249,7 +249,7 @@ new LineSeries<double>
 };
 ```
 
-![tooltip](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/tooltip-format3.png)
+![tooltip]({{ assets_url }}docs/_assets/tooltip-format3.png)
 
 Pie series have no X and Y, they use `ToolTipLabelFormatter` for the value and show no header.
 
@@ -277,7 +277,7 @@ public ISeries[] Series { get; set; } = [
 ];
 ```
 
-![tooltip](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/tooltip-format4.png)
+![tooltip]({{ assets_url }}docs/_assets/tooltip-format4.png)
 
 ## Tooltip style
 
@@ -324,7 +324,7 @@ cartesianChart1.TooltipTextSize = 16; // mark
 ```
 {{~ end ~}}
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/samples/general/templatedTooltips/styling-tooltips.png)
+![image]({{ assets_url }}docs/samples/general/templatedTooltips/styling-tooltips.png)
 
 A text wider than 170 pixels wraps to the next line; the limit is `MaxTooltipsAndLegendsLabelsWidth` in
 `LiveCharts.DefaultSettings`, and legends use it too.

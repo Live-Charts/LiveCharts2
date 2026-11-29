@@ -9,7 +9,7 @@ A legend lists the series of a chart, each one with a small shape drawn with the
 the series name. Charts do not show a legend until you set `LegendPosition`. The default legend can be styled with a
 few chart properties, and it can be replaced by your own legend.
 
-![legends](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/samples/bars/basic/result.png)
+![legends]({{ assets_url }}docs/samples/bars/basic/result.png)
 
 :::info
 This article highlights the most used features. Every member is listed in the API explorer:
@@ -129,7 +129,7 @@ cartesianChart1.LegendTextSize = 16; // mark
 ```
 {{~ end ~}}
 
-![custom](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/legend-custom-style.png)
+![custom]({{ assets_url }}docs/_assets/legend-custom-style.png)
 
 A name wider than 170 pixels wraps to the next line; the limit is `MaxTooltipsAndLegendsLabelsWidth` in
 `LiveCharts.DefaultSettings`, and tooltips use it too. Tooltips also have their own `TooltipTextPaint`,

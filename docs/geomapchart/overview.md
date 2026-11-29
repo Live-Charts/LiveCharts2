@@ -53,7 +53,7 @@ least two colors. The first color is used for the lowest value (the "coldest") a
 "hottest"), any value in between gets a color interpolated linearly between them. When it is not set, the gradient
 goes from light blue to dark blue.
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/geo-heatmap.png)
+![image]({{ assets_url }}docs/_assets/geo-heatmap.png)
 
 ```csharp
 using SkiaSharp;
@@ -133,7 +133,7 @@ geoMap1.Stroke = new SolidColorPaint(SKColors.Red) { StrokeThickness = 2 }; // m
 ```
 {{~ end ~}}
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/geomap-stroke.png)
+![image]({{ assets_url }}docs/_assets/geomap-stroke.png)
 
 {{~ if xaml ~}}
 ```csharp
@@ -168,7 +168,7 @@ geoMap1.Fill = new SolidColorPaint(SKColors.LightPink); // mark
 ```
 {{~ end ~}}
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/geomap-fill.png)
+![image]({{ assets_url }}docs/_assets/geomap-fill.png)
 
 On the orthographic projection, `Fill` also paints the disc of the globe.
 
@@ -214,12 +214,12 @@ geoMap1.MapProjection = LiveChartsCore.Geo.MapProjection.Mercator; // mark
 
 The [basic map](#basic-map) uses `Mercator`. This is the same data with the `Default` projection:
 
-![image](https://raw.githubusercontent.com/Live-Charts/LiveCharts2/refs/heads/master/tests/SnapshotTests/Snapshots/MapsTests_DefaultProjection.png)
+![image]({{ assets_url }}tests/SnapshotTests/Snapshots/MapsTests_DefaultProjection.png)
 
 And with `Orthographic`, which faces longitude 0 and latitude 0 until you rotate it, see
 [rotate the globe](#rotate-the-globe):
 
-![image](https://raw.githubusercontent.com/Live-Charts/LiveCharts2/refs/heads/master/tests/SnapshotTests/Snapshots/MapsTests_OrthographicDefault.png)
+![image]({{ assets_url }}tests/SnapshotTests/Snapshots/MapsTests_OrthographicDefault.png)
 
 ## Map bounds
 
@@ -266,11 +266,11 @@ geoMap1.MaxLongitude = 45; // mark
 ```
 {{~ end ~}}
 
-![image](https://raw.githubusercontent.com/Live-Charts/LiveCharts2/refs/heads/master/tests/SnapshotTests/Snapshots/MapsTests_MercatorEuropeView.png)
+![image]({{ assets_url }}tests/SnapshotTests/Snapshots/MapsTests_MercatorEuropeView.png)
 
 The same bounds work with the `Default` projection, without the stretching of Mercator:
 
-![image](https://raw.githubusercontent.com/Live-Charts/LiveCharts2/refs/heads/master/tests/SnapshotTests/Snapshots/MapsTests_DefaultProjectionEuropeView.png)
+![image]({{ assets_url }}tests/SnapshotTests/Snapshots/MapsTests_DefaultProjectionEuropeView.png)
 
 The orthographic projection ignores the bounds, rotate the globe instead.
 
@@ -289,7 +289,7 @@ geoMap.CoreChart.CenterLatitude = 20; // mark
 geoMap.CoreChart.RotateTo(longitude: 139.69, latitude: 35.69); // mark
 ```
 
-![image](https://raw.githubusercontent.com/Live-Charts/LiveCharts2/refs/heads/master/tests/SnapshotTests/Snapshots/MapsTests_OrthographicRotated.png)
+![image]({{ assets_url }}tests/SnapshotTests/Snapshots/MapsTests_OrthographicRotated.png)
 
 The rotating orthographic sample calls `RotateTo` every 5 seconds, from North America (`-95, 35`) to Asia
 (`100, 35`) and back. The view starts the loop when it is loaded, with
@@ -405,7 +405,7 @@ geoMap.LegendPosition = LiveChartsCore.Measure.LegendPosition.Right;
 geoMap.Legend = new SKHeatLegend();
 ```
 
-![image](https://raw.githubusercontent.com/Live-Charts/LiveCharts2/refs/heads/master/tests/SnapshotTests/Snapshots/MapsTests_BasicWithTitleAndLegend.png)
+![image]({{ assets_url }}tests/SnapshotTests/Snapshots/MapsTests_BasicWithTitleAndLegend.png)
 
 {{~ if xaml ~}}
 These are plain properties of the map, not bindable ones: set them in the code behind, or declare them inside the

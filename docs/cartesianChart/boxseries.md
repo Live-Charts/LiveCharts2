@@ -35,7 +35,7 @@ series collection. The default theme draws the `Stroke` in dark gray, or light g
 
 `Stroke`:
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/box-stroke.png)
+![image]({{ assets_url }}docs/_assets/box-stroke.png)
 
 ```csharp
 Series = new ISeries[]
@@ -57,7 +57,7 @@ Series = new ISeries[]
 
 `Fill`:
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/box-filll.png)
+![image]({{ assets_url }}docs/_assets/box-filll.png)
 
 ```csharp
 Series = new ISeries[]
@@ -90,7 +90,7 @@ The space of each category is shared by the box series in it, then two propertie
 
 With `MaxBarWidth = 10`:
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/box-mw10.png)
+![image]({{ assets_url }}docs/_assets/box-mw10.png)
 
 ```csharp
 Series = new ISeries[]
@@ -105,7 +105,7 @@ Series = new ISeries[]
 
 With `MaxBarWidth = double.MaxValue` the boxes take all the space they get:
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/box-mw-.png)
+![image]({{ assets_url }}docs/_assets/box-mw-.png)
 
 ```csharp
 Series = new ISeries[]
@@ -120,7 +120,7 @@ Series = new ISeries[]
 
 And with `Padding = 0` too:
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/box-mw-p0.png)
+![image]({{ assets_url }}docs/_assets/box-mw-p0.png)
 
 ```csharp
 Series = new ISeries[]

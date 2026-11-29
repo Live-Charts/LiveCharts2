@@ -15,6 +15,6 @@ and C# 14 partial properties: C# 14 is the default with the .NET 10 SDK, on olde
 {{~ end ~}}
 
 <div class="position-relative text-center sample-img">
-    <img src="https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/{{ unique_name }}/result.png" class="static" alt="sample image" />
-    <img src="https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/{{ unique_name }}/result.gif" alt="sample image" />
+    <img src="{{ assets_url }}docs/{{ unique_name }}/result.png" class="static" alt="sample image" />
+    <img src="{{ assets_url }}docs/{{ unique_name }}/result.gif" alt="sample image" />
 </div>

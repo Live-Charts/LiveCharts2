@@ -62,7 +62,7 @@ keeps the same ring width at any chart size. It is `double.MaxValue` by default.
 
 {{ render_sample "pies/doughnut" }}
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/pieMaxRadialCW.png)
+![image]({{ assets_url }}docs/_assets/pieMaxRadialCW.png)
 
 `RadialAlign` sets which edge the slice keeps when it is capped: `Outer` (the default), `Center` or `Inner`.
 
@@ -77,7 +77,7 @@ var pieSeries = new PieSeries<int>
 };
 ```
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/pieInnerRadius.png)
+![image]({{ assets_url }}docs/_assets/pieInnerRadius.png)
 
 `CornerRadius` rounds the corners of every slice, in pixels, and `InvertedCornerRadius` inverts the direction of the
 curve.
@@ -91,7 +91,7 @@ control.
 
 {{ render_sample "pies/pushout" }}
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/piepushout.png)
+![image]({{ assets_url }}docs/_assets/piepushout.png)
 
 ```csharp
 var pieSeries = new PieSeries<int>
@@ -111,7 +111,7 @@ The `PieChart` has three properties that set where and how the slices are drawn:
 - `IsClockwise` is `true` by default. When it is `false` the slices follow counterclockwise, and the first slice
   starts at `InitialRotation` plus `MaxAngle` (the same point when `MaxAngle` is `360`).
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/pie-rotation.png)
+![image]({{ assets_url }}docs/_assets/pie-rotation.png)
 
 {{~ if xaml ~}}
 ```xml
@@ -145,9 +145,9 @@ pieChart1.IsClockwise = false;
 
 A change in `InitialRotation` or `MaxAngle` is animated, as any other change in the chart:
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/pie-inrot.gif)
+![image]({{ assets_url }}docs/_assets/pie-inrot.gif)
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/pie-maxangle.gif)
+![image]({{ assets_url }}docs/_assets/pie-maxangle.gif)
 
 ## Max value
 
@@ -190,7 +190,7 @@ chart's series collection. The default theme draws pie series with no `Stroke`.
 
 `Stroke` draws the border of the slice:
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/piestroke.png)
+![image]({{ assets_url }}docs/_assets/piestroke.png)
 
 ```csharp
 Series = new ISeries[]
@@ -210,7 +210,7 @@ Series = new ISeries[]
 
 `Fill` paints the inside of the slice:
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/piefill.png)
+![image]({{ assets_url }}docs/_assets/piefill.png)
 
 ```csharp
 Series = new ISeries[]
@@ -279,7 +279,7 @@ Series = new ISeries[]
 };
 ```
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/pielabels.png)
+![image]({{ assets_url }}docs/_assets/pielabels.png)
 
 Every point of a pie series has a `StackedValue` property: its `Total` is the sum of the slices and its `Share` is
 the part of the point in that total, from `0` to `1`. This sample uses them in the labels and the tooltips, and
@@ -290,11 +290,11 @@ gives every series a different `OuterRadiusOffset` (see [nightingale rose](#nigh
 `DataLabelsRotation` rotates the labels, in degrees. Two constants rotate each label to follow its slice.
 `LiveCharts.CotangentAngle` aligns the text with the radius of the slice:
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/pielabelscotan.png)
+![image]({{ assets_url }}docs/_assets/pielabelscotan.png)
 
 And `LiveCharts.TangentAngle` draws it across the radius:
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/pielabelstan.png)
+![image]({{ assets_url }}docs/_assets/pielabelstan.png)
 
 The constants can be combined with an angle in degrees:
 
@@ -344,7 +344,7 @@ slices change. This sample also sets an `InnerRadius`.
 
 {{ render_sample "pies/nightingaleRose" }}
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/pieOuterRadiusOffset.png)
+![image]({{ assets_url }}docs/_assets/pieOuterRadiusOffset.png)
 
 ```csharp
 var pieSeries = new PieSeries<int>

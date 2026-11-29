@@ -176,7 +176,7 @@ public class CustomNeedle : NeedleGeometry
 }
 ```
 
-![custom needle](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/samples/pies/angularGauge/needle-rect.png)
+![custom needle]({{ assets_url }}docs/samples/pies/angularGauge/needle-rect.png)
 
 The default [NeedleGeometry source](https://github.com/beto-rodriguez/LiveCharts2/blob/master/src/skiasharp/LiveChartsCore.SkiaSharp/Drawing/Geometries/NeedleGeometry.cs)
 is a good starting point.

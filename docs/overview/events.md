@@ -245,7 +245,7 @@ The type of the point depends on the series, the model, the geometry and the lab
 signature of the handler. In this sample a column turns yellow when the pointer enters it, red when the pointer goes
 down on it, and gets the paint of the series back when the pointer leaves it:
 
-![series events](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/samples/events/cartesian/result.gif)
+![series events]({{ assets_url }}docs/samples/events/cartesian/result.gif)
 
 ```csharp
 public class Fruit

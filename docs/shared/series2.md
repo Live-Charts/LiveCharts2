@@ -42,7 +42,7 @@ new LineSeries<double>
 
 Produces the following result:
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/1.8.padding00.png)
+![image]({{ assets_url }}docs/_assets/1.8.padding00.png)
 
 But you can remove the padding only from an axis, for example:
 
@@ -57,7 +57,7 @@ new LineSeries<double>
 }
 ```
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/1.8.padding50.png)
+![image]({{ assets_url }}docs/_assets/1.8.padding50.png)
 
 Or you can increase the distance:
 
@@ -72,4 +72,4 @@ new LineSeries<double>
 }
 ```
 
-![image](https://raw.githubusercontent.com/beto-rodriguez/LiveCharts2/master/docs/_assets/1.8.padding22.png)
+![image]({{ assets_url }}docs/_assets/1.8.padding22.png)
