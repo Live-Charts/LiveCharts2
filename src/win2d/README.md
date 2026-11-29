@@ -7,7 +7,7 @@ packed, and the API can change.
 | Project | What it is |
 | --- | --- |
 | `LiveChartsCore.Win2D` | The backend: drawing context, paints, geometries, series, axes, theme, tooltip, legend and in-memory (image) charts. It references `LiveChartsCore` only, no SkiaSharp. |
-| `LiveChartsCore.Win2D.WinUI` | The WinUI controls (`CartesianChart`, `PieChart`, `PolarChart`, `SankeyChart`, `TreemapChart`), the XAML wrappers and markup extensions. The chart controls, pointer handling and XAML wrappers are the code the SkiaSharp WinUI package compiles, only the canvas (a Win2D `CanvasControl`) differs. |
+| `LiveChartsCore.Win2D.WinUI` | The WinUI controls (`CartesianChart`, `PieChart`, `PolarChart`, `SankeyChart`, `TreemapChart`, `GeoMap`), the XAML wrappers and markup extensions. The chart controls, pointer handling and XAML wrappers are the code the SkiaSharp WinUI package compiles, only the canvas (a Win2D `CanvasControl`) differs. |
 
 Build with `dotnet build LiveCharts.Win2D.slnx` on Windows.
 
@@ -56,15 +56,20 @@ Code that builds paints in C# and wants to run on both backends can use the them
 
 ### Images
 
-`Win2DCartesianChart`, `Win2DPieChart`, `Win2DPolarChart`, `Win2DSankeyChart` and `Win2DTreemapChart`
+`Win2DCartesianChart`, `Win2DPieChart`, `Win2DPolarChart`, `Win2DSankeyChart`, `Win2DTreemapChart` and `Win2DGeoMap`
 (namespace `LiveChartsCore.Win2D.InMemory`) draw a chart to a bitmap without a window, as the SkiaSharp
 `SKCartesianChart` does: `GetImage()`, `GetPixels()`, `SaveImageAsync(path)`. Win2D falls back to its
 software renderer when the machine has no usable GPU, `LiveChartsWin2D.ForceSoftwareRenderer` forces it.
 
+### Maps
+
+`GeoMap` and `HeatLandSeries` work as in SkiaSharp, with every projection (Mercator, orthographic, the
+default equirectangular one), zoom, pan, the geo tooltip and custom GeoJSON maps. A land keeps its outline
+in managed memory (`LandPath`) and turns it into a Direct2D geometry only when it changes, zoom and pan
+transform the drawing session. The heat legend is `Win2DHeatLegend`.
+
 ## Not supported yet
 
-- Maps (`GeoMap`, `HeatLandSeries`).
-- The heat legend (`SKHeatLegend`).
 - The corner radius of the circular sankey nodes (Direct2D has no corner path effect).
 - Code written against SkiaSharp types (`SKColor`, `SKPath`, custom geometries that draw on an `SKCanvas`).
 

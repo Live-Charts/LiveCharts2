@@ -35,8 +35,7 @@ namespace LiveChartsCore.Win2D;
 public class Win2DProvider : ChartEngine
 {
     /// <inheritdoc cref="ChartEngine.GetDefaultMapFactory"/>
-    public override IMapFactory GetDefaultMapFactory() =>
-        throw new NotSupportedException("Maps are not supported by the Win2D backend yet.");
+    public override IMapFactory GetDefaultMapFactory() => new MapFactory();
 
     /// <inheritdoc cref="ChartEngine.GetDefaultCartesianAxis"/>
     public override ICartesianAxis GetDefaultCartesianAxis() => new Axis();

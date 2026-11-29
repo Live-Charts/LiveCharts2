@@ -41,6 +41,7 @@
     <Compile Include="..\..\skiasharp\_Shared\SourceGenPolarChart.*.cs" Link="Shared\%(Filename).cs" />
     <Compile Include="..\..\skiasharp\_Shared\SourceGenSankeyChart.*.cs" Link="Shared\%(Filename).cs" />
     <Compile Include="..\..\skiasharp\_Shared\SourceGenTreemapChart.*.cs" Link="Shared\%(Filename).cs" />
+    <Compile Include="..\..\skiasharp\_Shared\SourceGenMapChart.*.cs" Link="Shared\%(Filename).cs" />
   </ItemGroup>
 
 </Project>

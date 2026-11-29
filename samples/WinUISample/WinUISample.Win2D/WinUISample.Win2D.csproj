@@ -42,7 +42,7 @@
 
   <!-- the samples that need API only the SkiaSharp backend has (SKColor, SKTypeface, custom Skia geometries...) -->
   <ItemGroup>
-    <W2DExcludedSample Include="Maps" />
+    <W2DExcludedSample Include="Maps\MarkersOnMap" /> <!-- SKColor in the marker visual -->
     <W2DExcludedSample Include="Axes\LabelsFormat;Axes\LabelsFormat2" /> <!-- FontSlant, FontWidth -->
     <W2DExcludedSample Include="Axes\Style;Design\StrokeDashArray;General\Sections2" /> <!-- PathEffect -->
     <!-- SKColor, SKPath, SKTypeface or SkiaSharp custom geometries, visuals, tooltips and legends in C# -->
@@ -50,9 +50,8 @@
     <W2DExcludedSample Include="General\TemplatedLegends;General\TemplatedTooltips;General\VisualElements;Lines\Custom" />
     <W2DExcludedSample Include="Lines\CustomPoints;Lines\Properties;Pies\AngularGauge;Pies\Gauge;Pies\Icons;Pies\Nested" />
     <W2DExcludedSample Include="Polar\Test;Scatter\Custom;StepLines\Custom;StepLines\Properties;Test\MotionCanvasDispose" />
-    <W2DExcludedSample Include="VisualTest\ReattachVisual;Bars\Race;Heat\Basic" />
-    <!-- maps are not supported by the Win2D backend yet -->
-    <W2DExcludedSample Include="Test\Dispose;Test\ChangeSeriesInstance" />
+    <W2DExcludedSample Include="VisualTest\ReattachVisual;Bars\Race" />
+    <W2DExcludedSample Include="Test\Dispose" /> <!-- its page uses the ReattachVisual ViewModel (SKColors) -->
     <!-- SKCharts (the Win2D in-memory charts are Win2DCartesianChart and friends) -->
     <W2DExcludedSample Include="General\ChartToImage" />
   </ItemGroup>
@@ -73,6 +72,12 @@
     </W2DSource>
   </ItemGroup>
 
+  <!-- the ViewModels are compiled into this app, so is the resource the CustomMap sample reads -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\ViewModelsSamples\Maps\CustomMap\mexico-states.geojson"
+      LogicalName="ViewModelsSamples.Maps.CustomMap.mexico-states.geojson" />
+  </ItemGroup>
+
   <UsingTask
     TaskName="Win2DRewriteSources"
     TaskFactory="RoslynCodeTaskFactory"
@@ -91,6 +96,9 @@ foreach (var item in Sources)
     var destination = System.IO.Path.GetFullPath(System.IO.Path.Combine(OutputDir, relPath));
     var text = System.IO.File.ReadAllText(item.ItemSpec)
         .Replace("using:LiveChartsCore.SkiaSharpView.WinUI", "using:LiveChartsCore.Win2D.WinUI")
+        // the SkiaSharp image charts namespace holds the heat legend, Win2D has it in the backend namespace.
+        .Replace("using:LiveChartsCore.SkiaSharpView.SKCharts", "using:LiveChartsCore.Win2D")
+        .Replace("SKHeatLegend", "Win2DHeatLegend")
         .Replace("LiveChartsCore.SkiaSharpView", "LiveChartsCore.Win2D")
         .Replace("ViewModelsSamples.Index.Samples;", "WinUISample.Win2DSamples.Available;")
         // the backend setup methods carry the backend name.

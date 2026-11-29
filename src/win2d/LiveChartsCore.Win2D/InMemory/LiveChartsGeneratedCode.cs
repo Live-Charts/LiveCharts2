@@ -25,8 +25,13 @@
 
 using LiveChartsCore;
 using LiveChartsCore.Drawing;
+using LiveChartsCore.Geo;
 using LiveChartsCore.Kernel.Sketches;
+using LiveChartsCore.Win2D.Drawing;
 using LiveChartsCore.Win2D.InMemory;
+using LiveChartsCore.Win2D.Painting;
+using Microsoft.Graphics.Canvas;
+using Windows.Foundation;
 
 // The shared chart code (src/skiasharp/_Shared) compiles as in-memory charts with SKIA_IMAGE_LVC,
 // it names the classes SourceGenSK*, these partials give them the Win2D base class.
@@ -88,3 +93,42 @@ public partial class SourceGenSKSankeyChart(IChartView? chartView)
 public partial class SourceGenSKTreemapChart(IChartView? chartView)
     : SourceGenSKChart(chartView), ITreemapChartView
 { }
+
+/// <inheritdoc cref="IGeoMapView" />
+public partial class SourceGenSKMapChart : InMemoryWin2DChart, IGeoMapView
+{
+    /// <summary>Initializes a new instance of the <see cref="SourceGenSKMapChart"/> class.</summary>
+    public SourceGenSKMapChart(IGeoMapView? mapView = null)
+        : base(mapView)
+    {
+        AutoUpdateEnabled = false;
+
+        InitializeChartControl();
+    }
+
+    bool IChartView.DesignerMode => false;
+    bool IChartView.IsDarkMode => false;
+    LvcSize IDrawnView.ControlSize => new() { Width = Width, Height = Height };
+
+    void IChartView.InvokeOnUIThread(Action action) => action();
+
+    /// <inheritdoc />
+    public override void DrawOnCanvas(CanvasDrawingSession session)
+    {
+        var bg = Background == LvcColor.Empty
+            ? CoreChart.GetTheme().VirtualBackroundColor
+            : Background;
+
+        CoreCanvas.DisableAnimations = true;
+        CoreChart.Measure();
+        CoreCanvas.DrawFrame(new Win2DDrawingContext(CoreCanvas, session, new Size(Width, Height), bg.AsWinColor()));
+
+        // as SourceGenSKMapChart in SkiaSharp: a caller that manages the lifecycle
+        // (ExplicitDisposing) keeps the chart loaded between frames.
+        if (!ExplicitDisposing)
+            CoreChart.Unload();
+    }
+
+    /// <inheritdoc />
+    protected override Chart GetCoreChart() => CoreChart;
+}
