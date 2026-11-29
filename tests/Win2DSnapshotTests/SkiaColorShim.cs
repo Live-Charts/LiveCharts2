@@ -14,7 +14,13 @@ public readonly struct SKColor(byte red, byte green, byte blue, byte alpha = 255
     public byte Blue { get; } = blue;
     public byte Alpha { get; } = alpha;
 
+    public SKColor(uint argb)
+        : this((byte)(argb >> 16), (byte)(argb >> 8), (byte)argb, (byte)(argb >> 24)) { }
+
     public static SKColor Empty => new(0, 0, 0, 0);
+
+    // an extension method in SkiaSharp (LiveChartsCore.SkiaSharpView), the tests call it on SKColor.
+    public LvcColor AsLvcColor() => this;
 
     public SKColor WithAlpha(byte alpha) => new(Red, Green, Blue, alpha);
 

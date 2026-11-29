@@ -53,10 +53,8 @@
   <!-- replaced by the Win2D versions in this folder -->
   <ItemGroup>
     <W2DExcludedTest Include="Extensions.cs;TestsInitializer.cs" />
-    <!-- maps are not supported by the Win2D backend yet -->
-    <W2DExcludedTest Include="MapsTests.cs" />
-    <!-- SkiaSharp shaders, image filters, path effects and the SKHeatLegend -->
-    <W2DExcludedTest Include="ShadersAndEffectsTests.cs;DropShadowFloorTests.cs;HeatSeriesTests.cs" />
+    <!-- SkiaSharp shaders, image filters and path effects -->
+    <W2DExcludedTest Include="ShadersAndEffectsTests.cs;DropShadowFloorTests.cs" />
     <!-- read the pixels with SKImage, or use the SkiaSharp sample ViewModels and a custom SkiaSharp geometry -->
     <W2DExcludedTest Include="Issue1970Tests.cs;SpecialCasesTests.cs" />
   </ItemGroup>
@@ -92,6 +90,10 @@ foreach (var item in Sources)
         .Replace("SKPolarChart", "Win2DPolarChart")
         .Replace("SKSankeyChart", "Win2DSankeyChart")
         .Replace("SKTreemapChart", "Win2DTreemapChart")
+        .Replace("SKGeoMap", "Win2DGeoMap")
+        .Replace("SKHeatLegend", "Win2DHeatLegend")
+        // files of the repo are found from the output folder, two levels deeper here (x64, win-x64).
+        .Replace("\"..\", \"..\", \"..\", \"..\", \"..\",", "\"..\", \"..\", \"..\", \"..\", \"..\", \"..\", \"..\",")
         // a SkiaSharp dash effect is a Win2D dash array, both in pixels.
         .Replace("new DashEffect(", "(float[])(")
         .Replace("PathEffect = ", "DashArray = ");
