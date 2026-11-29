@@ -44,12 +44,14 @@
     <Compile Include="..\..\skiasharp\_Shared\SourceGenPolarChart.*.cs" Link="Shared\%(Filename).cs" />
     <Compile Include="..\..\skiasharp\_Shared\SourceGenSankeyChart.*.cs" Link="Shared\%(Filename).cs" />
     <Compile Include="..\..\skiasharp\_Shared\SourceGenTreemapChart.*.cs" Link="Shared\%(Filename).cs" />
+    <Compile Include="..\..\skiasharp\_Shared\SourceGenMapChart.*.cs" Link="Shared\%(Filename).cs" />
     <Compile Include="..\..\skiasharp\_Shared.WinUI\SourceGenChart.cs" Link="Shared\SourceGenChart.winui.cs" />
     <Compile Include="..\..\skiasharp\_Shared.WinUI\SourceGenCartesianChart.winui.cs" Link="Shared\%(Filename).cs" />
     <Compile Include="..\..\skiasharp\_Shared.WinUI\SourceGenPieChart.winui.cs" Link="Shared\%(Filename).cs" />
     <Compile Include="..\..\skiasharp\_Shared.WinUI\SourceGenPolarChart.winui.cs" Link="Shared\%(Filename).cs" />
     <Compile Include="..\..\skiasharp\_Shared.WinUI\SourceGenSankeyChart.winui.cs" Link="Shared\%(Filename).cs" />
     <Compile Include="..\..\skiasharp\_Shared.WinUI\SourceGenTreemapChart.winui.cs" Link="Shared\%(Filename).cs" />
+    <Compile Include="..\..\skiasharp\_Shared.WinUI\SourceGenMapChart.winui.cs" Link="Shared\%(Filename).cs" />
     <Compile Include="..\..\_Shared.Native\**\*.cs" Link="Native\%(RecursiveDir)%(Filename).cs" />
   </ItemGroup>
 
