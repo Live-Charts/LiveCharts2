@@ -4,8 +4,9 @@
   The snapshot tests of the experimental Win2D backend (src/win2d).
 
   The tests are the ones in ../SnapshotTests, compiled again against the Win2D in-memory charts:
-  the copies (in w2d) replace SKCartesianChart with Win2DCartesianChart and LiveChartsCore.SkiaSharpView
-  with LiveChartsCore.Win2D. Extensions.cs and TestsInitializer.cs are the Win2D versions, and
+  rewritten copies (../../build/Win2DRewrite.targets, the rules below) replace SKCartesianChart with
+  Win2DCartesianChart and LiveChartsCore.SkiaSharpView with LiveChartsCore.Win2D, so a new SkiaSharp
+  snapshot test runs on Win2D too. Extensions.cs and TestsInitializer.cs are the Win2D versions, and
   SkiaColorShim.cs gives SKColor and SKColors to the tests. The tests that need SkiaSharp only API are
   listed in W2DExcludedTest. The baselines are in Snapshots, drawn by the Win2D software renderer.
   -->
@@ -25,7 +26,6 @@
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
     <UseWinUI>true</UseWinUI>
     <WinUISDKReferences>false</WinUISDKReferences>
-    <DefaultItemExcludes>$(DefaultItemExcludes);w2d\**</DefaultItemExcludes>
     <NoWarn>$(NoWarn);NETSDK1206;CS0618</NoWarn>
   </PropertyGroup>
 
@@ -60,63 +60,65 @@
   </ItemGroup>
 
   <ItemGroup>
-    <W2DSource Include="..\SnapshotTests\*.cs" Exclude="@(W2DExcludedTest->'..\SnapshotTests\%(Identity)')">
+    <W2DRewriteSource Include="..\SnapshotTests\*.cs" Exclude="@(W2DExcludedTest->'..\SnapshotTests\%(Identity)')">
       <RelPath>%(Filename)%(Extension)</RelPath>
-    </W2DSource>
+    </W2DRewriteSource>
+    <W2DRewriteRule Include="image charts namespace">
+      <Find>LiveChartsCore.SkiaSharpView.SKCharts</Find>
+      <Replace>LiveChartsCore.Win2D.InMemory</Replace>
+    </W2DRewriteRule>
+    <W2DRewriteRule Include="namespaces">
+      <Find>LiveChartsCore.SkiaSharpView</Find>
+      <Replace>LiveChartsCore.Win2D</Replace>
+    </W2DRewriteRule>
+    <W2DRewriteRule Include="image chart base">
+      <Find>InMemorySkiaSharpChart</Find>
+      <Replace>InMemoryWin2DChart</Replace>
+    </W2DRewriteRule>
+    <W2DRewriteRule Include="cartesian">
+      <Find>SKCartesianChart</Find>
+      <Replace>Win2DCartesianChart</Replace>
+    </W2DRewriteRule>
+    <W2DRewriteRule Include="pie">
+      <Find>SKPieChart</Find>
+      <Replace>Win2DPieChart</Replace>
+    </W2DRewriteRule>
+    <W2DRewriteRule Include="polar">
+      <Find>SKPolarChart</Find>
+      <Replace>Win2DPolarChart</Replace>
+    </W2DRewriteRule>
+    <W2DRewriteRule Include="sankey">
+      <Find>SKSankeyChart</Find>
+      <Replace>Win2DSankeyChart</Replace>
+    </W2DRewriteRule>
+    <W2DRewriteRule Include="treemap">
+      <Find>SKTreemapChart</Find>
+      <Replace>Win2DTreemapChart</Replace>
+    </W2DRewriteRule>
+    <W2DRewriteRule Include="map">
+      <Find>SKGeoMap</Find>
+      <Replace>Win2DGeoMap</Replace>
+    </W2DRewriteRule>
+    <W2DRewriteRule Include="heat legend">
+      <Find>SKHeatLegend</Find>
+      <Replace>Win2DHeatLegend</Replace>
+    </W2DRewriteRule>
+    <!-- files of the repo are found from the output folder, two levels deeper here (x64, win-x64) -->
+    <W2DRewriteRule Include="repo path">
+      <Find>"..", "..", "..", "..", "..",</Find>
+      <Replace>"..", "..", "..", "..", "..", "..", "..",</Replace>
+    </W2DRewriteRule>
+    <!-- a SkiaSharp dash effect is a Win2D dash array, both in pixels -->
+    <W2DRewriteRule Include="dash effect">
+      <Find>new DashEffect(</Find>
+      <Replace>(float[])(</Replace>
+    </W2DRewriteRule>
+    <W2DRewriteRule Include="path effect">
+      <Find>PathEffect =</Find>
+      <Replace>DashArray =</Replace>
+    </W2DRewriteRule>
   </ItemGroup>
 
-  <UsingTask
-    TaskName="Win2DRewriteTests"
-    TaskFactory="RoslynCodeTaskFactory"
-    AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
-    <ParameterGroup>
-      <Sources ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
-      <OutputDir ParameterType="System.String" Required="true" />
-      <Written ParameterType="Microsoft.Build.Framework.ITaskItem[]" Output="true" />
-    </ParameterGroup>
-    <Task>
-      <Code Type="Fragment" Language="cs"><![CDATA[
-var written = new System.Collections.Generic.List<Microsoft.Build.Framework.ITaskItem>();
-foreach (var item in Sources)
-{
-    var relPath = item.GetMetadata("RelPath");
-    var destination = System.IO.Path.GetFullPath(System.IO.Path.Combine(OutputDir, relPath));
-    var text = System.IO.File.ReadAllText(item.ItemSpec)
-        .Replace("LiveChartsCore.SkiaSharpView.SKCharts", "LiveChartsCore.Win2D.InMemory")
-        .Replace("LiveChartsCore.SkiaSharpView", "LiveChartsCore.Win2D")
-        .Replace("InMemorySkiaSharpChart", "InMemoryWin2DChart")
-        .Replace("SKCartesianChart", "Win2DCartesianChart")
-        .Replace("SKPieChart", "Win2DPieChart")
-        .Replace("SKPolarChart", "Win2DPolarChart")
-        .Replace("SKSankeyChart", "Win2DSankeyChart")
-        .Replace("SKTreemapChart", "Win2DTreemapChart")
-        .Replace("SKGeoMap", "Win2DGeoMap")
-        .Replace("SKHeatLegend", "Win2DHeatLegend")
-        // files of the repo are found from the output folder, two levels deeper here (x64, win-x64).
-        .Replace("\"..\", \"..\", \"..\", \"..\", \"..\",", "\"..\", \"..\", \"..\", \"..\", \"..\", \"..\", \"..\",")
-        // a SkiaSharp dash effect is a Win2D dash array, both in pixels.
-        .Replace("new DashEffect(", "(float[])(")
-        .Replace("PathEffect = ", "DashArray = ");
-
-    System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(destination));
-    if (!System.IO.File.Exists(destination) || System.IO.File.ReadAllText(destination) != text)
-        System.IO.File.WriteAllText(destination, text);
-
-    written.Add(new Microsoft.Build.Utilities.TaskItem(System.IO.Path.Combine("w2d", relPath)));
-}
-Written = written.ToArray();
-]]></Code>
-    </Task>
-  </UsingTask>
-
-  <Target Name="Win2DRewriteTests" BeforeTargets="PrepareForBuild">
-    <RemoveDir Directories="$(MSBuildProjectDirectory)\w2d" />
-    <Win2DRewriteTests Sources="@(W2DSource)" OutputDir="$(MSBuildProjectDirectory)\w2d">
-      <Output TaskParameter="Written" ItemName="_W2DTests" />
-    </Win2DRewriteTests>
-    <ItemGroup>
-      <Compile Include="@(_W2DTests)" />
-    </ItemGroup>
-  </Target>
+  <Import Project="..\..\build\Win2DRewrite.targets" />
 
 </Project>
