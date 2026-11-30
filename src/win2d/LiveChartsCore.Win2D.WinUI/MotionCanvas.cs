@@ -37,28 +37,27 @@ namespace LiveChartsCore.Win2D.WinUI;
 /// Hosts a Win2D <see cref="CanvasControl"/>. Win2D handles the swap chain, the DPI scaling and
 /// the device loss, LiveCharts draws when the control asks for a frame.
 /// </summary>
+/// <remarks>
+/// The control exists only while the canvas is loaded: a <see cref="CanvasControl"/> and the .NET
+/// objects that handle its events reference each other across the WinRT boundary, a cycle the
+/// garbage collector can't see through, so an unloaded chart that kept its control was never
+/// collected. Win2D's guidance is to remove the control from the tree and drop every reference to it.
+/// </remarks>
 public partial class MotionCanvas : Grid
 {
     private readonly MotionCanvasComposer _composer;
-    private readonly CanvasControl _canvasControl;
+    private readonly Win2DRenderMode _renderMode = new();
 
     /// <summary>Initializes a new instance of the <see cref="MotionCanvas"/> class.</summary>
     public MotionCanvas()
     {
         _ = LiveChartsWin2D.EnsureInitialized();
 
-        _canvasControl = new CanvasControl
-        {
-            ForceSoftwareRenderer = LiveChartsWin2D.ForceSoftwareRenderer
-        };
-
         IFrameTicker ticker = LiveCharts.RenderingSettings.TryUseVSync
             ? new NativeFrameTicker()
             : new AsyncLoopTicker();
 
-        _composer = new MotionCanvasComposer(new Win2DRenderMode(_canvasControl), ticker);
-
-        Children.Add(_canvasControl);
+        _composer = new MotionCanvasComposer(_renderMode, ticker);
 
         // a panel without a background is not hit testable, the pointer would go through the chart.
         Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
@@ -72,7 +71,13 @@ public partial class MotionCanvas : Grid
 
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
-        if (!Children.Contains(_canvasControl)) Children.Add(_canvasControl);
+        if (_renderMode.Control is null)
+        {
+            var control = new CanvasControl { ForceSoftwareRenderer = LiveChartsWin2D.ForceSoftwareRenderer };
+            Children.Add(control);
+            _renderMode.Control = control;
+        }
+
         _composer.Initialize(CanvasCore);
     }
 
@@ -83,21 +88,32 @@ public partial class MotionCanvas : Grid
 
         _composer.Dispose(CanvasCore);
 
-        // Win2D: remove the CanvasControl from the tree on unload so it releases its device resources.
-        _canvasControl.RemoveFromVisualTree();
+        var control = _renderMode.Control;
+        if (control is null) return;
+
+        _renderMode.Control = null;
+        control.RemoveFromVisualTree();
+        _ = Children.Remove(control);
     }
 
-    private sealed class Win2DRenderMode(CanvasControl control) : IRenderMode
+    private sealed class Win2DRenderMode : IRenderMode
     {
         private CoreMotionCanvas? _canvas;
         private DispatcherQueue? _dispatcher;
+        private CanvasControl? _drawSource;
 
         public event CoreMotionCanvas.FrameRequestHandler? FrameRequest;
+
+        // the control of the current load, null while the canvas is unloaded.
+        public CanvasControl? Control { get; set; }
 
         public void InitializeRenderMode(CoreMotionCanvas canvas)
         {
             _canvas = canvas;
             _dispatcher = DispatcherQueue.GetForCurrentThread();
+
+            var control = Control ?? throw new InvalidOperationException("The canvas control was not created.");
+            _drawSource = control;
             control.Draw += OnDraw;
             // Direct2D draws on the GPU, unless the software renderer (WARP) is forced.
             CoreMotionCanvas.s_rendererName =
@@ -106,13 +122,14 @@ public partial class MotionCanvas : Grid
 
         public void InvalidateRenderer()
         {
-            if (_dispatcher is null || _dispatcher.HasThreadAccess) control.Invalidate();
-            else _ = _dispatcher.TryEnqueue(control.Invalidate);
+            if (_dispatcher is null || _dispatcher.HasThreadAccess) Control?.Invalidate();
+            else _ = _dispatcher.TryEnqueue(() => Control?.Invalidate());
         }
 
         public void DisposeRenderMode()
         {
-            control.Draw -= OnDraw;
+            if (_drawSource is not null) _drawSource.Draw -= OnDraw;
+            _drawSource = null;
             _canvas = null;
         }
 
