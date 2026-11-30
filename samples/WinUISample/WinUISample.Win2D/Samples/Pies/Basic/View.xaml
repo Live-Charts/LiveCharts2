@@ -1,0 +1,31 @@
+﻿<UserControl
+    x:Class="WinUISample.Pies.Basic.View"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:lvc="using:LiveChartsCore.Win2D.WinUI"
+    xmlns:vms="using:ViewModelsSamples.Pies.Basic"
+    mc:Ignorable="d">
+
+    <UserControl.DataContext>
+        <vms:ViewModel/>
+    </UserControl.DataContext>
+
+    <lvc:PieChart SeriesSource="{Binding Data}">
+        <lvc:PieChart.SeriesTemplate>
+            <DataTemplate>
+                <lvc:XamlPieSeries
+                    SeriesName="{Binding Name}"
+                    Values="{Binding Values}"/>
+            </DataTemplate>
+        </lvc:PieChart.SeriesTemplate>
+        <lvc:PieChart.Title>
+            <lvc:XamlDrawnLabelVisual
+                Text="My chart title"
+                TextSize="{lvc:Float Value='25'}"
+                Padding="{lvc:Padding Value='15'}"/>
+        </lvc:PieChart.Title>
+    </lvc:PieChart>
+
+</UserControl>
