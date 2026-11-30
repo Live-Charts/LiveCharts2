@@ -1,0 +1,50 @@
+﻿<UserControl
+    x:Class="WinUISample.Axes.LabelsFormat.View"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:lvc="using:LiveChartsCore.Win2D.WinUI"
+    xmlns:vms="using:ViewModelsSamples.Axes.LabelsFormat"
+    mc:Ignorable="d">
+
+    <UserControl.DataContext>
+        <vms:ViewModel/>
+    </UserControl.DataContext>
+
+    <lvc:CartesianChart>
+
+        <lvc:CartesianChart.Series>
+            <lvc:SeriesCollection>
+                <lvc:XamlColumnSeries
+                    Values="{Binding Values1}"/>
+                    <lvc:XamlColumnSeries
+                    Values="{Binding Values2}"
+                    Fill="{x:Null}"/>
+            </lvc:SeriesCollection>
+        </lvc:CartesianChart.Series>
+
+        <lvc:CartesianChart.XAxes>
+            <lvc:AxesCollection>
+                <lvc:XamlAxis
+                    AxisName="Salesman/woman"
+                    Labels="{Binding Labels}"/>
+            </lvc:AxesCollection>
+        </lvc:CartesianChart.XAxes>
+
+        <lvc:CartesianChart.YAxes>
+            <lvc:AxesCollection>
+                <lvc:XamlAxis
+                    AxisName="Sales"
+                    NamePadding="{lvc:Padding Value='0,15'}"
+                    Labeler="{Binding Labeler}"
+                    LabelsPaint="{lvc:SolidColorPaint
+                        Color='#00f',
+                        FontFamily='Times New Roman',
+                        FontWeight=ExtraBold,
+                        FontStyle=Italic}"/>
+            </lvc:AxesCollection>
+        </lvc:CartesianChart.YAxes>
+
+    </lvc:CartesianChart>
+</UserControl>

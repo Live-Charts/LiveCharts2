@@ -1,0 +1,31 @@
+﻿<UserControl
+    x:Class="WinUISample.Design.StrokeDashArray.View"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:lvc="using:LiveChartsCore.Win2D.WinUI"
+    xmlns:vms="using:ViewModelsSamples.Design.StrokeDashArray"
+    mc:Ignorable="d">
+
+    <UserControl.DataContext>
+        <vms:ViewModel/>
+    </UserControl.DataContext>
+
+    <lvc:CartesianChart>
+        <lvc:CartesianChart.Series>
+            <lvc:SeriesCollection>
+                <lvc:XamlLineSeries
+                    Values="{Binding Values}"
+                    LineSmoothness="1"
+                    GeometrySize="22"
+                    Stroke="{lvc:SolidColorPaint
+                        Color='#6495ED',
+                        StrokeCap=Round,
+                        StrokeWidth=10,
+                        DashArray='30, 20'}"
+                    Fill="{x:Null}"/>
+            </lvc:SeriesCollection>
+        </lvc:CartesianChart.Series>
+    </lvc:CartesianChart>
+</UserControl>

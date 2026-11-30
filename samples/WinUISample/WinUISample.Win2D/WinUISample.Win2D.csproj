@@ -3,10 +3,13 @@
   <!--
   The WinUI samples drawn with the experimental Win2D backend (src/win2d).
 
-  This project has no samples of its own: it compiles the views of ../WinUISample and the shared
-  ViewModels (../../ViewModelsSamples) with the namespace LiveChartsCore.SkiaSharpView replaced by
-  LiveChartsCore.Win2D, the copies go to obj/w2d. The samples that need API only the SkiaSharp
-  backend has are listed in W2DExcludedSample, the menu shows the samples that compiled.
+  A curated set of the samples of ../WinUISample, written with the Win2D API: the pages in Samples use
+  the Win2D controls and markup extensions (DashArray, FontStyle, Effect...), and the C# builds Win2D
+  paints and geometries. WinUI XAML can only name a control by its CLR namespace (using:), so a page
+  can't be shared between the SkiaSharp and Win2D backends.
+
+  The ViewModels that don't use SkiaSharp are the shared ones in ../../ViewModelsSamples (linked below);
+  the ones that build SkiaSharp paints or geometries have a Win2D version in ViewModels.
   -->
 
   <PropertyGroup>
@@ -23,8 +26,6 @@
     <WindowsPackageType>None</WindowsPackageType>
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
     <Nullable>disable</Nullable>
-    <!-- the rewritten copies (w2d) are added by the Win2DRewriteSamples target -->
-    <DefaultItemExcludes>$(DefaultItemExcludes);w2d\**</DefaultItemExcludes>
     <NoWarn>$(NoWarn);NETSDK1206;CS8632;CS0618</NoWarn>
   </PropertyGroup>
 
@@ -40,109 +41,79 @@
     <ProjectReference Include="..\..\..\generators\LiveChartsGenerators\LiveChartsGenerators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
-  <!-- the samples that need API only the SkiaSharp backend has (SKColor, SKTypeface, custom Skia geometries...) -->
+  <!-- the shared ViewModels, they only hold data and use the core API -->
   <ItemGroup>
-    <W2DExcludedSample Include="Maps\MarkersOnMap" /> <!-- SKColor in the marker visual -->
-    <W2DExcludedSample Include="Axes\LabelsFormat;Axes\LabelsFormat2" /> <!-- FontSlant, FontWidth -->
-    <W2DExcludedSample Include="Axes\Style;Design\StrokeDashArray;General\Sections2" /> <!-- PathEffect -->
-    <!-- SKColor, SKPath, SKTypeface or SkiaSharp custom geometries, visuals, tooltips and legends in C# -->
-    <W2DExcludedSample Include="Axes\ColorsAndPosition;Bars\Custom;Events\Tutorial;General\DrawOnCanvas;General\MapPoints" />
-    <W2DExcludedSample Include="General\TemplatedLegends;General\TemplatedTooltips;General\VisualElements;Lines\Custom" />
-    <W2DExcludedSample Include="Lines\CustomPoints;Lines\Properties;Pies\AngularGauge;Pies\Gauge;Pies\Icons;Pies\Nested" />
-    <W2DExcludedSample Include="Polar\Test;Scatter\Custom;StepLines\Custom;StepLines\Properties;Test\MotionCanvasDispose" />
-    <W2DExcludedSample Include="VisualTest\ReattachVisual;Bars\Race" />
-    <W2DExcludedSample Include="Test\Dispose" /> <!-- its page uses the ReattachVisual ViewModel (SKColors) -->
-    <!-- SKCharts (the Win2D in-memory charts are Win2DCartesianChart and friends) -->
-    <W2DExcludedSample Include="General\ChartToImage" />
+    <Compile Include="..\..\ViewModelsSamples\City.cs" Link="ViewModels\City.cs" />
+    <Compile Include="..\..\ViewModelsSamples\Axes\DateTimeScaled\ViewModel.cs" Link="ViewModels\Axes\DateTimeScaled\ViewModel.cs" />
+    <Compile Include="..\..\ViewModelsSamples\Axes\LabelsFormat\ViewModel.cs" Link="ViewModels\Axes\LabelsFormat\ViewModel.cs" />
+    <Compile Include="..\..\ViewModelsSamples\Axes\Multiple\ViewModel.cs" Link="ViewModels\Axes\Multiple\ViewModel.cs" />
+    <Compile Include="..\..\ViewModelsSamples\Axes\Style\ViewModel.cs" Link="ViewModels\Axes\Style\ViewModel.cs" />
+    <Compile Include="..\..\ViewModelsSamples\Bars\AutoUpdate\ViewModel.cs" Link="ViewModels\Bars\AutoUpdate\ViewModel.cs" />
+    <Compile Include="..\..\ViewModelsSamples\Bars\Basic\ViewModel.cs" Link="ViewModels\Bars\Basic\ViewModel.cs" />
+    <Compile Include="..\..\ViewModelsSamples\Bars\WithBackground\ViewModel.cs" Link="ViewModels\Bars\WithBackground\ViewModel.cs" />
+    <Compile Include="..\..\ViewModelsSamples\Box\Basic\ViewModel.cs" Link="ViewModels\Box\Basic\ViewModel.cs" />
+    <Compile Include="..\..\ViewModelsSamples\Design\LinearGradients\ViewModel.cs" Link="ViewModels\Design\LinearGradients\ViewModel.cs" />
+    <Compile Include="..\..\ViewModelsSamples\Design\StrokeDashArray\ViewModel.cs" Link="ViewModels\Design\StrokeDashArray\ViewModel.cs" />
+    <Compile Include="..\..\ViewModelsSamples\Error\Basic\ViewModel.cs" Link="ViewModels\Error\Basic\ViewModel.cs" />
+    <Compile Include="..\..\ViewModelsSamples\Financial\BasicCandlesticks\ViewModel.cs" Link="ViewModels\Financial\BasicCandlesticks\ViewModel.cs" />
+    <Compile Include="..\..\ViewModelsSamples\General\ChartToImage\ViewModel.cs" Link="ViewModels\General\ChartToImage\ViewModel.cs" />
+    <Compile Include="..\..\ViewModelsSamples\General\Sections\ViewModel.cs" Link="ViewModels\General\Sections\ViewModel.cs" />
+    <Compile Include="..\..\ViewModelsSamples\General\Tooltips\ViewModel.cs" Link="ViewModels\General\Tooltips\ViewModel.cs" />
+    <Compile Include="..\..\ViewModelsSamples\Heat\Basic\ViewModel.cs" Link="ViewModels\Heat\Basic\ViewModel.cs" />
+    <Compile Include="..\..\ViewModelsSamples\Lines\Area\ViewModel.cs" Link="ViewModels\Lines\Area\ViewModel.cs" />
+    <Compile Include="..\..\ViewModelsSamples\Lines\Basic\ViewModel.cs" Link="ViewModels\Lines\Basic\ViewModel.cs" />
+    <Compile Include="..\..\ViewModelsSamples\Lines\Custom\ViewModel.cs" Link="ViewModels\Lines\Custom\ViewModel.cs" />
+    <Compile Include="..\..\ViewModelsSamples\Lines\Zoom\ViewModel.cs" Link="ViewModels\Lines\Zoom\ViewModel.cs" />
+    <Compile Include="..\..\ViewModelsSamples\Pies\AutoUpdate\ViewModel.cs" Link="ViewModels\Pies\AutoUpdate\ViewModel.cs" />
+    <Compile Include="..\..\ViewModelsSamples\Pies\Basic\ViewModel.cs" Link="ViewModels\Pies\Basic\ViewModel.cs" />
+    <Compile Include="..\..\ViewModelsSamples\Pies\Doughnut\ViewModel.cs" Link="ViewModels\Pies\Doughnut\ViewModel.cs" />
+    <Compile Include="..\..\ViewModelsSamples\Pies\Nested\ViewModel.cs" Link="ViewModels\Pies\Nested\ViewModel.cs" />
+    <Compile Include="..\..\ViewModelsSamples\Polar\Basic\ViewModel.cs" Link="ViewModels\Polar\Basic\ViewModel.cs" />
+    <Compile Include="..\..\ViewModelsSamples\Sankeys\Basic\ViewModel.cs" Link="ViewModels\Sankeys\Basic\ViewModel.cs" />
+    <Compile Include="..\..\ViewModelsSamples\Scatter\Bubbles\ViewModel.cs" Link="ViewModels\Scatter\Bubbles\ViewModel.cs" />
+    <Compile Include="..\..\ViewModelsSamples\StackedArea\Basic\ViewModel.cs" Link="ViewModels\StackedArea\Basic\ViewModel.cs" />
+    <Compile Include="..\..\ViewModelsSamples\StackedBars\Basic\ViewModel.cs" Link="ViewModels\StackedBars\Basic\ViewModel.cs" />
+    <Compile Include="..\..\ViewModelsSamples\StepLines\Basic\ViewModel.cs" Link="ViewModels\StepLines\Basic\ViewModel.cs" />
+    <Compile Include="..\..\ViewModelsSamples\Treemaps\Basic\ViewModel.cs" Link="ViewModels\Treemaps\Basic\ViewModel.cs" />
+    <Compile Include="..\..\ViewModelsSamples\VisualTest\DataTemplate\ViewModel.cs" Link="ViewModels\VisualTest\DataTemplate\ViewModel.cs" />
   </ItemGroup>
 
-  <ItemGroup>
-    <W2DSource Include="..\WinUISample\MainWindow.xaml;..\WinUISample\MainWindow.xaml.cs">
-      <RelPath>%(Filename)%(Extension)</RelPath>
-    </W2DSource>
-    <W2DSource
-      Include="..\WinUISample\Samples\**\*.xaml;..\WinUISample\Samples\**\*.cs"
-      Exclude="@(W2DExcludedSample->'..\WinUISample\Samples\%(Identity)\**')">
-      <RelPath>Samples\%(RecursiveDir)%(Filename)%(Extension)</RelPath>
-    </W2DSource>
-    <W2DSource
-      Include="..\..\ViewModelsSamples\**\*.cs"
-      Exclude="..\..\ViewModelsSamples\obj\**;..\..\ViewModelsSamples\bin\**;..\..\ViewModelsSamples\LiveChartsAppSettings.cs;..\..\ViewModelsSamples\LiveChartsRenderSettings.cs;..\..\ViewModelsSamples\LiveChartsThemeExtensions.cs;@(W2DExcludedSample->'..\..\ViewModelsSamples\%(Identity)\**')">
-      <RelPath>ViewModels\%(RecursiveDir)%(Filename)%(Extension)</RelPath>
-    </W2DSource>
-  </ItemGroup>
-
-  <!-- the ViewModels are compiled into this app, so is the resource the CustomMap sample reads -->
   <ItemGroup>
     <EmbeddedResource Include="..\..\ViewModelsSamples\Maps\CustomMap\mexico-states.geojson"
       LogicalName="ViewModelsSamples.Maps.CustomMap.mexico-states.geojson" />
   </ItemGroup>
 
-  <UsingTask
-    TaskName="Win2DRewriteSources"
-    TaskFactory="RoslynCodeTaskFactory"
-    AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
-    <ParameterGroup>
-      <Sources ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
-      <OutputDir ParameterType="System.String" Required="true" />
-      <Written ParameterType="Microsoft.Build.Framework.ITaskItem[]" Output="true" />
-    </ParameterGroup>
-    <Task>
-      <Code Type="Fragment" Language="cs"><![CDATA[
-var written = new System.Collections.Generic.List<Microsoft.Build.Framework.ITaskItem>();
-foreach (var item in Sources)
-{
-    var relPath = item.GetMetadata("RelPath");
-    var destination = System.IO.Path.GetFullPath(System.IO.Path.Combine(OutputDir, relPath));
-    var text = System.IO.File.ReadAllText(item.ItemSpec)
-        .Replace("using:LiveChartsCore.SkiaSharpView.WinUI", "using:LiveChartsCore.Win2D.WinUI")
-        // the SkiaSharp image charts namespace holds the heat legend, Win2D has it in the backend namespace.
-        .Replace("using:LiveChartsCore.SkiaSharpView.SKCharts", "using:LiveChartsCore.Win2D")
-        .Replace("SKHeatLegend", "Win2DHeatLegend")
-        .Replace("LiveChartsCore.SkiaSharpView", "LiveChartsCore.Win2D")
-        .Replace("ViewModelsSamples.Index.Samples;", "WinUISample.Win2DSamples.Available;")
-        // the backend setup methods carry the backend name.
-        .Replace(".AddSkiaSharp()", ".AddWin2D()")
-        .Replace(".AddDefaultTheme(", ".AddWin2DDefaultTheme(")
-        .Replace(".AddLightTheme(", ".AddWin2DLightTheme(")
-        .Replace(".AddDarkTheme(", ".AddWin2DDarkTheme(");
-
-    System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(destination));
-    if (!System.IO.File.Exists(destination) || System.IO.File.ReadAllText(destination) != text)
-        System.IO.File.WriteAllText(destination, text);
-
-    // project relative, the XAML compiler names the generated code after the relative path.
-    var output = new Microsoft.Build.Utilities.TaskItem(System.IO.Path.Combine("w2d", relPath));
-    output.SetMetadata("RelPath", relPath);
-    written.Add(output);
-}
-Written = written.ToArray();
-]]></Code>
-    </Task>
-  </UsingTask>
-
-  <Target Name="Win2DRewriteSamples" BeforeTargets="PrepareForBuild">
-    <!-- a sample excluded after a build leaves its copy behind, start clean -->
-    <RemoveDir Directories="$(MSBuildProjectDirectory)\w2d" />
-    <Win2DRewriteSources Sources="@(W2DSource)" OutputDir="$(MSBuildProjectDirectory)\w2d">
-      <Output TaskParameter="Written" ItemName="_W2DWritten" />
-    </Win2DRewriteSources>
-    <ItemGroup>
-      <_W2DPage Include="@(_W2DWritten)" Condition="'%(_W2DWritten.Extension)' == '.xaml'" />
-      <_W2DCompile Include="@(_W2DWritten)" Condition="'%(_W2DWritten.Extension)' == '.cs'" />
-      <Page Include="@(_W2DPage)" />
-      <Compile Include="@(_W2DCompile)" />
-    </ItemGroup>
-  </Target>
-
-  <!-- UI tests (Factos), the same setup as ../WinUISample -->
+  <!--
+  UI tests (Factos), the same setup as ../WinUISample. The shared tests name SkiaSharp namespaces, so they
+  are compiled from rewritten copies (../../../build/Win2DRewrite.targets).
+  -->
   <ItemGroup Condition="$(UITesting) == 'true'">
-    <!-- rewritten like the samples, the tests name SkiaSharp namespaces; the dispose tests use Test\Dispose, excluded above -->
-    <W2DSource
+    <!-- the dispose tests don't run on Win2D yet -->
+    <W2DRewriteSource
       Include="..\..\..\tests\SharedUITests\**\*.cs"
       Exclude="..\..\..\tests\SharedUITests\DisposeTests.cs">
       <RelPath>UITests\%(RecursiveDir)%(Filename)%(Extension)</RelPath>
-    </W2DSource>
+    </W2DRewriteSource>
+    <W2DRewriteRule Include="namespaces">
+      <Find>LiveChartsCore.SkiaSharpView</Find>
+      <Replace>LiveChartsCore.Win2D</Replace>
+    </W2DRewriteRule>
+    <W2DRewriteRule Include="setup">
+      <Find>.AddSkiaSharp()</Find>
+      <Replace>.AddWin2D()</Replace>
+    </W2DRewriteRule>
+    <W2DRewriteRule Include="default theme">
+      <Find>.AddDefaultTheme(</Find>
+      <Replace>.AddWin2DDefaultTheme(</Replace>
+    </W2DRewriteRule>
+    <W2DRewriteRule Include="light theme">
+      <Find>.AddLightTheme(</Find>
+      <Replace>.AddWin2DLightTheme(</Replace>
+    </W2DRewriteRule>
+    <W2DRewriteRule Include="dark theme">
+      <Find>.AddDarkTheme(</Find>
+      <Replace>.AddWin2DDarkTheme(</Replace>
+    </W2DRewriteRule>
     <PackageReference Include="Factos.WinUI" Version="$(FactosVersion)" />
   </ItemGroup>
 
@@ -150,5 +121,7 @@ Written = written.ToArray();
     <NoWarn>$(NoWarnUITests)</NoWarn>
     <DefineConstants>$(DefineConstants);UI_TESTING;XAML_UI_TESTING;WINUI_UI_TESTING;WIN2D_UI_TESTING</DefineConstants>
   </PropertyGroup>
+
+  <Import Project="..\..\..\build\Win2DRewrite.targets" Condition="$(UITesting) == 'true'" />
 
 </Project>

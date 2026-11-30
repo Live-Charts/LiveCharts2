@@ -1,0 +1,27 @@
+﻿<UserControl
+    x:Class="WinUISample.Events.Tutorial.View"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:lvc="using:LiveChartsCore.Win2D.WinUI"
+    xmlns:vms="using:ViewModelsSamples.Events.Tutorial"
+    mc:Ignorable="d">
+
+    <UserControl.DataContext>
+        <vms:ViewModel/>
+    </UserControl.DataContext>
+
+    <lvc:CartesianChart
+        FindingStrategy="{Binding Strategy}"
+        PointerPressedCommand="{Binding PressedCommand}"
+        HoveredPointsChangedCommand="{Binding HoveredPointsChangedCommand}">
+        <lvc:CartesianChart.Series>
+            <lvc:SeriesCollection>
+                <lvc:XamlColumnSeries Values="{Binding Values1}" Stroke="{lvc:SolidColorPaint Color='#00000000'}"/>
+                <lvc:XamlColumnSeries Values="{Binding Values2}" Stroke="{lvc:SolidColorPaint Color='#00000000'}"/>
+            </lvc:SeriesCollection>
+        </lvc:CartesianChart.Series>
+    </lvc:CartesianChart>
+
+</UserControl>

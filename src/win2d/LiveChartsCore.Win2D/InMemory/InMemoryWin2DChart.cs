@@ -114,8 +114,15 @@ public abstract class InMemoryWin2DChart(IDrawnView? drawnView = null)
     }
 
     /// <summary>Saves the chart to a file, blocking until it is written.</summary>
-    public void SaveImage(string path, CanvasBitmapFileFormat format = CanvasBitmapFileFormat.Png, float quality = 0.8f) =>
-        Task.Run(() => SaveImageAsync(path, format, quality)).GetAwaiter().GetResult();
+    public void SaveImage(string path, CanvasBitmapFileFormat format = CanvasBitmapFileFormat.Png, float quality = 0.8f)
+    {
+        // draw on the calling thread, an image of a control reads the control, and a UI control throws
+        // RPC_E_WRONG_THREAD on any other thread; only the write runs on the pool, so the UI thread can
+        // block on it without a deadlock.
+        using var image = GetImage();
+        var fullPath = Path.GetFullPath(path);
+        Task.Run(async () => await image.SaveAsync(fullPath, format, quality)).GetAwaiter().GetResult();
+    }
 
     /// <summary>Draws the chart on the given drawing session.</summary>
     public virtual void DrawOnCanvas(CanvasDrawingSession session)

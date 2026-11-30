@@ -68,17 +68,37 @@ default equirectangular one), zoom, pan, the geo tooltip and custom GeoJSON maps
 in managed memory (`LandPath`) and turns it into a Direct2D geometry only when it changes, zoom and pan
 transform the drawing session. The heat legend is `Win2DHeatLegend`.
 
+### Moving from SkiaSharp
+
+The backend has its own API for what draws: paints, effects, geometries and custom drawing. There is no
+flat conversion from SkiaSharp code, the rest is shared.
+
+- **Unchanged:** the core API (series, axes, data, mappers, events, tooltips and legends settings), the
+  controls and their properties, and the paints XAML builds from color strings
+  (`{lvc:SolidColorPaint Color='#1976D2', StrokeWidth=2}`).
+- **Namespaces and setup:** `using:LiveChartsCore.Win2D.WinUI` in XAML, `LiveChartsCore.Win2D` in C#,
+  and `AddWin2D()` and `AddWin2DDefaultTheme()` (or the light and dark ones) in `LiveCharts.Configure`.
+  WinUI XAML names a control by its CLR namespace only (`using:`), so a page can't serve both backends.
+- **Paints in C#:** they take an `LvcColor` (`new SolidColorPaint(LvcColor.Parse("#1976D2"))`,
+  `new SolidColorPaint(Colors.Black.AsLvcColor(), 3)`), not an `SKColor`. The property names that differ
+  are in the table above.
+- **Custom drawing:** a geometry implements `IDrawnElement<Win2DDrawingContext>` and draws with the
+  context (`DrawRectangle`, `DrawLine`, `DrawPath`) or its `DrawingSession`, where a SkiaSharp one
+  implements `IDrawnElement<SkiaSharpDrawingContext>` and draws on an `SKCanvas`.
+- **Images:** `Win2DCartesianChart` and friends instead of `SKCartesianChart`, `Win2DHeatLegend` instead
+  of `SKHeatLegend`.
+
 ## Not supported yet
 
 - The corner radius of the circular sankey nodes (Direct2D has no corner path effect).
-- Code written against SkiaSharp types (`SKColor`, `SKPath`, custom geometries that draw on an `SKCanvas`).
+- A font width (`FontWidth` in SkiaSharp).
 
 LiveCharts has one backend per process: the provider and theme are global (`LiveCharts.DefaultSettings`),
 so an app uses either the SkiaSharp or the Win2D backend.
 
 ## Samples and tests
 
-- `samples/WinUISample/WinUISample.Win2D` runs the WinUI samples on this backend, it compiles the views
-  of `samples/WinUISample/WinUISample` and the shared ViewModels with the namespace replaced. The samples
-  that need SkiaSharp only API are listed, with the reason, in its project file.
+- `samples/WinUISample/WinUISample.Win2D` is a curated set of the WinUI samples written with the Win2D
+  API: its own pages, the shared ViewModels that only hold data (`samples/ViewModelsSamples`, linked in the
+  project file) and Win2D versions of the ones that build paints or geometries.
 - `samples/Win2DBenchmark` compares frame rates and app size with SkiaSharp.
