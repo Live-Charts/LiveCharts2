@@ -1,8 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-  Experimental: a LiveCharts rendering backend built on Win2D (Direct2D and DirectWrite).
+  Preview: a LiveCharts rendering backend built on Win2D (Direct2D and DirectWrite).
   It references LiveChartsCore only, no SkiaSharp. The WinUI controls live in LiveChartsCore.Win2D.WinUI.
+  Published only from tags that contain "win2d", see .github/workflows/publish.yml.
   -->
 
   <PropertyGroup>
@@ -14,7 +15,7 @@
     <RootNamespace>LiveChartsCore.Win2D</RootNamespace>
     <AssemblyName>LiveChartsCore.Win2D</AssemblyName>
     <IsAotCompatible>true</IsAotCompatible>
-    <IsPackable>false</IsPackable>
+    <PathToPackAssets>../../../</PathToPackAssets>
     <!-- a library builds as AnyCPU, the apps (with a runtime identifier) copy the native Win2D dll -->
     <Win2DWarnNoPlatform>false</Win2DWarnNoPlatform>
     <!-- compiles the shared chart code as in-memory (image) charts, as LiveChartsCore.SkiaSharpView does -->
@@ -22,9 +23,23 @@
     <NoWarn>$(NoWarn);CS1591;NETSDK1206</NoWarn>
   </PropertyGroup>
 
+  <Import Project="..\..\..\nuget.props" />
+  <PropertyGroup>
+    <Description>
+      $(Description) Preview: the LiveCharts rendering backend built on Win2D (Direct2D and DirectWrite), without SkiaSharp. For WinUI apps use LiveChartsCore.Win2D.WinUI.
+    </Description>
+    <PackageTags>livecharts;charts;win2d;winui;preview</PackageTags>
+  </PropertyGroup>
+
+  <!-- the package page shows the Win2D readme, not the repository one -->
+  <ItemGroup>
+    <None Remove="$(PathToPackAssets)README.md" />
+    <None Include="..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.8.250907003" />
-    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.26100.7175" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.26100.7175" PrivateAssets="all" />
     <PackageReference Include="Microsoft.Graphics.Win2D" Version="1.3.2" />
   </ItemGroup>
 
