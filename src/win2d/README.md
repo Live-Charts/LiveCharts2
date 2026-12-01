@@ -98,7 +98,8 @@ so an app uses either the SkiaSharp or the Win2D backend.
 
 ## Samples and tests
 
-- `samples/WinUISample/WinUISample.Win2D` is a curated set of the WinUI samples written with the Win2D
-  API: its own pages, the shared ViewModels that only hold data (`samples/ViewModelsSamples`, linked in the
-  project file) and Win2D versions of the ones that build paints or geometries.
+- `samples/WinUISample/WinUISample.Win2D` has every page of the WinUI sample, written with the Win2D
+  API: its own pages, the shared ViewModels (`samples/ViewModelsSamples`, linked in the project file) and
+  Win2D versions of the ones that build SkiaSharp paints, geometries or visuals, at the same path in
+  `ViewModels`.
 - `samples/Win2DBenchmark` compares frame rates and app size with SkiaSharp.
