@@ -1,8 +1,19 @@
-# Win2D backend (experimental)
+# Win2D backend (preview)
 
 A LiveCharts rendering backend built on [Win2D](https://github.com/microsoft/Win2D) (Direct2D and
-DirectWrite) for WinUI, as an alternative to SkiaSharp. It is an experiment: the projects are not
-packed, and the API can change.
+DirectWrite) for WinUI, as an alternative to SkiaSharp. It is a preview: it ships as prerelease
+packages, apart from the stable LiveCharts releases, and the API can change. Tell us what you think in
+the [LiveCharts2 issues](https://github.com/beto-rodriguez/LiveCharts2/issues).
+
+## Install
+
+```
+dotnet add package LiveChartsCore.Win2D.WinUI --prerelease
+```
+
+The package brings the backend (`LiveChartsCore.Win2D`) and a preview build of `LiveChartsCore` of the
+same version. It needs .NET 10, the Windows App SDK 1.8 or later and an app built for a platform (x64 or
+ARM64), as Win2D asks: it ships a native library per platform.
 
 | Project | What it is |
 | --- | --- |

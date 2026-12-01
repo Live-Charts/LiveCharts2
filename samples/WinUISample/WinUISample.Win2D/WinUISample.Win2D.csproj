@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-  The WinUI samples drawn with the experimental Win2D backend (src/win2d).
+  The WinUI samples drawn with the Win2D backend preview (src/win2d).
 
   The samples of ../WinUISample, written with the Win2D API: the pages in Samples use
   the Win2D controls and markup extensions (DashArray, FontStyle, Effect...), and the C# builds Win2D
@@ -36,7 +36,16 @@
     <Manifest Include="$(ApplicationManifest)" />
   </ItemGroup>
 
-  <ItemGroup>
+  <!-- CI (Release UI tests) builds the app with the packed preview packages, as ../WinUISample does -->
+  <ItemGroup Condition="$(UseNuGetForSamples)">
+    <PackageReference Include="LiveChartsCore.Win2D.WinUI" Version="$(LiveChartsVersion)" />
+    <PackageReference Include="LiveChartsGenerators" Version="$(LiveChartsCodeGenVersion)">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>analyzers</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup Condition="!$(UseNuGetForSamples)">
     <ProjectReference Include="..\..\..\src\win2d\LiveChartsCore.Win2D.WinUI\LiveChartsCore.Win2D.WinUI.csproj" />
     <ProjectReference Include="..\..\..\generators\LiveChartsGenerators\LiveChartsGenerators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
