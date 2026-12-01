@@ -20,6 +20,7 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+using System.Diagnostics.CodeAnalysis;
 using LiveChartsCore.Kernel.Sketches;
 using LiveChartsCore.Motion;
 using LiveChartsCore.Native;
@@ -49,6 +50,15 @@ public partial class MotionCanvas : Grid
     private readonly Win2DRenderMode _renderMode = new();
 
     /// <summary>Initializes a new instance of the <see cref="MotionCanvas"/> class.</summary>
+    // The charts set ObservableCollections to dependency properties (XAxes, Series...), XAML gets them
+    // through a CsWinRT wrapper that reads the helper types of INotifyCollectionChanged and
+    // INotifyPropertyChanged by reflection. A trimmed app (PublishTrimmed without Native AOT) removed
+    // their members and crashed in the chart constructor. The SkiaSharp WinUI library keeps them by
+    // accident: its XAML metadata references them.
+    [DynamicDependency(DynamicallyAccessedMemberTypes.All,
+        "ABI.System.Collections.Specialized.INotifyCollectionChanged", "WinRT.Runtime")]
+    [DynamicDependency(DynamicallyAccessedMemberTypes.All,
+        "ABI.System.ComponentModel.INotifyPropertyChanged", "WinRT.Runtime")]
     public MotionCanvas()
     {
         _ = LiveChartsWin2D.EnsureInitialized();
