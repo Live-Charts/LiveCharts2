@@ -36,7 +36,7 @@ public class LabelGeometry : BaseLabelGeometry, IDrawnElement<Win2DDrawingContex
 {
     private const string DefaultFontFamily = "Segoe UI";
 
-    private (string Text, float Size, float MaxWidth, string Font, FontWeight Weight, FontStyle Style, Align Lines) _key;
+    private (string Text, float Size, float MaxWidth, string Font, FontWeight Weight, FontStyle Style, FontStretch Stretch, Align Lines) _key;
     private CanvasTextLayout? _layout;
     private CanvasDevice? _layoutDevice;
 
@@ -113,7 +113,8 @@ public class LabelGeometry : BaseLabelGeometry, IDrawnElement<Win2DDrawingContex
         var font = paint?.FontFamily ?? DefaultFontFamily;
         var weight = paint?.FontWeight ?? new FontWeight(400);
         var style = paint?.FontStyle ?? FontStyle.Normal;
-        var key = (Text, TextSize, MaxWidth, font, weight, style, LinesAlignment);
+        var stretch = paint?.FontStretch ?? FontStretch.Normal;
+        var key = (Text, TextSize, MaxWidth, font, weight, style, stretch, LinesAlignment);
 
         // a layout belongs to a device, a lost device brings a new one.
         if (_layout is not null && key == _key && _layoutDevice == device)
@@ -128,6 +129,7 @@ public class LabelGeometry : BaseLabelGeometry, IDrawnElement<Win2DDrawingContex
             FontSize = TextSize > 0 ? TextSize : 1,
             FontWeight = weight,
             FontStyle = style,
+            FontStretch = stretch,
             WordWrapping = wraps ? CanvasWordWrapping.Wrap : CanvasWordWrapping.NoWrap,
             Direction = LiveCharts.DefaultSettings.IsRightToLeft
                 ? CanvasTextDirection.RightToLeftThenTopToBottom

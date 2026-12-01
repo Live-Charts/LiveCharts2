@@ -48,7 +48,7 @@ the Win2D vocabulary:
 | `StrokeJoin` (`SKStrokeJoin`) | `StrokeJoin` (`CanvasLineJoin`) |
 | `PathEffect = new DashEffect(...)`, `{lvc:Dashed}` | `DashArray` (pixels) and `DashOffset` |
 | `ImageFilter = new DropShadow(...)`, `new Blur(...)` | `Effect = new DropShadow(dx, dy, blur, color)`, `new Blur(amount)`, `{lvc:DropShadowEffect}`, `{lvc:BlurEffect}` |
-| `SKTypeface`, `FontWeight` (`SKFontStyleWeight`), `FontSlant` | `FontFamily`, `FontWeight` (a name or 1-999), `FontStyle` |
+| `SKTypeface`, `FontWeight` (`SKFontStyleWeight`), `FontWidth`, `FontSlant` | `FontFamily`, `FontWeight` (a name or 1-999), `FontStretch` (`Condensed`, `Expanded`...), `FontStyle` |
 | `TileMode` (`SKShaderTileMode`) | `EdgeBehavior` (`CanvasEdgeBehavior`) |
 
 Code that builds paints in C# and wants to run on both backends can use the theme defaults or
@@ -91,7 +91,6 @@ flat conversion from SkiaSharp code, the rest is shared.
 ## Not supported yet
 
 - The corner radius of the circular sankey nodes (Direct2D has no corner path effect).
-- A font width (`FontWidth` in SkiaSharp).
 
 LiveCharts has one backend per process: the provider and theme are global (`LiveCharts.DefaultSettings`),
 so an app uses either the SkiaSharp or the Win2D backend.
