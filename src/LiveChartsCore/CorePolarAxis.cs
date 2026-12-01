@@ -101,6 +101,7 @@ public abstract class CorePolarAxis<TTextGeometry, TLineGeometry, TCircleGeometr
     public bool ForceStepToMin { get; set => SetProperty(ref field, value); }
 
     /// <inheritdoc cref="IPlane.MinSeparators"/>
+    [Obsolete("Ignored: the axis asks for 3 separators while the labels fit, MinSeparators did not check that they fit. For more labels set LabelsDensity lower.")]
     public int MinSeparators { get; set => SetProperty(ref field, value); } = 3;
 
     /// <inheritdoc cref="IPlane.MinLimit"/>

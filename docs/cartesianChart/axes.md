@@ -170,14 +170,15 @@ between 20 and 70 degrees.
 ## Step
 
 The step is the distance between two labels, in data units. The axis calculates it and rounds it to 1, 2 or 5 times a
-power of ten. Three properties control it:
+power of ten. Two properties control it:
 
 - `MinStep` is the smallest step allowed, `0` by default. Set it to `1` to never show decimal labels.
 - `ForceStepToMin` uses `MinStep` as the step, always. Be careful with a small step on a large range: the axis draws
   every separator.
-- `MinSeparators` is the minimum number of separators the calculated step must produce, `3` by default. When the
-  rounding leaves fewer, the step is divided further. Set it to `0` to disable it. It is ignored when
-  `ForceStepToMin` is `true`.
+
+When the rounding leaves fewer than 3 separators, as on a short axis, the axis takes a smaller step as long as the
+labels do not touch. For more labels than the axis chooses, set `LabelsDensity` lower. `MinSeparators` is obsolete
+and ignored: it divided the step without checking that the labels fit.
 
 ```csharp
 YAxes = new Axis[]
