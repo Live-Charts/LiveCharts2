@@ -202,18 +202,30 @@ public static class Extensions
 
         var r = Math.Abs(axis.LabelsRotation % 90);
 
+        // the text of a label along the axis, without the space around it
+        float text;
+
         if (r is >= 20 and <= 70)
         {
             // if the labels are rotated, we assume that they can overlap.
             var d = 0.35f * (float)Math.Sqrt(w * w + h * h);
             w = d;
             h = d;
+            text = d;
         }
         else
         {
-            // modify the size of the label to avoid overlapping
-            // and improve readability.
+            // the space a label asks for along the axis includes the axis padding on both sides, that keeps the
+            // labels of a value axis comfortably apart; the text alone is what must not touch.
+            var padding = axis.Padding;
+            var swapped = (int)Math.Round(axis.LabelsRotation / 90d) % 2 != 0;
 
+            var acrossX = (float)(swapped ? padding.Top + padding.Bottom : padding.Left + padding.Right);
+            var acrossY = (float)(swapped ? padding.Left + padding.Right : padding.Top + padding.Bottom);
+
+            text = axis.Orientation == AxisOrientation.X ? w - acrossX : h - acrossY;
+
+            // LabelsDensity scales that space, below 0 the labels overlap.
             var density = 1 + axis.LabelsDensity;
 
             if (axis.Orientation == AxisOrientation.X) w *= density / 2f;
@@ -251,7 +263,24 @@ public static class Extensions
         var residual = minimum / magnitude;
         var tick = residual > 5 ? 10 * magnitude : residual > 2 ? 5 * magnitude : residual > 1 ? 2 * magnitude : magnitude;
 
-        EnsureMinSeparators(axis.MinSeparators, axis.ForceStepToMin, range, ref tick, ref magnitude);
+        // rounding the step up to 1, 2 or 5 can leave less than half the labels that fit, a short axis then showed
+        // a single gridline (#2071). While there are fewer than 3 separators, smaller steps are taken as long as the
+        // texts do not touch; MinSeparators did the same without looking at the labels and drew them over each other.
+        var length = axis.Orientation == AxisOrientation.Y ? controlSize.Height : controlSize.Width;
+        if (!axis.ForceStepToMin && max > min)
+        {
+            var t = tick;
+            var m = magnitude;
+            var safety = 0;
+
+            while (range / tick < 3 && safety++ < 32)
+            {
+                StepDown(ref t, ref m);
+                if (!(t > 0) || t / range * length < text) break;
+                tick = t;
+                magnitude = m;
+            }
+        }
 
         return new AxisTick { Value = tick * unit, Magnitude = magnitude * unit };
     }
@@ -277,12 +306,10 @@ public static class Extensions
         var range = max - min;
 
         double separations;
-        double maxSeparations;
 
         if (axis.Orientation == PolarAxisOrientation.Angle)
         {
             separations = Math.Round(c / 30, 0);
-            maxSeparations = double.PositiveInfinity;
         }
         else
         {
@@ -318,7 +345,6 @@ public static class Extensions
             var radius = Math.Max(label, d * 0.5 - chart.InnerRadius);
 
             separations = Math.Max(1, Math.Round(radius / label, 0));
-            maxSeparations = separations;
         }
 
         var minimum = range / separations;
@@ -327,18 +353,6 @@ public static class Extensions
 
         var residual = minimum / magnitude;
         var tick = residual > 5 ? 10 * magnitude : residual > 2 ? 5 * magnitude : residual > 1 ? 2 * magnitude : magnitude;
-
-        EnsureMinSeparators(axis.MinSeparators, axis.ForceStepToMin, range, ref tick, ref magnitude);
-
-        // MinSeparators asks for more labels, but never more than fit along the radius
-        if (!axis.ForceStepToMin)
-            while (range / tick > maxSeparations && tick > 0)
-            {
-                var mul = tick / magnitude;
-                if (mul < 1.5) tick = 2 * magnitude;
-                else if (mul < 3.5) tick = 5 * magnitude;
-                else { magnitude *= 10; tick = magnitude; }
-            }
 
         return new AxisTick { Value = tick, Magnitude = magnitude };
     }
@@ -364,10 +378,13 @@ public static class Extensions
         var residual = minimum / magnitude;
         var tick = residual > 5 ? 10 * magnitude : residual > 2 ? 5 * magnitude : residual > 1 ? 2 * magnitude : magnitude;
 
-        EnsureMinSeparators(axis.MinSeparators, axis.ForceStepToMin, range, ref tick, ref magnitude);
+        // the padding keeps the scale it had while MinSeparators (3 by default) applied to it
+        EnsureMinSeparators(PaddingMinSeparators, axis.ForceStepToMin, range, ref tick, ref magnitude);
 
         return new AxisTick { Value = tick, Magnitude = magnitude };
     }
+
+    private const int PaddingMinSeparators = 3;
 
     // Walks the nice-number ladder downward (10 → 5 → 2 → 1 → 0.5 → 0.2 → ...) until range/tick
     // reaches the requested minimum separator count. Skipped when the user pinned the step via
@@ -376,25 +393,31 @@ public static class Extensions
     {
         if (forceStepToMin || minSeparators <= 0 || tick <= 0 || magnitude <= 0 || range <= 0) return;
 
-        var mul = tick / magnitude; // approximately 1, 2, 5, or 10 — fp noise can leave it just above/below
         var safety = 0;
 
         // each iteration at least doubles the separator count, so 32 covers any int MinSeparators with headroom.
-        // thresholds are placed at the midpoints between buckets (7.5, 3.5, 1.5) so a noisy mul like 9.9999 still
-        // snaps to "drop one tier" (5) instead of skipping straight to 2.
-        while (range / (mul * magnitude) < minSeparators && safety++ < 32)
+        while (range / tick < minSeparators && safety++ < 32)
         {
-            if (mul > 7.5) mul = 5;
-            else if (mul > 3.5) mul = 2;
-            else if (mul > 1.5) mul = 1;
-            else
-            {
-                mul = 5;
-                magnitude /= 10;
-            }
+            StepDown(ref tick, ref magnitude);
 
             // also breaks on NaN since any comparison with NaN is false
             if (!(magnitude > 0)) break;
+        }
+    }
+
+    // The next nice step down: 10 → 5 → 2 → 1 → 0.5 → … The thresholds sit between the steps (7.5, 3.5, 1.5) so a
+    // noisy 9.9999 still drops one step instead of two.
+    private static void StepDown(ref double tick, ref double magnitude)
+    {
+        var mul = tick / magnitude;
+
+        if (mul > 7.5) mul = 5;
+        else if (mul > 3.5) mul = 2;
+        else if (mul > 1.5) mul = 1;
+        else
+        {
+            mul = 5;
+            magnitude /= 10;
         }
 
         tick = mul * magnitude;
