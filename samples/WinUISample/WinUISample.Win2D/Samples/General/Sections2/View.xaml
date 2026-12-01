@@ -1,0 +1,41 @@
+﻿<UserControl
+    x:Class="WinUISample.General.Sections2.View"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:lvc="using:LiveChartsCore.Win2D.WinUI"
+    xmlns:vms="using:ViewModelsSamples.General.Sections2"
+    mc:Ignorable="d">
+
+    <UserControl.DataContext>
+        <vms:ViewModel/>
+    </UserControl.DataContext>
+
+    <lvc:CartesianChart>
+        <lvc:CartesianChart.Series>
+            <lvc:SeriesCollection>
+                <lvc:XamlScatterSeries
+                    Values="{Binding Values}"
+                    GeometrySize="10"
+                    Stroke="{lvc:SolidColorPaint Color='#00f'}"
+                    Fill="{x:Null}"/>
+            </lvc:SeriesCollection>
+        </lvc:CartesianChart.Series>
+        <lvc:CartesianChart.Sections>
+            <lvc:SectionsCollection>
+                <lvc:XamlRectangularSection
+                    Yi="8"
+                    Yj="8"
+                    Stroke="{lvc:SolidColorPaint
+                        Color='#F00',
+                        StrokeWidth=3,
+                        DashArray='6, 6'}" />
+                <lvc:XamlRectangularSection
+                    Xi="6"
+                    Xj="8"
+                    Fill="{lvc:SolidColorPaint Color='#300000FF'}"/>
+            </lvc:SectionsCollection>
+        </lvc:CartesianChart.Sections>
+    </lvc:CartesianChart>
+</UserControl>
