@@ -64,6 +64,12 @@ public abstract class Win2DPaint(float strokeThickness = 1f, float strokeMiter =
     /// <summary>Gets or sets the font style for text.</summary>
     public FontStyle FontStyle { get; set; } = FontStyle.Normal;
 
+    /// <summary>
+    /// Gets or sets the font stretch (width) for text, condensed or expanded; the font family needs a face
+    /// with that width, DirectWrite doesn't synthesize it.
+    /// </summary>
+    public FontStretch FontStretch { get; set; } = FontStretch.Normal;
+
     /// <summary>Gets or sets an effect applied to everything the paint draws, a shadow or a blur.</summary>
     public Win2DEffect? Effect { get; set; }
 
@@ -90,6 +96,7 @@ public abstract class Win2DPaint(float strokeThickness = 1f, float strokeMiter =
         target.FontFamily = FontFamily;
         target.FontWeight = FontWeight;
         target.FontStyle = FontStyle;
+        target.FontStretch = FontStretch;
         target.Effect = Effect;
         target.ZIndex = ZIndex;
     }

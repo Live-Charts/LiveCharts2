@@ -83,6 +83,9 @@ public abstract class BasePaintExtension : BaseExtension
     /// <summary>Gets or sets the font style for text.</summary>
     public FontStyle FontStyle { get; set; } = FontStyle.Normal;
 
+    /// <summary>Gets or sets the font stretch (width) for text, condensed or expanded.</summary>
+    public FontStretch FontStretch { get; set; } = FontStretch.Normal;
+
     /// <summary>Copies the properties of the extension to the paint.</summary>
     protected void MapProperties(Win2DPaint paint)
     {
@@ -96,6 +99,7 @@ public abstract class BasePaintExtension : BaseExtension
         paint.Effect = Effect;
         paint.FontFamily = FontFamily;
         paint.FontStyle = FontStyle;
+        paint.FontStretch = FontStretch;
         if (FontWeight is not null) paint.FontWeight = ParseWeight(FontWeight);
     }
 
