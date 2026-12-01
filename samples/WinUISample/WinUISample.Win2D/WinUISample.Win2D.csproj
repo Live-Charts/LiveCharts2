@@ -3,13 +3,13 @@
   <!--
   The WinUI samples drawn with the experimental Win2D backend (src/win2d).
 
-  A curated set of the samples of ../WinUISample, written with the Win2D API: the pages in Samples use
+  The samples of ../WinUISample, written with the Win2D API: the pages in Samples use
   the Win2D controls and markup extensions (DashArray, FontStyle, Effect...), and the C# builds Win2D
   paints and geometries. WinUI XAML can only name a control by its CLR namespace (using:), so a page
   can't be shared between the SkiaSharp and Win2D backends.
 
   The ViewModels that don't use SkiaSharp are the shared ones in ../../ViewModelsSamples (linked below);
-  the ones that build SkiaSharp paints or geometries have a Win2D version in ViewModels.
+  the ones that build SkiaSharp paints, geometries or visuals have a Win2D version in ViewModels.
   -->
 
   <PropertyGroup>
@@ -41,41 +41,16 @@
     <ProjectReference Include="..\..\..\generators\LiveChartsGenerators\LiveChartsGenerators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
-  <!-- the shared ViewModels, they only hold data and use the core API -->
+  <!--
+  The shared ViewModels, except the ones this app has a Win2D version of (the same path in ViewModels):
+  those build SkiaSharp paints, geometries or visuals.
+  -->
   <ItemGroup>
-    <Compile Include="..\..\ViewModelsSamples\City.cs" Link="ViewModels\City.cs" />
-    <Compile Include="..\..\ViewModelsSamples\Axes\DateTimeScaled\ViewModel.cs" Link="ViewModels\Axes\DateTimeScaled\ViewModel.cs" />
-    <Compile Include="..\..\ViewModelsSamples\Axes\LabelsFormat\ViewModel.cs" Link="ViewModels\Axes\LabelsFormat\ViewModel.cs" />
-    <Compile Include="..\..\ViewModelsSamples\Axes\Multiple\ViewModel.cs" Link="ViewModels\Axes\Multiple\ViewModel.cs" />
-    <Compile Include="..\..\ViewModelsSamples\Axes\Style\ViewModel.cs" Link="ViewModels\Axes\Style\ViewModel.cs" />
-    <Compile Include="..\..\ViewModelsSamples\Bars\AutoUpdate\ViewModel.cs" Link="ViewModels\Bars\AutoUpdate\ViewModel.cs" />
-    <Compile Include="..\..\ViewModelsSamples\Bars\Basic\ViewModel.cs" Link="ViewModels\Bars\Basic\ViewModel.cs" />
-    <Compile Include="..\..\ViewModelsSamples\Bars\WithBackground\ViewModel.cs" Link="ViewModels\Bars\WithBackground\ViewModel.cs" />
-    <Compile Include="..\..\ViewModelsSamples\Box\Basic\ViewModel.cs" Link="ViewModels\Box\Basic\ViewModel.cs" />
-    <Compile Include="..\..\ViewModelsSamples\Design\LinearGradients\ViewModel.cs" Link="ViewModels\Design\LinearGradients\ViewModel.cs" />
-    <Compile Include="..\..\ViewModelsSamples\Design\StrokeDashArray\ViewModel.cs" Link="ViewModels\Design\StrokeDashArray\ViewModel.cs" />
-    <Compile Include="..\..\ViewModelsSamples\Error\Basic\ViewModel.cs" Link="ViewModels\Error\Basic\ViewModel.cs" />
-    <Compile Include="..\..\ViewModelsSamples\Financial\BasicCandlesticks\ViewModel.cs" Link="ViewModels\Financial\BasicCandlesticks\ViewModel.cs" />
-    <Compile Include="..\..\ViewModelsSamples\General\ChartToImage\ViewModel.cs" Link="ViewModels\General\ChartToImage\ViewModel.cs" />
-    <Compile Include="..\..\ViewModelsSamples\General\Sections\ViewModel.cs" Link="ViewModels\General\Sections\ViewModel.cs" />
-    <Compile Include="..\..\ViewModelsSamples\General\Tooltips\ViewModel.cs" Link="ViewModels\General\Tooltips\ViewModel.cs" />
-    <Compile Include="..\..\ViewModelsSamples\Heat\Basic\ViewModel.cs" Link="ViewModels\Heat\Basic\ViewModel.cs" />
-    <Compile Include="..\..\ViewModelsSamples\Lines\Area\ViewModel.cs" Link="ViewModels\Lines\Area\ViewModel.cs" />
-    <Compile Include="..\..\ViewModelsSamples\Lines\Basic\ViewModel.cs" Link="ViewModels\Lines\Basic\ViewModel.cs" />
-    <Compile Include="..\..\ViewModelsSamples\Lines\Custom\ViewModel.cs" Link="ViewModels\Lines\Custom\ViewModel.cs" />
-    <Compile Include="..\..\ViewModelsSamples\Lines\Zoom\ViewModel.cs" Link="ViewModels\Lines\Zoom\ViewModel.cs" />
-    <Compile Include="..\..\ViewModelsSamples\Pies\AutoUpdate\ViewModel.cs" Link="ViewModels\Pies\AutoUpdate\ViewModel.cs" />
-    <Compile Include="..\..\ViewModelsSamples\Pies\Basic\ViewModel.cs" Link="ViewModels\Pies\Basic\ViewModel.cs" />
-    <Compile Include="..\..\ViewModelsSamples\Pies\Doughnut\ViewModel.cs" Link="ViewModels\Pies\Doughnut\ViewModel.cs" />
-    <Compile Include="..\..\ViewModelsSamples\Pies\Nested\ViewModel.cs" Link="ViewModels\Pies\Nested\ViewModel.cs" />
-    <Compile Include="..\..\ViewModelsSamples\Polar\Basic\ViewModel.cs" Link="ViewModels\Polar\Basic\ViewModel.cs" />
-    <Compile Include="..\..\ViewModelsSamples\Sankeys\Basic\ViewModel.cs" Link="ViewModels\Sankeys\Basic\ViewModel.cs" />
-    <Compile Include="..\..\ViewModelsSamples\Scatter\Bubbles\ViewModel.cs" Link="ViewModels\Scatter\Bubbles\ViewModel.cs" />
-    <Compile Include="..\..\ViewModelsSamples\StackedArea\Basic\ViewModel.cs" Link="ViewModels\StackedArea\Basic\ViewModel.cs" />
-    <Compile Include="..\..\ViewModelsSamples\StackedBars\Basic\ViewModel.cs" Link="ViewModels\StackedBars\Basic\ViewModel.cs" />
-    <Compile Include="..\..\ViewModelsSamples\StepLines\Basic\ViewModel.cs" Link="ViewModels\StepLines\Basic\ViewModel.cs" />
-    <Compile Include="..\..\ViewModelsSamples\Treemaps\Basic\ViewModel.cs" Link="ViewModels\Treemaps\Basic\ViewModel.cs" />
-    <Compile Include="..\..\ViewModelsSamples\VisualTest\DataTemplate\ViewModel.cs" Link="ViewModels\VisualTest\DataTemplate\ViewModel.cs" />
+    <_W2DOwnViewModel Include="ViewModels\**\*.cs" />
+    <Compile
+      Include="..\..\ViewModelsSamples\**\*.cs"
+      Exclude="..\..\ViewModelsSamples\obj\**;..\..\ViewModelsSamples\bin\**;..\..\ViewModelsSamples\LiveCharts*.cs;@(_W2DOwnViewModel->'..\..\ViewModelsSamples\%(RecursiveDir)%(Filename)%(Extension)')"
+      LinkBase="ViewModels" />
   </ItemGroup>
 
   <ItemGroup>
