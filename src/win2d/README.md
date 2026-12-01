@@ -3,7 +3,7 @@
 A LiveCharts rendering backend built on [Win2D](https://github.com/microsoft/Win2D) (Direct2D and
 DirectWrite) for WinUI, as an alternative to SkiaSharp. It is a preview: it ships as prerelease
 packages, apart from the stable LiveCharts releases, and the API can change. Tell us what you think in
-the [LiveCharts2 issues](https://github.com/beto-rodriguez/LiveCharts2/issues).
+the [LiveCharts2 issues](https://github.com/Live-Charts/LiveCharts2/issues).
 
 ## Install
 
