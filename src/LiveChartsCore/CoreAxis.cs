@@ -137,6 +137,7 @@ public abstract class CoreAxis<TTextGeometry, TLineGeometry>
     public bool ForceStepToMin { get => _forceStepToMin; set => SetProperty(ref _forceStepToMin, value); }
 
     /// <inheritdoc cref="IPlane.MinSeparators"/>
+    [Obsolete("Ignored: the axis asks for 3 separators while the labels fit, MinSeparators did not check that they fit. For more labels set LabelsDensity lower.")]
     public int MinSeparators { get; set => SetProperty(ref field, value); } = 3;
 
     /// <inheritdoc cref="IPlane.MinLimit"/>

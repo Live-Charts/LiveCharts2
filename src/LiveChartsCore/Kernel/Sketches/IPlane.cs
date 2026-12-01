@@ -105,12 +105,11 @@ public interface IPlane : IChartElement
     bool ForceStepToMin { get; set; }
 
     /// <summary>
-    /// Gets or sets the minimum number of separators (gridlines/labels) the axis should display when the step is calculated
-    /// automatically. The library snaps the auto-step up to a nice number (1, 2, 5, 10 × magnitude), and on small charts that
-    /// snap can leave too few separators visible; this property forces the auto-step to subdivide further until at least this
-    /// many separators fit in the visible range. Set to 0 to disable. Ignored when <see cref="ForceStepToMin"/> is true.
-    /// Default is 3.
+    /// Obsolete, ignored. It was a minimum number of separators for the calculated step, and it divided the step without
+    /// checking that the labels fit, so they were drawn over each other. The axis now asks for 3 separators while the
+    /// labels fit; to draw more labels, set <see cref="ICartesianAxis.LabelsDensity"/> lower.
     /// </summary>
+    [Obsolete("Ignored: the axis asks for 3 separators while the labels fit, MinSeparators did not check that they fit. For more labels set LabelsDensity lower.")]
     int MinSeparators { get; set; }
 
     /// <summary>
