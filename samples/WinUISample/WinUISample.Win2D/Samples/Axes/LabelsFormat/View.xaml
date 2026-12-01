@@ -42,6 +42,7 @@
                         Color='#00f',
                         FontFamily='Times New Roman',
                         FontWeight=ExtraBold,
+                        FontStretch=Normal,
                         FontStyle=Italic}"/>
             </lvc:AxesCollection>
         </lvc:CartesianChart.YAxes>
