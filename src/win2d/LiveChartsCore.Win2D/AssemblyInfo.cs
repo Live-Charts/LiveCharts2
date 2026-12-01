@@ -23,3 +23,4 @@
 using System.Runtime.CompilerServices;
 
 [assembly: InternalsVisibleTo("LiveChartsCore.Win2D.WinUI")]
+[assembly: InternalsVisibleTo("Win2DSnapshotTests")]

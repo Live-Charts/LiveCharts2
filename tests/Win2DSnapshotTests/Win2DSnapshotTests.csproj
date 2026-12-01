@@ -1,0 +1,124 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+  The snapshot tests of the experimental Win2D backend (src/win2d).
+
+  The tests are the ones in ../SnapshotTests, compiled again against the Win2D in-memory charts:
+  rewritten copies (../../build/Win2DRewrite.targets, the rules below) replace SKCartesianChart with
+  Win2DCartesianChart and LiveChartsCore.SkiaSharpView with LiveChartsCore.Win2D, so a new SkiaSharp
+  snapshot test runs on Win2D too. Extensions.cs and TestsInitializer.cs are the Win2D versions, and
+  SkiaColorShim.cs gives SKColor and SKColors to the tests. The tests that need SkiaSharp only API are
+  listed in W2DExcludedTest. The baselines are in Snapshots, drawn by the Win2D software renderer.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <Platforms>x64</Platforms>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <EnableMSTestRunner>true</EnableMSTestRunner>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <UseWinUI>true</UseWinUI>
+    <WinUISDKReferences>false</WinUISDKReferences>
+    <NoWarn>$(NoWarn);NETSDK1206;CS0618</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Remove="Snapshots\*.png" />
+    <Content Include="Snapshots\*.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MSTest" Version="4.0.1" />
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.8.250907003" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.26100.7175" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\win2d\LiveChartsCore.Win2D\LiveChartsCore.Win2D.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
+  </ItemGroup>
+
+  <!-- replaced by the Win2D versions in this folder -->
+  <ItemGroup>
+    <W2DExcludedTest Include="Extensions.cs;TestsInitializer.cs" />
+    <!-- SkiaSharp shaders, image filters and path effects -->
+    <W2DExcludedTest Include="ShadersAndEffectsTests.cs;DropShadowFloorTests.cs" />
+    <!-- read the pixels with SKImage, or use the SkiaSharp sample ViewModels and a custom SkiaSharp geometry -->
+    <W2DExcludedTest Include="Issue1970Tests.cs;SpecialCasesTests.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <W2DRewriteSource Include="..\SnapshotTests\*.cs" Exclude="@(W2DExcludedTest->'..\SnapshotTests\%(Identity)')">
+      <RelPath>%(Filename)%(Extension)</RelPath>
+    </W2DRewriteSource>
+    <W2DRewriteRule Include="image charts namespace">
+      <Find>LiveChartsCore.SkiaSharpView.SKCharts</Find>
+      <Replace>LiveChartsCore.Win2D.InMemory</Replace>
+    </W2DRewriteRule>
+    <W2DRewriteRule Include="namespaces">
+      <Find>LiveChartsCore.SkiaSharpView</Find>
+      <Replace>LiveChartsCore.Win2D</Replace>
+    </W2DRewriteRule>
+    <W2DRewriteRule Include="image chart base">
+      <Find>InMemorySkiaSharpChart</Find>
+      <Replace>InMemoryWin2DChart</Replace>
+    </W2DRewriteRule>
+    <W2DRewriteRule Include="cartesian">
+      <Find>SKCartesianChart</Find>
+      <Replace>Win2DCartesianChart</Replace>
+    </W2DRewriteRule>
+    <W2DRewriteRule Include="pie">
+      <Find>SKPieChart</Find>
+      <Replace>Win2DPieChart</Replace>
+    </W2DRewriteRule>
+    <W2DRewriteRule Include="polar">
+      <Find>SKPolarChart</Find>
+      <Replace>Win2DPolarChart</Replace>
+    </W2DRewriteRule>
+    <W2DRewriteRule Include="sankey">
+      <Find>SKSankeyChart</Find>
+      <Replace>Win2DSankeyChart</Replace>
+    </W2DRewriteRule>
+    <W2DRewriteRule Include="treemap">
+      <Find>SKTreemapChart</Find>
+      <Replace>Win2DTreemapChart</Replace>
+    </W2DRewriteRule>
+    <W2DRewriteRule Include="map">
+      <Find>SKGeoMap</Find>
+      <Replace>Win2DGeoMap</Replace>
+    </W2DRewriteRule>
+    <W2DRewriteRule Include="heat legend">
+      <Find>SKHeatLegend</Find>
+      <Replace>Win2DHeatLegend</Replace>
+    </W2DRewriteRule>
+    <!-- files of the repo are found from the output folder, two levels deeper here (x64, win-x64) -->
+    <W2DRewriteRule Include="repo path">
+      <Find>"..", "..", "..", "..", "..",</Find>
+      <Replace>"..", "..", "..", "..", "..", "..", "..",</Replace>
+    </W2DRewriteRule>
+    <!-- a SkiaSharp dash effect is a Win2D dash array, both in pixels -->
+    <W2DRewriteRule Include="dash effect">
+      <Find>new DashEffect(</Find>
+      <Replace>(float[])(</Replace>
+    </W2DRewriteRule>
+    <W2DRewriteRule Include="path effect">
+      <Find>PathEffect =</Find>
+      <Replace>DashArray =</Replace>
+    </W2DRewriteRule>
+  </ItemGroup>
+
+  <Import Project="..\..\build\Win2DRewrite.targets" />
+
+</Project>

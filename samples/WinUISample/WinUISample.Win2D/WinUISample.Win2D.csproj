@@ -72,10 +72,7 @@
   are compiled from rewritten copies (../../../build/Win2DRewrite.targets).
   -->
   <ItemGroup Condition="$(UITesting) == 'true'">
-    <!-- the map and dispose tests don't run on Win2D yet -->
-    <W2DRewriteSource
-      Include="..\..\..\tests\SharedUITests\**\*.cs"
-      Exclude="..\..\..\tests\SharedUITests\MapChartTests.cs;..\..\..\tests\SharedUITests\DisposeTests.cs">
+    <W2DRewriteSource Include="..\..\..\tests\SharedUITests\**\*.cs">
       <RelPath>UITests\%(RecursiveDir)%(Filename)%(Extension)</RelPath>
     </W2DRewriteSource>
     <W2DRewriteRule Include="namespaces">
