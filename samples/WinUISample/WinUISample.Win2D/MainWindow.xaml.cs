@@ -15,7 +15,7 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        Samples = Win2DSamples.All;
+        Samples = ViewModelsSamples.Index.Samples;
         grid.DataContext = this;
 
         // Dev-loop hook: LVC_SAMPLE selects an initial sample by path

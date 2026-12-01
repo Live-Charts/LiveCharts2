@@ -1,0 +1,38 @@
+﻿<UserControl x:Class="WinUISample.Axes.TimeSpanScaled.View"
+            xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+            xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+            xmlns:lvc="using:LiveChartsCore.Win2D.WinUI"
+            xmlns:vms="using:ViewModelsSamples.Axes.TimeSpanScaled"
+            mc:Ignorable="d">
+
+    <UserControl.DataContext>
+        <vms:ViewModel/>
+    </UserControl.DataContext>
+
+    <lvc:CartesianChart>
+
+        <lvc:CartesianChart.Series>
+            <lvc:SeriesCollection>
+                <lvc:XamlColumnSeries Values="{Binding Values}"/>
+            </lvc:SeriesCollection>
+        </lvc:CartesianChart.Series>
+
+        <!--
+            The Interval property is used to set the interval between each label,
+            in this case, the interval is set to 1 millisecond.
+
+            In the DateFormatter property, we define the format of the labels.
+        -->
+
+        <lvc:CartesianChart.XAxes>
+            <lvc:AxesCollection>
+                <lvc:XamlTimeSpanAxis
+                    Interval="0:0:0.001"
+                    TimeFormatter="{Binding Formatter}"/>
+            </lvc:AxesCollection>
+        </lvc:CartesianChart.XAxes>
+        
+    </lvc:CartesianChart>
+</UserControl>
