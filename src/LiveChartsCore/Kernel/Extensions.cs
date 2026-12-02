@@ -252,6 +252,8 @@ public static class Extensions
         // when the range is 0, we force the range to be 15% of the max value... just a default value.
         if (range == 0) range = 0.15 * max / unit;
 
+        if (axis.IsSlotAxis()) return GetSlotTick(axis, controlSize, range, unit, text);
+
         var separations = axis.Orientation == AxisOrientation.Y
             ? Math.Round(controlSize.Height / h, 0)
             : Math.Round(controlSize.Width / w, 0);
@@ -281,6 +283,37 @@ public static class Extensions
                 magnitude = m;
             }
         }
+
+        return new AxisTick { Value = tick * unit, Magnitude = magnitude * unit };
+    }
+
+    /// <summary>
+    /// Whether the positions of the axis are slots, one item per unit width: it has names, or a bar-like series
+    /// (columns, rows, boxes, candles, heat cells) uses it for its positions.
+    /// </summary>
+    internal static bool IsSlotAxis(this ICartesianAxis axis) =>
+        axis.Labels is not null || axis.DataBounds.HoldsSlots;
+
+    // on a slot axis nothing exists between two slots, the step is a whole number of slots: as few as the text of a
+    // label and a small gap need, so every name that fits is drawn (the padding around the labels is not counted
+    // here, it keeps the labels away from the plot, not from each other).
+    private static AxisTick GetSlotTick(ICartesianAxis axis, LvcSize controlSize, double range, double unit, float text)
+    {
+        const float MinLabelSize = 10;
+
+        var length = axis.Orientation == AxisOrientation.Y ? controlSize.Height : controlSize.Width;
+        var pixelsPerSlot = length / range;
+
+        if (text < MinLabelSize) text = MinLabelSize;
+        var size = (text + 0.5 * axis.TextSize) * (1 + axis.LabelsDensity) / 2;
+
+        var slots = Math.Ceiling(size / pixelsPerSlot);
+        if (!(slots >= 1)) slots = 1; // also when the size per slot is not a number
+
+        // 1, 2, 3 or 5 x a power of ten, so long axes read every 5 or 10 items
+        var magnitude = Math.Pow(10, Math.Floor(Math.Log10(slots)));
+        var residual = slots / magnitude;
+        var tick = (residual <= 1 ? 1 : residual <= 2 ? 2 : residual <= 3 ? 3 : residual <= 5 ? 5 : 10) * magnitude;
 
         return new AxisTick { Value = tick * unit, Magnitude = magnitude * unit };
     }
