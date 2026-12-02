@@ -1253,19 +1253,26 @@ public abstract class CoreAxis<TTextGeometry, TLineGeometry>
         var s = (max - min) / testSeparators;
         if (s == 0) s = 1;
 
+        // the labels are sampled where a step of 1, 2 or 5 can draw them: at 0.22 apart the samples were labels
+        // such as -0.03 that no step draws, wider than the 0.5 and 1.5 the axis draws.
+        var magnitude = Math.Pow(10, Math.Floor(Math.Log10(s)));
+        var residual = s / magnitude;
+        s = (residual > 5 ? 10 : residual > 2 ? 5 : residual > 1 ? 2 : 1) * magnitude;
+
         // a slot axis labels whole slots only: each one while there are a few hundred, so the longest name is
-        // not missed, whole slots between samples beyond that. The samples start one step before start, so start
-        // is one step past the first slot in the range, a labeler is never asked for a value before it.
+        // not missed, whole slots between samples beyond that.
         const double maxSlots = 250;
-        var start = min;
-        if (this.IsSlotAxis())
-        {
+        var isSlotAxis = this.IsSlotAxis();
+        if (isSlotAxis)
             s = (max - min) / UnitWidth <= maxSlots ? UnitWidth : Math.Ceiling(s / UnitWidth) * UnitWidth;
-            start = Math.Ceiling(min / UnitWidth) * UnitWidth + s;
-        }
 
         if (s < _minStep) s = _minStep;
         if (_forceStepToMin) s = _minStep;
+
+        // the samples start one step before start, so start is one step past the first value on the grid inside
+        // the range, a labeler is never asked for a value before it.
+        var grid = isSlotAxis ? UnitWidth : s;
+        var start = Math.Ceiling(min / grid) * grid + s;
 
         var maxLabelSize = new LvcSize();
 
