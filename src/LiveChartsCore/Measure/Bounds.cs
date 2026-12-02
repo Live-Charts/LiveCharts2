@@ -107,8 +107,8 @@ public class Bounds
     public double MinDelta { get; internal set; } = double.MaxValue;
 
     /// <summary>
-    /// Whether the positions are slots, one item per unit width: a bar-like series (columns, rows, boxes, candles,
-    /// heat cells) uses the axis for its positions. A slot axis steps by whole slots.
+    /// Whether the positions are slots, one item per unit width: columns, rows, boxes or candles use the axis for
+    /// their positions, or heat cells a whole unit apart. A slot axis never steps by less than one slot.
     /// </summary>
     internal bool HoldsSlots { get; set; }
 
@@ -139,6 +139,7 @@ public class Bounds
         if (RequestedGeometrySize < bounds.RequestedGeometrySize) RequestedGeometrySize = bounds.RequestedGeometrySize;
         if (PaddingMin < bounds.PaddingMin) PaddingMin = bounds.PaddingMin;
         if (PaddingMax < bounds.PaddingMax) PaddingMax = bounds.PaddingMax;
+        if (bounds.HoldsSlots) HoldsSlots = true;
         IsEmpty = false;
     }
 }

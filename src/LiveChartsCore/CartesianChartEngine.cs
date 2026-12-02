@@ -409,8 +409,8 @@ public class CartesianChartEngine(
             if (axis.CrosshairPaint is not null) _crosshair.Add(axis);
         }
 
-        // the axes bar-like series use for their positions hold slots; they are marked before any series asks an
-        // axis for its step, so the step does not depend on the order of the series.
+        // the axes bars use for their positions hold slots; they are marked before any series asks an axis for its
+        // step, so the step does not depend on the order of the series.
         foreach (var series in Series.Cast<ICartesianSeries>())
             if (series.IsVisible) MarkSlots(series);
 
@@ -1360,14 +1360,13 @@ public class CartesianChartEngine(
     {
         const SeriesProperties bars = SeriesProperties.Bar | SeriesProperties.BoxSeries | SeriesProperties.Financial;
 
+        // columns, boxes and candles stand on the X axis, rows on the Y axis; heat cells mark their bounds when
+        // they are a whole unit apart, only their data tells
         var properties = series.SeriesProperties;
-        var isHeat = (properties & SeriesProperties.Heat) != 0;
-        if ((properties & bars) == 0 && !isHeat) return;
+        if ((properties & bars) == 0) return;
 
-        // columns, boxes and candles stand on the X axis, rows on the Y axis, heat cells on both
         var isHorizontal = (properties & SeriesProperties.PrimaryAxisHorizontalOrientation) != 0;
-        if (isHeat || !isHorizontal) MarkSlots(GetXAxis(series));
-        if (isHeat || isHorizontal) MarkSlots(GetYAxis(series));
+        MarkSlots(isHorizontal ? GetYAxis(series) : GetXAxis(series));
     }
 
     private static void MarkSlots(ICartesianAxis axis)

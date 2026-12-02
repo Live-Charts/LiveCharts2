@@ -295,8 +295,8 @@ public static class Extensions
     }
 
     /// <summary>
-    /// Whether the positions of the axis are slots, one item per unit width: it has names, or a bar-like series
-    /// (columns, rows, boxes, candles, heat cells) uses it for its positions.
+    /// Whether the positions of the axis are slots, one item per unit width: it has names, or columns, rows, boxes,
+    /// candles or heat cells a whole unit apart use it for their positions.
     /// </summary>
     internal static bool IsSlotAxis(this ICartesianAxis axis) =>
         axis.Labels is not null || axis.DataBounds.HoldsSlots;
