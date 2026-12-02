@@ -312,7 +312,11 @@ public static class Extensions
         var pixelsPerSlot = length / range;
 
         if (text < MinLabelSize) text = MinLabelSize;
-        var size = (text + 0.5 * axis.TextSize) * (1 + axis.LabelsDensity) / 2;
+        var size = text + 0.5 * axis.TextSize;
+
+        // LabelsDensity scales that space, except for rotated labels, as on other axes
+        var r = Math.Abs(axis.LabelsRotation % 90);
+        if (r is < 20 or > 70) size *= (1 + axis.LabelsDensity) / 2;
 
         var slots = Math.Ceiling(size / pixelsPerSlot);
         if (!(slots >= 1)) slots = 1; // also when the size per slot is not a number

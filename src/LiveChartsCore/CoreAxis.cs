@@ -1233,13 +1233,14 @@ public abstract class CoreAxis<TTextGeometry, TLineGeometry>
         if (s == 0) s = 1;
 
         // a slot axis labels whole slots only: each one while there are a few hundred, so the longest name is
-        // not missed, whole slots between samples beyond that
+        // not missed, whole slots between samples beyond that. The samples start one step before start, so start
+        // is one step past the first slot in the range, a labeler is never asked for a value before it.
         const double maxSlots = 250;
         var start = min;
         if (this.IsSlotAxis())
         {
             s = (max - min) / UnitWidth <= maxSlots ? UnitWidth : Math.Ceiling(s / UnitWidth) * UnitWidth;
-            start = Math.Floor(min / UnitWidth) * UnitWidth;
+            start = Math.Ceiling(min / UnitWidth) * UnitWidth + s;
         }
 
         if (s < _minStep) s = _minStep;
