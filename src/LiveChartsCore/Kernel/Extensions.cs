@@ -267,8 +267,10 @@ public static class Extensions
 
         // rounding the step up to 1, 2 or 5 can leave less than half the labels that fit, a short axis then showed
         // a single gridline (#2071). While there are fewer than 3 separators, smaller steps are taken as long as the
-        // texts do not touch; MinSeparators did the same without looking at the labels and drew them over each other.
+        // texts keep a small gap, half the text size as between names; MinSeparators did the same without looking at
+        // the labels and drew them over each other, and without the gap 0..140 stepped by 20 with labels 3px apart.
         var length = axis.Orientation == AxisOrientation.Y ? controlSize.Height : controlSize.Width;
+        var gap = 0.5 * axis.TextSize;
         if (!axis.ForceStepToMin && max > min)
         {
             var t = tick;
@@ -278,7 +280,7 @@ public static class Extensions
             while (range / tick < 3 && safety++ < 32)
             {
                 StepDown(ref t, ref m);
-                if (!(t > 0) || t / range * length < text) break;
+                if (!(t > 0) || t / range * length < text + gap) break;
                 tick = t;
                 magnitude = m;
             }
