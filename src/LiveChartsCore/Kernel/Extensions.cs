@@ -252,7 +252,7 @@ public static class Extensions
         // when the range is 0, we force the range to be 15% of the max value... just a default value.
         if (range == 0) range = 0.15 * max / unit;
 
-        if (axis.IsSlotAxis()) return GetSlotTick(axis, controlSize, range, unit, text);
+        if (axis.Labels is not null) return GetNamesTick(axis, controlSize, range, unit, text);
 
         var separations = axis.Orientation == AxisOrientation.Y
             ? Math.Round(controlSize.Height / h, 0)
@@ -284,6 +284,13 @@ public static class Extensions
             }
         }
 
+        // nothing exists between two bars, a slot axis keeps the spacing of numbers but never labels half a slot
+        if (tick < 1 && axis.DataBounds.HoldsSlots)
+        {
+            tick = 1;
+            magnitude = 1;
+        }
+
         return new AxisTick { Value = tick * unit, Magnitude = magnitude * unit };
     }
 
@@ -294,10 +301,10 @@ public static class Extensions
     internal static bool IsSlotAxis(this ICartesianAxis axis) =>
         axis.Labels is not null || axis.DataBounds.HoldsSlots;
 
-    // on a slot axis nothing exists between two slots, the step is a whole number of slots: as few as the text of a
-    // label and a small gap need, so every name that fits is drawn (the padding around the labels is not counted
-    // here, it keeps the labels away from the plot, not from each other).
-    private static AxisTick GetSlotTick(ICartesianAxis axis, LvcSize controlSize, double range, double unit, float text)
+    // the names of an axis are one per slot, the step is a whole number of slots: as few as the text of a name and a
+    // small gap need, so every name that fits is drawn (the padding around the labels is not counted here, it keeps
+    // the labels away from the plot, not from each other).
+    private static AxisTick GetNamesTick(ICartesianAxis axis, LvcSize controlSize, double range, double unit, float text)
     {
         const float MinLabelSize = 10;
 
