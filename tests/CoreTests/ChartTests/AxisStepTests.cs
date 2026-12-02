@@ -23,6 +23,7 @@
 
 using System.Linq;
 using CoreTests.CoreObjectsTests;
+using LiveChartsCore.Defaults;
 using LiveChartsCore.Drawing;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Drawing.Geometries;
@@ -61,6 +62,29 @@ public class AxisStepTests
 
         AssertNoOverlap(chart, y, $"Y at {width}x{height}, {min}..{max}");
         AssertNoOverlap(chart, x, $"X at {width}x{height}, {min}..{max}");
+    }
+
+    // the axis measured its labels before it had a range, over 0 to 10, and stepped an axis up to a million as if
+    // its labels were as wide as "10".
+    [TestMethod]
+    [DataRow(600, 1_000_000d)]
+    [DataRow(600, 12_345_678d)]
+    [DataRow(400, 250_000d)]
+    public void TheLabelsOfLargeValuesDoNotOverlap(int width, double max)
+    {
+        var x = NewAxis();
+        var chart = new SKCartesianChart
+        {
+            Width = width,
+            Height = 300,
+            Series = [new LineSeries<ObservablePoint> { Values = [new(0, 1), new(max / 2, 3), new(max, 2)] }],
+            XAxes = [x],
+            YAxes = [NewAxis()]
+        };
+
+        _ = ChangingPaintTasks.DrawChart(chart);
+
+        AssertNoOverlap(chart, x, $"X up to {max} in {width}px");
     }
 
     [TestMethod]
