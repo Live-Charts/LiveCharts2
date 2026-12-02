@@ -70,6 +70,7 @@ public class SlotAxisTests
     [DataRow(900, "columns")]
     [DataRow(900, "boxes")]
     [DataRow(900, "columns and a line")]
+    [DataRow(900, "heat cells")]
     public void BarsWithoutNamesAreLabeledOnWholeSlots(int width, string kind)
     {
         var x = NewAxis();
@@ -80,6 +81,10 @@ public class SlotAxisTests
             "boxes" => [new BoxSeries<LiveChartsCore.Defaults.BoxValue>
             {
                 Values = [new(9, 7, 6, 4, 5), new(8, 6, 5, 3, 4), new(10, 8, 7, 5, 6), new(7, 5, 4, 2, 3)]
+            }],
+            "heat cells" => [new HeatSeries<LiveChartsCore.Defaults.WeightedPoint>
+            {
+                Values = [new(0, 0, 1), new(1, 0, 2), new(2, 0, 3), new(0, 1, 4), new(1, 1, 5), new(2, 1, 6)]
             }],
             "columns and a line" => [
                 new ColumnSeries<int> { Values = [4, 6, 5, 3] },
