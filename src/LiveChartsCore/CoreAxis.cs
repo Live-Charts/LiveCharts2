@@ -64,7 +64,8 @@ public abstract class CoreAxis<TTextGeometry, TLineGeometry>
 
     private double _minStep = 0;
     private LvcRectangle _labelsDesiredSize = new(), _nameDesiredSize = new();
-    private LvcSize? _possibleMaxLabelsSize = new();
+    private LvcSize? _possibleMaxLabelsSize;
+    private double _possibleMaxLabelsMin, _possibleMaxLabelsMax;
     private TTextGeometry? _nameGeometry;
     private double? _minLimit = null;
     private double? _maxLimit = null;
@@ -95,7 +96,24 @@ public abstract class CoreAxis<TTextGeometry, TLineGeometry>
     float ICartesianAxis.Yo { get => _yo; set => _yo = value; }
     LvcSize ICartesianAxis.Size { get => _size; set => _size = value; }
     LvcRectangle ICartesianAxis.LabelsDesiredSize { get => _labelsDesiredSize; set => _labelsDesiredSize = value; }
-    LvcSize ICartesianAxis.PossibleMaxLabelSize => _possibleMaxLabelsSize ?? (_possibleMaxLabelsSize = GetPossibleMaxLabelSize()).Value;
+    LvcSize ICartesianAxis.PossibleMaxLabelSize
+    {
+        get
+        {
+            // the series ask for a step while they add their bounds, before the axis knows its whole range, so the
+            // size is measured again whenever the range it was measured over moves.
+            GetLabelsRange(out var min, out var max);
+
+            if (_possibleMaxLabelsSize is null || min != _possibleMaxLabelsMin || max != _possibleMaxLabelsMax)
+            {
+                _possibleMaxLabelsSize = GetPossibleMaxLabelSize(min, max);
+                _possibleMaxLabelsMin = min;
+                _possibleMaxLabelsMax = max;
+            }
+
+            return _possibleMaxLabelsSize.Value;
+        }
+    }
     LvcRectangle ICartesianAxis.NameDesiredSize { get => _nameDesiredSize; set => _nameDesiredSize = value; }
 
     /// <inheritdoc cref="IPlane.DataBounds"/>
@@ -1217,34 +1235,44 @@ public abstract class CoreAxis<TTextGeometry, TLineGeometry>
         return _animation;
     }
 
-    private LvcSize GetPossibleMaxLabelSize()
+    private void GetLabelsRange(out double min, out double max)
+    {
+        max = MaxLimit is null ? _visibleDataBounds.Max : MaxLimit.Value;
+        min = MinLimit is null ? _visibleDataBounds.Min : MinLimit.Value;
+
+        AxisLimit.ValidateLimits(ref min, ref max, MinStep);
+    }
+
+    private LvcSize GetPossibleMaxLabelSize(double min, double max)
     {
         if (LabelsPaint is null) return new LvcSize();
 
         var labeler = GetActualLabeler();
 
-        var max = MaxLimit is null ? _visibleDataBounds.Max : MaxLimit.Value;
-        var min = MinLimit is null ? _visibleDataBounds.Min : MinLimit.Value;
-
-        AxisLimit.ValidateLimits(ref min, ref max, MinStep);
-
         const double testSeparators = 25;
         var s = (max - min) / testSeparators;
         if (s == 0) s = 1;
 
+        // the labels are sampled where a step of 1, 2 or 5 can draw them: at 0.22 apart the samples were labels
+        // such as -0.03 that no step draws, wider than the 0.5 and 1.5 the axis draws.
+        var magnitude = Math.Pow(10, Math.Floor(Math.Log10(s)));
+        var residual = s / magnitude;
+        s = (residual > 5 ? 10 : residual > 2 ? 5 : residual > 1 ? 2 : 1) * magnitude;
+
         // a slot axis labels whole slots only: each one while there are a few hundred, so the longest name is
-        // not missed, whole slots between samples beyond that. The samples start one step before start, so start
-        // is one step past the first slot in the range, a labeler is never asked for a value before it.
+        // not missed, whole slots between samples beyond that.
         const double maxSlots = 250;
-        var start = min;
-        if (this.IsSlotAxis())
-        {
+        var isSlotAxis = this.IsSlotAxis();
+        if (isSlotAxis)
             s = (max - min) / UnitWidth <= maxSlots ? UnitWidth : Math.Ceiling(s / UnitWidth) * UnitWidth;
-            start = Math.Ceiling(min / UnitWidth) * UnitWidth + s;
-        }
 
         if (s < _minStep) s = _minStep;
         if (_forceStepToMin) s = _minStep;
+
+        // the samples start one step before start, so start is one step past the first value on the grid inside
+        // the range, a labeler is never asked for a value before it.
+        var grid = isSlotAxis ? UnitWidth : s;
+        var start = Math.Ceiling(min / grid) * grid + s;
 
         var maxLabelSize = new LvcSize();
 
