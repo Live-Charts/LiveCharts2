@@ -96,6 +96,11 @@ public class PolarLineSeriesTest
         chart.TooltipPosition = TooltipPosition.Top;
         _ = chart.GetImage();
 
+        // the arrow points at the edge of the hovered marker (its stroke and hover scale included), not at its center.
+        var r = (float)(sutSeries.GeometrySize + (sutSeries.GeometryStroke?.StrokeThickness ?? 0)) * 0.5f *
+            (sutSeries.VisualStates.TryGetValue("Hover", out var hover) &&
+             hover.TryGetValue("ScaleTransform", out var scale) ? ((LvcPoint)scale.Value!).Y : 1f);
+
         LvcRectangle tp;
         void UpdateTooltipRect()
         {
@@ -106,7 +111,7 @@ public class PolarLineSeriesTest
         UpdateTooltipRect();
         Assert.IsTrue(
             Math.Abs(tp.X + tp.Width * 0.5f - 150) < 0.1 &&
-            Math.Abs(tp.Y - (150 - tp.Height)) < 0.1,
+            Math.Abs(tp.Y - (150 - r - tp.Height)) < 0.1,
             "Tool tip on top failed");
 
         chart.TooltipPosition = TooltipPosition.Bottom;
@@ -114,14 +119,14 @@ public class PolarLineSeriesTest
         UpdateTooltipRect();
         Assert.IsTrue(
             Math.Abs(tp.X + tp.Width * 0.5f - 150) < 0.1 &&
-            Math.Abs(tp.Y - 150) < 0.1,
+            Math.Abs(tp.Y - (150 + r)) < 0.1,
             "Tool tip on bottom failed");
 
         chart.TooltipPosition = TooltipPosition.Left;
         _ = chart.GetImage();
         UpdateTooltipRect();
         Assert.IsTrue(
-            Math.Abs(tp.X - (150 - tp.Width)) < 0.1 &&
+            Math.Abs(tp.X - (150 - r - tp.Width)) < 0.1 &&
             Math.Abs(tp.Y + tp.Height * 0.5f - 150) < 0.1,
             "Tool tip on left failed");
 
@@ -129,7 +134,7 @@ public class PolarLineSeriesTest
         _ = chart.GetImage();
         UpdateTooltipRect();
         Assert.IsTrue(
-            Math.Abs(tp.X - 150) < 0.1 &&
+            Math.Abs(tp.X - (150 + r)) < 0.1 &&
             Math.Abs(tp.Y + tp.Height * 0.5f - 150) < 0.1,
             "Tool tip on right failed");
 
