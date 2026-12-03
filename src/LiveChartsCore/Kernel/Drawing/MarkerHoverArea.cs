@@ -83,7 +83,8 @@ internal sealed class MarkerHoverArea : RectangleHoverArea
         // the same rules as a rectangle, but every side points at its own edge of the marker,
         // a rectangle points every side at a single location.
         ctx.AreAllLessThanPivot = LessThanPivot && ctx.AreAllLessThanPivot;
-        if (bottom - top > ctx.MarkerHeight) ctx.MarkerHeight = bottom - top;
+        if (top < ctx.MarkersTop) ctx.MarkersTop = top;
+        if (bottom > ctx.MarkersBottom) ctx.MarkersBottom = bottom;
 
         if (top < ctx.MostTop) ctx.MostTop = top;
         if (bottom > ctx.MostBottom) ctx.MostBottom = bottom;

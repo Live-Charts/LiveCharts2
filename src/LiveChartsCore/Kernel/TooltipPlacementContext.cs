@@ -121,8 +121,14 @@ public class TooltipPlacementContext(TooltipPosition position)
     public float PieMostR { get; set; } = 0;
 
     /// <summary>
-    /// Gets or sets the height of the tallest hovered marker. A tooltip that does not fit on one side of
-    /// a marker moves to the other side, past the marker, not only past its own height.
+    /// Gets or sets the top of the highest hovered marker. A tooltip that does not fit below the markers
+    /// moves above all of them.
     /// </summary>
-    internal float MarkerHeight { get; set; } = 0;
+    internal float MarkersTop { get; set; } = float.MaxValue;
+
+    /// <summary>
+    /// Gets or sets the bottom of the lowest hovered marker. A tooltip that does not fit above the markers
+    /// moves below all of them.
+    /// </summary>
+    internal float MarkersBottom { get; set; } = float.MinValue;
 }
