@@ -144,12 +144,12 @@ public static class Extensions
 
         if (y < 0)
         {
-            y += tooltipSize.Height;
+            y += tooltipSize.Height + placementContext.MarkerHeight;
             chart.AutoToolTipsInfo.ToolTipPlacement = PopUpPlacement.Bottom;
         }
         if (y + tooltipSize.Height > chart.ControlSize.Height)
         {
-            y -= tooltipSize.Height;
+            y -= tooltipSize.Height + placementContext.MarkerHeight;
             chart.AutoToolTipsInfo.ToolTipPlacement = PopUpPlacement.Top;
         }
 

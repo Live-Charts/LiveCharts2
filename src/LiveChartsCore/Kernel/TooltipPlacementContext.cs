@@ -119,4 +119,10 @@ public class TooltipPlacementContext(TooltipPosition position)
     /// The pie most r.
     /// </value>
     public float PieMostR { get; set; } = 0;
+
+    /// <summary>
+    /// Gets or sets the height of the tallest hovered marker. A tooltip that does not fit on one side of
+    /// a marker moves to the other side, past the marker, not only past its own height.
+    /// </summary>
+    internal float MarkerHeight { get; set; } = 0;
 }

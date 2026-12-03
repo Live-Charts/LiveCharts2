@@ -430,8 +430,11 @@ public abstract class CoreScatterSeries<TModel, TVisual, TLabel, TErrorGeometry>
 
             visual.RemoveOnCompleted = false;
 
-            if (point.Context.HoverArea is not RectangleHoverArea ha)
-                point.Context.HoverArea = ha = new RectangleHoverArea();
+            if (point.Context.HoverArea is not MarkerHoverArea ha)
+                point.Context.HoverArea = ha = new MarkerHoverArea();
+            _ = ha.SetMarker(
+                this, layout.X + layout.Width * 0.5f, layout.Y + layout.Height * 0.5f,
+                layout.Width, layout.Height, Stroke?.StrokeThickness ?? 0);
             _ = ha.SetDimensions(layout.X, layout.Y, layout.Width, layout.Height).CenterXToolTip().CenterYToolTip();
 
             pointsCleanup.Clean(point);

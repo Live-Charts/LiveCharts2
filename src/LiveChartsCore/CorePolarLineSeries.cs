@@ -527,8 +527,9 @@ public abstract class CorePolarLineSeries<TModel, TVisual, TLabel, TPathGeometry
                 visual.Geometry.RemoveOnCompleted = false;
 
                 var hags = ctx.GeometrySize < 16 ? 16 : ctx.GeometrySize;
-                if (data.TargetPoint.Context.HoverArea is not RectangleHoverArea ha)
-                    data.TargetPoint.Context.HoverArea = ha = new RectangleHoverArea();
+                if (data.TargetPoint.Context.HoverArea is not MarkerHoverArea ha)
+                    data.TargetPoint.Context.HoverArea = ha = new MarkerHoverArea();
+                _ = ha.SetMarker(this, x, y, ctx.GeometrySize, ctx.GeometrySize, GeometryStroke?.StrokeThickness ?? 0);
                 _ = ha.SetDimensions(x - hags * 0.5f, y - hags * 0.5f, hags, hags).CenterXToolTip().CenterYToolTip();
 
                 pointsCleanup.Clean(data.TargetPoint);
