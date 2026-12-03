@@ -1201,15 +1201,8 @@ public abstract class CoreAxis<TTextGeometry, TLineGeometry>
 
     private Func<double, string> GetActualLabeler()
     {
-        var labeler = Labeler;
-
-        if (Labels is not null)
-        {
-            labeler = Labelers.BuildNamedLabeler(Labels);
-            _minStep = 1;
-        }
-
-        return labeler;
+        // names make a slot axis, GetTick steps it by whole slots; MinStep stays what the user set
+        return Labels is not null ? Labelers.BuildNamedLabeler(Labels) : Labeler;
     }
 
     private Animation GetAnimation(Chart chart)
@@ -1238,6 +1231,18 @@ public abstract class CoreAxis<TTextGeometry, TLineGeometry>
         const double testSeparators = 25;
         var s = (max - min) / testSeparators;
         if (s == 0) s = 1;
+
+        // a slot axis labels whole slots only: each one while there are a few hundred, so the longest name is
+        // not missed, whole slots between samples beyond that. The samples start one step before start, so start
+        // is one step past the first slot in the range, a labeler is never asked for a value before it.
+        const double maxSlots = 250;
+        var start = min;
+        if (this.IsSlotAxis())
+        {
+            s = (max - min) / UnitWidth <= maxSlots ? UnitWidth : Math.Ceiling(s / UnitWidth) * UnitWidth;
+            start = Math.Ceiling(min / UnitWidth) * UnitWidth + s;
+        }
+
         if (s < _minStep) s = _minStep;
         if (_forceStepToMin) s = _minStep;
 
@@ -1245,7 +1250,7 @@ public abstract class CoreAxis<TTextGeometry, TLineGeometry>
 
         if (max - min == 0) return maxLabelSize;
 
-        foreach (var i in EnumerateSeparators(min, max, s))
+        foreach (var i in EnumerateSeparators(start, max, s))
         {
             var textGeometry = new TTextGeometry
             {

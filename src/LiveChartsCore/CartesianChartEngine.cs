@@ -409,6 +409,11 @@ public class CartesianChartEngine(
             if (axis.CrosshairPaint is not null) _crosshair.Add(axis);
         }
 
+        // the axes bars use for their positions hold slots; they are marked before any series asks an axis for its
+        // step, so the step does not depend on the order of the series.
+        foreach (var series in Series.Cast<ICartesianSeries>())
+            if (series.IsVisible) MarkSlots(series);
+
         // get seriesBounds
         SetDrawMargin(ControlSize, new Margin());
         var areAllColumns = true;
@@ -756,6 +761,8 @@ public class CartesianChartEngine(
 
         var totalAxes = XAxes.Concat(YAxes);
 
+        // the series ask for some room past their data, a part of their step; on an axis that holds slots the half
+        // slot at each end is that room, a line on the axis of some columns would otherwise add more.
         foreach (var axis in totalAxes)
         {
             if (axis.DataBounds.Max == axis.DataBounds.Min)
@@ -771,7 +778,7 @@ public class CartesianChartEngine(
                 var s = axis.GetScaler(this, DrawMarginLocation, DrawMarginSize);
                 // correction by geometry size
                 var p = Math.Abs(s.ToChartValues(axis.DataBounds.RequestedGeometrySize) - s.ToChartValues(0));
-                if (axis.DataBounds.PaddingMin > p) p = axis.DataBounds.PaddingMin;
+                if (axis.DataBounds.PaddingMin > p && !axis.DataBounds.HoldsSlots) p = axis.DataBounds.PaddingMin;
                 var ce = axis.ChartElementSource;
                 ce._isInternalSet = true;
                 axis.DataBounds.Min = axis.DataBounds.Min - p;
@@ -794,7 +801,7 @@ public class CartesianChartEngine(
                 var s = axis.GetScaler(this, DrawMarginLocation, DrawMarginSize);
                 // correction by geometry size
                 var p = Math.Abs(s.ToChartValues(axis.DataBounds.RequestedGeometrySize) - s.ToChartValues(0));
-                if (axis.DataBounds.PaddingMax > p) p = axis.DataBounds.PaddingMax;
+                if (axis.DataBounds.PaddingMax > p && !axis.DataBounds.HoldsSlots) p = axis.DataBounds.PaddingMax;
                 var ce = axis.ChartElementSource;
                 ce._isInternalSet = true;
                 axis.DataBounds.Max = axis.DataBounds.Max + p;
@@ -1347,6 +1354,25 @@ public class CartesianChartEngine(
         _zoomingSection.Y = -1;
         _zoomingSection.Width = 0;
         _zoomingSection.Height = 0;
+    }
+
+    private void MarkSlots(ICartesianSeries series)
+    {
+        const SeriesProperties bars = SeriesProperties.Bar | SeriesProperties.BoxSeries | SeriesProperties.Financial;
+
+        // columns, boxes and candles stand on the X axis, rows on the Y axis; heat cells mark their bounds when
+        // they are a whole unit apart, only their data tells
+        var properties = series.SeriesProperties;
+        if ((properties & bars) == 0) return;
+
+        var isHorizontal = (properties & SeriesProperties.PrimaryAxisHorizontalOrientation) != 0;
+        MarkSlots(isHorizontal ? GetYAxis(series) : GetXAxis(series));
+    }
+
+    private static void MarkSlots(ICartesianAxis axis)
+    {
+        axis.DataBounds.HoldsSlots = true;
+        foreach (var shared in axis.SharedWith ?? []) shared.DataBounds.HoldsSlots = true;
     }
 
     private static void AppendLimits(ICartesianAxis x, ICartesianAxis y, DimensionalBounds bounds)

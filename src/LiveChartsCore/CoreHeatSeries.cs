@@ -46,6 +46,7 @@ public abstract class CoreHeatSeries<TModel, TVisual, TLabel>
     private Paint? _paintTaks;
     private int _heatKnownLength = 0;
     private List<Tuple<double, LvcColor>> _heatStops = [];
+    private const double SlotTolerance = 0.999;
     private double _xStep = double.NaN;
     private double _yStep = double.NaN;
 
@@ -429,6 +430,11 @@ public abstract class CoreHeatSeries<TModel, TVisual, TLabel>
         Expand(b.VisibleSecondaryBounds, dx);
         Expand(b.PrimaryBounds, dy);
         Expand(b.VisiblePrimaryBounds, dy);
+
+        // cells a whole unit apart are slots, the axis then never labels half a cell; a finer grid (a cell every
+        // 0.1) is a measurement
+        b.SecondaryBounds.HoldsSlots = _xStep >= secondaryAxis.UnitWidth * SlotTolerance;
+        b.PrimaryBounds.HoldsSlots = _yStep >= primaryAxis.UnitWidth * SlotTolerance;
 
         return seriesBounds;
 

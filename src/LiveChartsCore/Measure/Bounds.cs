@@ -57,6 +57,7 @@ public class Bounds
         PaddingMin = bounds.PaddingMin;
         RequestedGeometrySize = bounds.RequestedGeometrySize;
         MinDelta = bounds.MinDelta;
+        HoldsSlots = bounds.HoldsSlots;
     }
 
     /// <summary>
@@ -106,6 +107,12 @@ public class Bounds
     public double MinDelta { get; internal set; } = double.MaxValue;
 
     /// <summary>
+    /// Whether the positions are slots, one item per unit width: columns, rows, boxes or candles use the axis for
+    /// their positions, or heat cells a whole unit apart. A slot axis never steps by less than one slot.
+    /// </summary>
+    internal bool HoldsSlots { get; set; }
+
+    /// <summary>
     /// Compares the current bounds with a given value,
     /// if the given value is greater than the current instance <see cref="Max"/> property then the given value is set at <see cref="Max"/> property,
     /// if the given value is less than the current instance <see cref="Min"/> property then the given value is set at <see cref="Min"/> property.
@@ -132,6 +139,7 @@ public class Bounds
         if (RequestedGeometrySize < bounds.RequestedGeometrySize) RequestedGeometrySize = bounds.RequestedGeometrySize;
         if (PaddingMin < bounds.PaddingMin) PaddingMin = bounds.PaddingMin;
         if (PaddingMax < bounds.PaddingMax) PaddingMax = bounds.PaddingMax;
+        if (bounds.HoldsSlots) HoldsSlots = true;
         IsEmpty = false;
     }
 }

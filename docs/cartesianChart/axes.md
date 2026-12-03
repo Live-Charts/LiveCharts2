@@ -100,7 +100,8 @@ There are two ways to set the text of the labels:
 
 - `Labels` is a list of strings. The label at a value is the item at that index, so it fits series where each point
   is a category: the first point is at `0`, the second at `1` and so on. Values outside the list get an empty label.
-  While `Labels` is set, the step between labels is never less than `1`.
+  While `Labels` is set, the axis steps by whole names, as few as the names need: every name that fits is drawn, and
+  when they do not fit, every 2nd, 3rd or 5th one.
 - `Labeler` is a function that takes the value and returns the label. The `Labelers` class has some ready to use,
   such as `Labelers.Currency`, which also shortens millions, billions and trillions (`M`, `B`, `T`).
 
@@ -175,6 +176,10 @@ power of ten. Two properties control it:
 - `MinStep` is the smallest step allowed, `0` by default. Set it to `1` to never show decimal labels.
 - `ForceStepToMin` uses `MinStep` as the step, always. Be careful with a small step on a large range: the axis draws
   every separator.
+
+Columns, rows, boxes and candles stand one per `UnitWidth`, and so do heat cells a whole unit apart; nothing is
+between two of them. The axis they stand on never steps by less than one unit, so it does not label `0.5` between two
+bars.
 
 When the rounding leaves fewer than 3 separators, as on a short axis, the axis takes a smaller step as long as the
 labels do not touch. For more labels than the axis chooses, set `LabelsDensity` lower. `MinSeparators` is obsolete

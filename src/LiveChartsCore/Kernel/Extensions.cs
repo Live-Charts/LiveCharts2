@@ -252,6 +252,8 @@ public static class Extensions
         // when the range is 0, we force the range to be 15% of the max value... just a default value.
         if (range == 0) range = 0.15 * max / unit;
 
+        if (axis.Labels is not null) return GetNamesTick(axis, controlSize, range, unit, text);
+
         var separations = axis.Orientation == AxisOrientation.Y
             ? Math.Round(controlSize.Height / h, 0)
             : Math.Round(controlSize.Width / w, 0);
@@ -281,6 +283,48 @@ public static class Extensions
                 magnitude = m;
             }
         }
+
+        // nothing exists between two bars, a slot axis keeps the spacing of numbers but never labels half a slot
+        if (tick < 1 && axis.DataBounds.HoldsSlots)
+        {
+            tick = 1;
+            magnitude = 1;
+        }
+
+        return new AxisTick { Value = tick * unit, Magnitude = magnitude * unit };
+    }
+
+    /// <summary>
+    /// Whether the positions of the axis are slots, one item per unit width: it has names, or columns, rows, boxes,
+    /// candles or heat cells a whole unit apart use it for their positions.
+    /// </summary>
+    internal static bool IsSlotAxis(this ICartesianAxis axis) =>
+        axis.Labels is not null || axis.DataBounds.HoldsSlots;
+
+    // the names of an axis are one per slot, the step is a whole number of slots: as few as the text of a name and a
+    // small gap need, so every name that fits is drawn (the padding around the labels is not counted here, it keeps
+    // the labels away from the plot, not from each other).
+    private static AxisTick GetNamesTick(ICartesianAxis axis, LvcSize controlSize, double range, double unit, float text)
+    {
+        const float MinLabelSize = 10;
+
+        var length = axis.Orientation == AxisOrientation.Y ? controlSize.Height : controlSize.Width;
+        var pixelsPerSlot = length / range;
+
+        if (text < MinLabelSize) text = MinLabelSize;
+        var size = text + 0.5 * axis.TextSize;
+
+        // LabelsDensity scales that space, except for rotated labels, as on other axes
+        var r = Math.Abs(axis.LabelsRotation % 90);
+        if (r is < 20 or > 70) size *= (1 + axis.LabelsDensity) / 2;
+
+        var slots = Math.Ceiling(size / pixelsPerSlot);
+        if (!(slots >= 1)) slots = 1; // also when the size per slot is not a number
+
+        // 1, 2, 3 or 5 x a power of ten, so long axes read every 5 or 10 items
+        var magnitude = Math.Pow(10, Math.Floor(Math.Log10(slots)));
+        var residual = slots / magnitude;
+        var tick = (residual <= 1 ? 1 : residual <= 2 ? 2 : residual <= 3 ? 3 : residual <= 5 ? 5 : 10) * magnitude;
 
         return new AxisTick { Value = tick * unit, Magnitude = magnitude * unit };
     }
