@@ -21,6 +21,8 @@
 // SOFTWARE.
 
 using LiveChartsCore;
+using LiveChartsCore.Geo;
+using LiveChartsCore.Kernel;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Painting;
 using LiveChartsCore.SkiaSharpView.SKCharts;
@@ -79,6 +81,30 @@ public class GeoMapThemeTests
         {
             LiveCharts.Configure(s => s.AddDefaultTheme());
         }
+    }
+
+    // A theme built on the default one that colors the land had its paint replaced on every measure: the default
+    // rule put its gray back, then the other rule its own color again.
+    [TestMethod]
+    public void TheLandOfAThemeBuiltOnTheDefaultOneStays()
+    {
+        var mine = new SKColor(10, 120, 60);
+        var theme = new LiveChartsSettings()
+            .AddDefaultTheme(t => t.HasRuleForChart(chart =>
+            {
+                if (chart is IGeoMapView view && (view.Fill is not SolidColorPaint fill || fill.Color != mine))
+                    view.Fill = new SolidColorPaint(mine);
+            }), LvcThemeKind.Light)
+            .GetTheme();
+
+        // drawn twice: the map keeps its resources between the two images
+        var map = new SKGeoMap { Width = 400, Height = 300, ChartTheme = theme, ExplicitDisposing = true };
+        using (map.GetImage()) { }
+        var first = map.Fill;
+        using (map.GetImage()) { }
+
+        Assert.AreSame(first, map.Fill, "the land keeps its paint from one measure to the next");
+        Assert.AreEqual(mine, ((SolidColorPaint)map.Fill!).Color);
     }
 
     private static (int Light, int Dark) Count(SKGeoMap map)
