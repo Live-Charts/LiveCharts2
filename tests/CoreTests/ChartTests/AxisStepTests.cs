@@ -87,6 +87,35 @@ public class AxisStepTests
         AssertNoOverlap(chart, x, $"X up to {max} in {width}px");
     }
 
+    // the floor of 3 separators stepped 0..140 down to 20 while the texts did not touch, 3px apart at 13px; it
+    // keeps the gap names keep, half the text size.
+    [TestMethod]
+    [DataRow(11)]
+    [DataRow(13)]
+    [DataRow(14)]
+    public void SmallerStepsKeepAGapBetweenTheLabels(int textSize)
+    {
+        var x = NewAxis();
+        x.TextSize = textSize;
+        x.MinLimit = 0;
+        var y = NewAxis();
+        y.TextSize = textSize;
+        y.Labels = ["Trail shoes", "Rain jacket", "Wool socks", "Day pack", "Water bottle", "Cap"];
+
+        var chart = new SKCartesianChart
+        {
+            Width = 310,
+            Height = 240,
+            Series = [new RowSeries<int> { Values = [128, 112, 97, 76, 58, 41] }],
+            XAxes = [x],
+            YAxes = [y]
+        };
+
+        _ = ChangingPaintTasks.DrawChart(chart);
+
+        AssertNoOverlap(chart, x, $"X at {textSize}px", 0.5f * textSize);
+    }
+
     [TestMethod]
     public void TheNamesDoNotOverlap()
     {
@@ -122,7 +151,7 @@ public class AxisStepTests
             .Where(l => l.Opacity > 0 && !string.IsNullOrEmpty(l.Text))
             .ToArray();
 
-    private static void AssertNoOverlap(SKCartesianChart chart, Axis axis, string name)
+    private static void AssertNoOverlap(SKCartesianChart chart, Axis axis, string name, float gap = 0)
     {
         // the text of each label, centered on its position, without its padding
         var boxes = Labels(chart, axis)
@@ -131,7 +160,8 @@ public class AxisStepTests
                 var size = l.Measure();
                 var w = size.Width - (float)(l.Padding.Left + l.Padding.Right);
                 var h = size.Height - (float)(l.Padding.Top + l.Padding.Bottom);
-                return SKRect.Create(l.X - w / 2, l.Y - h / 2, w, h);
+                // half the gap on each side: two boxes that do not intersect are at least the gap apart
+                return SKRect.Create(l.X - w / 2 - gap / 2, l.Y - h / 2 - gap / 2, w + gap, h + gap);
             })
             .ToArray();
 
