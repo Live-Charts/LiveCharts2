@@ -93,6 +93,68 @@ public class TooltipMarkerTests
         AssertTouchesTheEdge(center, tip, placement, "line", position);
     }
 
+    [TestMethod]
+    [DataRow(4d, 3.5d, TooltipPosition.Top)]    // no room above the markers, the tooltip goes below all of them
+    [DataRow(0d, 0.5d, TooltipPosition.Bottom)] // no room below the markers, the tooltip goes above all of them
+    public void ASharedTooltipThatDoesNotFitGoesPastEveryMarker(double first, double second, TooltipPosition position)
+    {
+        var tooltip = new SKDefaultTooltip { Easing = null };
+        var hover = new (string, object)[] { ("ScaleTransform", new LvcPoint(HoverScale, HoverScale)) };
+
+        LineSeries<double> Line(double value)
+        {
+            var line = new LineSeries<double>
+            {
+                Values = [2, 2, value, 2, 2],
+                GeometrySize = Size,
+                GeometryStroke = new SolidColorPaint(SKColors.Blue, Stroke),
+                GeometryFill = null,
+                Fill = null
+            };
+            _ = line.HasState("Hover", hover);
+            return line;
+        }
+
+        var series = new[] { Line(first), Line(second) };
+        var chart = new SKCartesianChart
+        {
+            Width = 300, Height = 300, Tooltip = tooltip, TooltipPosition = position, Series = series,
+            XAxes = [new Axis { IsVisible = false, MinLimit = -1, MaxLimit = 5 }],
+            YAxes = [new Axis { IsVisible = false, MinLimit = 0, MaxLimit = 4 }],
+            ExplicitDisposing = true
+        };
+        var core = chart.CoreChart;
+
+        _ = chart.GetImage();
+
+        // both points share the tooltip, it is opened over the middle of them.
+        var centers = series
+            .Select(x => (RectangleHoverArea)((ISeries)x).Fetch(core).ElementAt(2).Context.HoverArea!)
+            .Select(a => new LvcPoint(a.X + a.Width * 0.5f, a.Y + a.Height * 0.5f))
+            .ToArray();
+
+        core._isPointerIn = true;
+        core._isToolTipOpen = true;
+        core._pointerPosition = new LvcPoint(centers[0].X, (centers[0].Y + centers[1].Y) * 0.5f);
+        _ = chart.GetImage();
+
+        var size = tooltip.Measure();
+        var placement = core.AutoToolTipsInfo.ToolTipPlacement;
+
+        if (position == TooltipPosition.Top)
+        {
+            var lowestBottom = centers.Max(c => c.Y) + Edge;
+            Assert.AreEqual(PopUpPlacement.Bottom, placement, "the tooltip was expected below the markers");
+            Assert.AreEqual(lowestBottom, tooltip.Y, 0.5, "the tooltip covers a marker");
+        }
+        else
+        {
+            var highestTop = centers.Min(c => c.Y) - Edge;
+            Assert.AreEqual(PopUpPlacement.Top, placement, "the tooltip was expected above the markers");
+            Assert.AreEqual(highestTop, tooltip.Y + size.Height, 0.5, "the tooltip covers a marker");
+        }
+    }
+
     private static (InMemorySkiaSharpChart, Chart, ISeries, SKDefaultTooltip) Build(
         string kind, double value, TooltipPosition position)
     {
