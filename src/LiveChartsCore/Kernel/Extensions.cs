@@ -142,14 +142,16 @@ public static class Extensions
             return new(placementContext.MostLeft - tooltipSize.Width, avrgY);
         }
 
+        // a tooltip that does not fit moves to the other side, past every hovered marker
+        // (without markers, MarkersBottom and MarkersTop leave the flip as it was).
         if (y < 0)
         {
-            y += tooltipSize.Height;
+            y = Math.Max(y + tooltipSize.Height, placementContext.MarkersBottom);
             chart.AutoToolTipsInfo.ToolTipPlacement = PopUpPlacement.Bottom;
         }
         if (y + tooltipSize.Height > chart.ControlSize.Height)
         {
-            y -= tooltipSize.Height;
+            y = Math.Min(y - tooltipSize.Height, placementContext.MarkersTop - tooltipSize.Height);
             chart.AutoToolTipsInfo.ToolTipPlacement = PopUpPlacement.Top;
         }
 

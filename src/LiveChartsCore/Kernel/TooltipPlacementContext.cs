@@ -119,4 +119,16 @@ public class TooltipPlacementContext(TooltipPosition position)
     /// The pie most r.
     /// </value>
     public float PieMostR { get; set; } = 0;
+
+    /// <summary>
+    /// Gets or sets the top of the highest hovered marker. A tooltip that does not fit below the markers
+    /// moves above all of them.
+    /// </summary>
+    internal float MarkersTop { get; set; } = float.MaxValue;
+
+    /// <summary>
+    /// Gets or sets the bottom of the lowest hovered marker. A tooltip that does not fit above the markers
+    /// moves below all of them.
+    /// </summary>
+    internal float MarkersBottom { get; set; } = float.MinValue;
 }

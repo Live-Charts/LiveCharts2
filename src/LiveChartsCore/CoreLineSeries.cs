@@ -583,9 +583,10 @@ public abstract class CoreLineSeries<TModel, TVisual, TLabel, TPathGeometry, TEr
 
                 MeasureLineErrorBars(visual, data, in ctx);
 
-                if (data.TargetPoint.Context.HoverArea is not RectangleHoverArea ha)
-                    data.TargetPoint.Context.HoverArea = ha = new RectangleHoverArea();
+                if (data.TargetPoint.Context.HoverArea is not MarkerHoverArea ha)
+                    data.TargetPoint.Context.HoverArea = ha = new MarkerHoverArea();
 
+                _ = ha.SetMarker(this, x, y, ctx.GeometrySize, ctx.GeometrySize, GeometryStroke?.StrokeThickness ?? 0);
                 _ = ha
                     .SetDimensions(x - ctx.UnitWidthX * 0.5f, y - ctx.HalfGeometrySize, ctx.UnitWidthX, ctx.GeometrySize)
                     .CenterXToolTip();
