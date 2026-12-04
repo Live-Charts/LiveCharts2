@@ -1,0 +1,58 @@
+<Project>
+
+  <!--
+  Compiles sources written for the SkiaSharp backend against the experimental Win2D backend (src/win2d).
+  The Win2D snapshot and UI tests use it to run the shared tests, so a new test reaches Win2D too.
+
+  W2DRewriteSource: the files to compile, RelPath is the path of the copy.
+  W2DRewriteRule:   text replacements, applied in order, Find is replaced with Replace.
+
+  The copies go to $(IntermediateOutputPath)w2d and are added to Compile.
+  -->
+
+  <UsingTask
+    TaskName="Win2DRewriteSources"
+    TaskFactory="RoslynCodeTaskFactory"
+    AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Sources ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
+      <Rules ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
+      <OutputDir ParameterType="System.String" Required="true" />
+      <Written ParameterType="Microsoft.Build.Framework.ITaskItem[]" Output="true" />
+    </ParameterGroup>
+    <Task>
+      <Code Type="Fragment" Language="cs"><![CDATA[
+var written = new System.Collections.Generic.List<Microsoft.Build.Framework.ITaskItem>();
+foreach (var item in Sources)
+{
+    var destination = System.IO.Path.GetFullPath(System.IO.Path.Combine(OutputDir, item.GetMetadata("RelPath")));
+    var text = System.IO.File.ReadAllText(item.ItemSpec);
+    foreach (var rule in Rules)
+        text = text.Replace(rule.GetMetadata("Find"), rule.GetMetadata("Replace"));
+
+    System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(destination));
+    if (!System.IO.File.Exists(destination) || System.IO.File.ReadAllText(destination) != text)
+        System.IO.File.WriteAllText(destination, text);
+
+    written.Add(new Microsoft.Build.Utilities.TaskItem(destination));
+}
+Written = written.ToArray();
+]]></Code>
+    </Task>
+  </UsingTask>
+
+  <Target Name="Win2DRewriteSources" BeforeTargets="PrepareForBuild" Condition="'@(W2DRewriteSource)' != ''">
+    <PropertyGroup>
+      <_W2DRewriteDir>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'w2d'))</_W2DRewriteDir>
+    </PropertyGroup>
+    <!-- a source removed since the last build leaves its copy behind, start clean -->
+    <RemoveDir Directories="$(_W2DRewriteDir)" />
+    <Win2DRewriteSources Sources="@(W2DRewriteSource)" Rules="@(W2DRewriteRule)" OutputDir="$(_W2DRewriteDir)">
+      <Output TaskParameter="Written" ItemName="_W2DRewritten" />
+    </Win2DRewriteSources>
+    <ItemGroup>
+      <Compile Include="@(_W2DRewritten)" />
+    </ItemGroup>
+  </Target>
+
+</Project>

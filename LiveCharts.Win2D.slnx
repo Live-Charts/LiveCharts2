@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/Samples/">
+    <Project Path="samples/WinUISample/WinUISample.Win2D/WinUISample.Win2D.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="samples/Win2DBenchmark/Win2DApp/Win2DApp.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="samples/Win2DBenchmark/SkiaApp/SkiaApp.csproj">
+      <Platform Project="x64" />
+    </Project>
+  </Folder>
+  <Project Path="generators/LiveChartsGenerators/LiveChartsGenerators.csproj" />
+  <Project Path="src/LiveChartsCore/LiveChartsCore.csproj" />
+  <Project Path="src/win2d/LiveChartsCore.Win2D/LiveChartsCore.Win2D.csproj" />
+  <Project Path="src/win2d/LiveChartsCore.Win2D.WinUI/LiveChartsCore.Win2D.WinUI.csproj" />
+</Solution>

@@ -11,8 +11,14 @@ on:
 
 jobs:
 
+  # The Win2D backend is a preview, published apart from the stable packages: a tag that contains
+  # "win2d" (for example 2.3.0-win2d.1) publishes the core and the Win2D packages only; the backend
+  # overrides internal members of the core, so it needs the core built from the same commit. Any
+  # other tag publishes every package except the Win2D ones.
   pack: 
     runs-on: windows-2025
+    env:
+      PUBLISH: ${{ contains(github.ref_name, 'win2d') && (matrix.short-name == 'core' || matrix.preview == 'win2d') || !contains(github.ref_name, 'win2d') && matrix.preview != 'win2d' }}
     strategy:
       # a failed package must not cancel the others mid-publish; rerun the failed job to finish the set.
       fail-fast: false
@@ -45,27 +51,38 @@ jobs:
             project: samples/ConsoleEngineSample/LiveChartsCore.Console
           - short-name: console-cli
             project: samples/ConsoleEngineSample/Lvc.Cli
+          - short-name: win2d
+            project: src/win2d/LiveChartsCore.Win2D
+            preview: win2d
+          - short-name: winui-win2d
+            project: src/win2d/LiveChartsCore.Win2D.WinUI
+            preview: win2d
     steps:
       - name: Checkout 
+        if: env.PUBLISH == 'true'
         uses: actions/checkout@v6.0.1
 
       - name: Setup .NET and Workloads
+        if: env.PUBLISH == 'true'
         uses: ./.github/actions/setup-dotnet-and-workloads
         with:
           workloads: ${{ matrix.workloads }}
 
       - name: Pack
+        if: env.PUBLISH == 'true'
         run: 
           dotnet pack ${{ matrix.project }} -c Release -o artifacts /p:IsPacking=true /p:LiveChartsVersion=${{ github.ref_name }}
 
       # Trusted Publishing (no stored API key): the nuget.org policy trusts this repo's publish.yml,
       # NUGET_USER is the nuget.org profile name that owns the packages.
       - name: NuGet login
+        if: env.PUBLISH == 'true'
         uses: NuGet/login@v1
         id: login
         with:
           user: ${{ secrets.NUGET_USER }}
 
       - name: Publish to NuGet
+        if: env.PUBLISH == 'true'
         run:
           dotnet nuget push **/*.nupkg --api-key ${{ steps.login.outputs.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate

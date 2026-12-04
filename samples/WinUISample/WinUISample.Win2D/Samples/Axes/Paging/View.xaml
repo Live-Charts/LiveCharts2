@@ -1,0 +1,42 @@
+﻿<UserControl
+    x:Class="WinUISample.Axes.Paging.View"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:lvc="using:LiveChartsCore.Win2D.WinUI"
+    xmlns:vms="using:ViewModelsSamples.Axes.Paging"
+    mc:Ignorable="d">
+
+    <UserControl.DataContext>
+        <vms:ViewModel/>
+    </UserControl.DataContext>
+
+    <Grid RowDefinitions="50, *">
+        <StackPanel Orientation="Horizontal">
+            <Button Command="{Binding GoToPage1Command}">Page 1</Button>
+            <Button Command="{Binding GoToPage2Command}">Page 2</Button>
+            <Button Command="{Binding GoToPage3Command}">Page 3</Button>
+            <Button Command="{Binding SeeAllCommand}">Clear</Button>
+        </StackPanel>
+        <lvc:CartesianChart
+            Grid.Row="1"
+            ZoomMode="X">
+
+            <lvc:CartesianChart.Series>
+                <lvc:SeriesCollection>
+                    <lvc:XamlColumnSeries Values="{Binding Values}"/>
+                </lvc:SeriesCollection>
+            </lvc:CartesianChart.Series>
+
+            <lvc:CartesianChart.XAxes>
+                <lvc:AxesCollection>
+                    <lvc:XamlAxis
+                        MinLimit="{Binding MinLimit}"
+                        MaxLimit="{Binding MaxLimit}"/>
+                </lvc:AxesCollection>
+            </lvc:CartesianChart.XAxes>
+
+        </lvc:CartesianChart>
+    </Grid>
+</UserControl>
