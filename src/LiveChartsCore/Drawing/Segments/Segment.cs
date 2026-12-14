@@ -21,6 +21,7 @@
 // SOFTWARE.
 
 using LiveChartsCore.Generators;
+using LiveChartsCore.Painting;
 
 namespace LiveChartsCore.Drawing.Segments;
 
@@ -57,6 +58,26 @@ public partial class Segment : Animatable
     /// </summary>
     [MotionProperty]
     public partial float Yj { get; set; }
+
+    /// <summary>
+    /// Gets or sets the paint that draws this segment of the line, instead of the stroke of the series;
+    /// <c>null</c> (the default) draws it with the stroke of the series. The segment of a point is the line
+    /// that goes from the previous point to it. The fill of the series never uses this paint.
+    /// </summary>
+    /// <remarks>
+    /// Set it from the <c>PointMeasured</c> event of the series, through <c>point.Context.Segment</c>,
+    /// to color the line according to the values of the points it joins. A paint can be shared by
+    /// many segments; it is not disposed when the segment is removed.
+    /// </remarks>
+    public Paint? Stroke
+    {
+        get;
+        set
+        {
+            value?.PaintStyle = PaintStyle.Stroke;
+            field = value;
+        }
+    }
 
     internal virtual void Follows(Segment segment)
     {

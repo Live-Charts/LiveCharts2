@@ -262,6 +262,38 @@ public class SkiaSharpDrawingContext(
         ActiveSkiaPaint = null!;
     }
 
+    /// <summary>
+    /// Draws a path with a paint that is not the active one, such as the stroke of a single segment of a
+    /// line (<see cref="LiveChartsCore.Drawing.Segments.Segment.Stroke"/>), then makes the active paint
+    /// current again.
+    /// </summary>
+    /// <returns><c>false</c> while the paint is still animating.</returns>
+    internal bool DrawPath(SKPath path, Paint paint, float opacity)
+    {
+        var originalPaint = ActiveSkiaPaint;
+        var originalTask = ActiveLvcPaint;
+
+        ActiveLvcPaint = paint;
+
+        // like a per-element paint in DrawByPaint, this paint is not a registered paint task, so the frame
+        // loop never resets its validity latch; OnPaintStarted flags it false while it is animating.
+        paint.IsValid = true;
+        paint.OnPaintStarted(this, null);
+
+        var hasOpacity = opacity < 1;
+        if (hasOpacity) paint.ApplyOpacityMask(this, opacity, null);
+
+        Canvas.DrawPath(path, ActiveSkiaPaint);
+
+        if (hasOpacity) paint.RestoreOpacityMask(this, opacity, null);
+        paint.OnPaintFinished(this, null);
+
+        ActiveSkiaPaint = originalPaint;
+        ActiveLvcPaint = originalTask;
+
+        return paint.IsValid;
+    }
+
     private void DrawByPaint(Paint paint, IDrawnElement<SkiaSharpDrawingContext> element, float opacity)
     {
         var originalPaint = ActiveSkiaPaint;
