@@ -79,6 +79,9 @@ public class GeoMapChart : Chart
     private LvcPoint _pointerDownPosition = new(-10, -10);
     private bool _pointerDownIsClick = false;
     private readonly RotationTracker _rotation = new();
+    // A rotation measure was requested and has not started yet; keeps the rotation at one
+    // measure per drawn frame. Set on the drawing thread, cleared by Measure().
+    private volatile bool _isRotationMeasureQueued;
     // Cache of the last hovered ChartPoint set so HoveredPointsChanged can pass
     // an accurate oldPoints arg. A geo "hover" is at most one land — but the
     // contract accepts an enumerable so we keep that shape.
@@ -101,10 +104,13 @@ public class GeoMapChart : Chart
         _tooltipThrottler = new ActionThrottler(TooltipThrottlerUnlocked, TimeSpan.FromMilliseconds(50));
 
         // Drive orthographic rotation off the canvas paint cycle: after each
-        // paint completes, if the rotation motion property is still mid-flight,
+        // drawn frame, if the rotation motion property is still mid-flight,
         // queue another Measure. This naturally rate-matches rotation to paint
-        // capacity instead of queueing Timer ticks on a busy UI thread.
-        Canvas.Validated += OnCanvasValidatedForRotation;
+        // capacity instead of queueing Timer ticks on a busy UI thread. Every
+        // frame, not only the ones that leave the canvas valid: another running
+        // animation (the tooltip of a hovered land follows it with its own
+        // transition) would hold the rotation until it settles.
+        Canvas.FrameDrawn += OnCanvasFrameDrawnForRotation;
     }
 
     /// <summary>
@@ -237,7 +243,7 @@ public class GeoMapChart : Chart
         _rotation.Y = latitude;
 
         // Kick the first frame; subsequent frames flow through
-        // OnCanvasValidatedForRotation until the motion property settles.
+        // OnCanvasFrameDrawnForRotation until the motion property settles.
         Update(new ChartUpdateParams { Throttling = false });
     }
 
@@ -295,14 +301,15 @@ public class GeoMapChart : Chart
         return new LvcPoint((screenCoord.X - tx) / zoom, (screenCoord.Y - ty) / zoom);
     }
 
-    private void OnCanvasValidatedForRotation(CoreMotionCanvas _)
+    private void OnCanvasFrameDrawnForRotation(CoreMotionCanvas _)
     {
         if (_isUnloaded) return;
         // _rotation.IsValid is flipped to false in Measure() when GetMovement
         // sees the motion property is still mid-flight. If still false here,
         // the rotation hasn't settled — request another Measure for the next
         // interpolated value. Loop exits when GetMovement stops invalidating.
-        if (_rotation.IsValid) return;
+        if (_rotation.IsValid || _isRotationMeasureQueued) return;
+        _isRotationMeasureQueued = true;
         Update(new ChartUpdateParams { Throttling = false });
     }
 
@@ -349,8 +356,8 @@ public class GeoMapChart : Chart
         _bounceTimer?.Dispose(); _bounceTimer = null;
         _isBouncing = false;
         // Rotation has no Timer to dispose — it runs through the canvas
-        // Validated event hook, which Unload() naturally stops since
-        // _isUnloaded gates OnCanvasValidatedForRotation.
+        // FrameDrawn event hook, which Unload() naturally stops since
+        // _isUnloaded gates OnCanvasFrameDrawnForRotation.
 
         _everMeasuredSeries.Clear();
         _heatPaint = null!;
@@ -459,6 +466,8 @@ public class GeoMapChart : Chart
     /// <inheritdoc/>
     protected internal override void Measure()
     {
+        _isRotationMeasureQueued = false;
+
         // Snapshot last frame's measured elements into _toDeleteElements; each
         // AddVisual call below pulls its element out of the set. Anything
         // still there at the bottom (CollectVisuals) gets removed from the
@@ -578,7 +587,7 @@ public class GeoMapChart : Chart
 
         // Reset IsValid before reading the motion properties so GetMovement
         // can flip it back to false only if the rotation animation is still
-        // mid-flight. The OnCanvasValidatedForRotation hook checks this flag
+        // mid-flight. The OnCanvasFrameDrawnForRotation hook checks this flag
         // post-paint to decide whether to queue another measure.
         _rotation.IsValid = true;
         var rotX = _rotation.X;
@@ -958,5 +967,5 @@ public class GeoMapChart : Chart
 
     // AnimateRotation removed — rotation is now driven by the LiveCharts
     // motion-property engine via _rotation (RotationTracker). See RotateTo
-    // and OnCanvasValidatedForRotation.
+    // and OnCanvasFrameDrawnForRotation.
 }
