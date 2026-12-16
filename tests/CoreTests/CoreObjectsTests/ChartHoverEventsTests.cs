@@ -167,6 +167,26 @@ public class ChartHoverEventsTests
             "the tooltip is open after the reattach although no pointer is over the chart");
     }
 
+    [TestMethod]
+    public async Task ImagesOfAnInMemoryChartKeepTheHover()
+    {
+        // An in-memory chart unloads after every image. That is not the chart leaving a
+        // view: a chart drawn to several images keeps its pointer and tooltip in all of them.
+        var series = new ColumnSeries<int> { Values = [10, 20, 30] };
+        var chart = NewChartWithTooltip(series);
+
+        _ = ChangingPaintTasks.DrawChart(chart);
+        chart.CoreChart.InvokePointerMove(FirstPointCenter(series, chart));
+        await chart.CoreChart.TooltipThrottlerUnlocked();
+        Assert.IsTrue(chart.CoreChart._isToolTipOpen, "precondition: the hover opened the tooltip");
+
+        using (chart.GetImage()) { }
+        using (chart.GetImage()) { }
+
+        Assert.IsTrue(chart.CoreChart._isPointerIn, "an image ended the hover");
+        Assert.IsTrue(chart.CoreChart._isToolTipOpen, "an image closed the tooltip");
+    }
+
     private static SKCartesianChart NewChartWithTooltip(ColumnSeries<int> series) => new()
     {
         Series = [series],
