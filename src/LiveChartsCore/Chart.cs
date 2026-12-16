@@ -382,7 +382,16 @@ public abstract class Chart
         IsLoaded = false;
         _everMeasuredElements.Clear();
         _toDeleteElements.Clear();
-        _activePoints.Clear();
+
+        // the chart leaves the view: end the hover as a pointer leave does, so it does not come
+        // back with the old tooltip at a pointer position that is no longer over it.
+        EndHover();
+        if (_isToolTipOpen)
+        {
+            _isToolTipOpen = false;
+            Tooltip?.Hide(this);
+        }
+
         Canvas.Dispose();
     }
 
@@ -537,11 +546,17 @@ public abstract class Chart
     /// </summary>
     protected internal virtual void InvokePointerLeft()
     {
-        View.OnHoveredPointsChanged(null, _activePoints);
-        _ = CleanHoveredPoints([]);
-
+        EndHover();
         View.InvokeOnUIThread(CloseTooltip);
+    }
+
+    // The pointer is no longer over the chart: the hovered points leave their hover state, and
+    // HoveredPointsChanged is raised with the points that left, only when there were any.
+    private void EndHover()
+    {
         _isPointerIn = false;
+        var removed = CleanHoveredPoints([]);
+        if (removed.Count > 0) View.OnHoveredPointsChanged(null, removed);
     }
 
     /// <summary>
