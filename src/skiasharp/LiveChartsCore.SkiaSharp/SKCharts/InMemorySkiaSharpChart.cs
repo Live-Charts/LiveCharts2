@@ -174,7 +174,7 @@ public abstract class InMemorySkiaSharpChart(IDrawnView? drawnView = null)
             new SkiaSharpDrawingContext(CoreCanvas, canvas, bg));
 
         if (!ExplicitDisposing)
-            skiaChart.Unload();
+            skiaChart.UnloadAfterImage();
     }
 
     private void WarnSize()

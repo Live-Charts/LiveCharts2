@@ -54,6 +54,7 @@ public abstract class Chart
     internal bool _preserveFirstDraw = false;
     internal HashSet<int> _drawnSeries = [];
     internal bool _isFirstDraw = true;
+    private bool _keepsHoverOnUnload;
     private readonly ActionThrottler _updateThrottler;
     private readonly ActionThrottler _tooltipThrottler;
     private readonly ActionThrottler _panningThrottler;
@@ -383,16 +384,35 @@ public abstract class Chart
         _everMeasuredElements.Clear();
         _toDeleteElements.Clear();
 
-        // the chart leaves the view: end the hover as a pointer leave does, so it does not come
-        // back with the old tooltip at a pointer position that is no longer over it.
-        EndHover();
-        if (_isToolTipOpen)
+        if (_keepsHoverOnUnload)
         {
-            _isToolTipOpen = false;
-            Tooltip?.Hide(this);
+            // the next image finds the hovered points again and applies their hover state
+            _activePoints.Clear();
+        }
+        else
+        {
+            // the chart leaves the view: end the hover as a pointer leave does, so it does not come
+            // back with the old tooltip at a pointer position that is no longer over it.
+            EndHover();
+            if (_isToolTipOpen)
+            {
+                _isToolTipOpen = false;
+                Tooltip?.Hide(this);
+            }
         }
 
         Canvas.Dispose();
+    }
+
+    /// <summary>
+    /// Unloads the chart after it was drawn to an image. The chart did not leave a view, so the
+    /// pointer and the tooltip stay for the next image.
+    /// </summary>
+    internal void UnloadAfterImage()
+    {
+        _keepsHoverOnUnload = true;
+        try { Unload(); }
+        finally { _keepsHoverOnUnload = false; }
     }
 
     // Whether panning gestures actually move the chart. False on the base
