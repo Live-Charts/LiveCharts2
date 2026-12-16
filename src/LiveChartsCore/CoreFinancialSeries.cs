@@ -168,7 +168,6 @@ public abstract class CoreFinancialSeries<TModel, TVisual, TLabel, TMiniatureGeo
         var close = ctx.PrimaryScale.ToPixels(coordinate.QuaternaryValue);
         var low = ctx.PrimaryScale.ToPixels(coordinate.QuinaryValue);
 
-        // open > close in pixel-Y means lower open VALUE than close VALUE — bullish.
         return new FinancialLayout(
             x: secondary - ctx.HalfCandleWidth,
             y: high,
@@ -176,7 +175,8 @@ public abstract class CoreFinancialSeries<TModel, TVisual, TLabel, TMiniatureGeo
             open: open,
             close: close,
             low: low,
-            isBullish: open > close,
+            // compare values, not pixels: an inverted axis flips the pixels but not the trend
+            isBullish: coordinate.QuaternaryValue > coordinate.TertiaryValue,
             categoryHoverX: secondary - ctx.CategoryWidth * 0.5f,
             categoryHoverWidth: ctx.CategoryWidth);
     }
