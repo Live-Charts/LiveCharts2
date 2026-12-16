@@ -114,7 +114,9 @@ public abstract class CartesianSeries<TModel, TVisual, TLabel>(
         Chart chart, ICartesianAxis secondaryAxis, ICartesianAxis primaryAxis)
     {
         var rawBounds = DataFactory.GetCartesianBounds(chart, this, secondaryAxis, primaryAxis);
-        if (rawBounds.HasData) return rawBounds;
+        // a series without points has nothing to pad, padding it would widen the axes of the other series.
+        // (HasData is true for the financial placeholder bounds only, GetCartesianBounds never sets it)
+        if (rawBounds.HasData || rawBounds.Bounds.SecondaryBounds.IsEmpty) return rawBounds;
 
         var rawBaseBounds = rawBounds.Bounds;
 
