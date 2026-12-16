@@ -228,7 +228,8 @@ public abstract class CoreTreemapSeries<TModel, TVisual, TLabel>(
         _labeledThisMeasure.Clear();
         _weightCache.Clear();
 
-        if (Values is not null)
+        // a hidden series lays out no tile, the reap below collapses the ones it had.
+        if (Values is not null && IsVisible)
         {
             var rect = new LvcRectangle(ctx.DrawLocation, ctx.DrawMarginSize);
             LayoutSiblings(Values, rect, in ctx);
