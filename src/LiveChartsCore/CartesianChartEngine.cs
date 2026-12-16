@@ -1115,7 +1115,17 @@ public class CartesianChartEngine(
         double mint, maxt;
         var l = max - min;
 
-        if (scaleFactor is null && scale.IsLinear)
+        if (scaleFactor is not null)
+        {
+            // a pinch: the factor sets the new length (l * (2 - scaleFactor)), and the range is
+            // scaled around the pivot (the fingers) as the wheel does around the pointer.
+            var delta = 1 - scaleFactor.Value;
+            direction = delta < 0 ? ZoomDirection.ZoomIn : ZoomDirection.ZoomOut;
+            m = 1 + delta;
+            if (m <= 0) return;
+        }
+
+        if (scale.IsLinear)
         {
             // Linear scaler (the default): value ratios equal pixel ratios, so the value-space computation
             // keeps the pivot fixed AND preserves the shared-axis outer-rail aggregation, which works in
@@ -1127,7 +1137,7 @@ public class CartesianChartEngine(
             mint = pivotValue - target * rMin;
             maxt = pivotValue + target * (1 - rMin);
         }
-        else if (scaleFactor is null)
+        else
         {
             // Non-linear scaler: a value ratio ((value - min) / (max - min)) no longer equals the pixel
             // ratio, so scale the visible window around the pivot in PIXEL space and map the new edges back
@@ -1144,26 +1154,6 @@ public class CartesianChartEngine(
 
             mint = Math.Min(a, b); // Y pixels grow downward, so ToChartValues can invert the order
             maxt = Math.Max(a, b);
-        }
-        else
-        {
-            var delta = 1 - scaleFactor.Value;
-            int dir;
-
-            if (delta < 0)
-            {
-                dir = -1;
-                direction = ZoomDirection.ZoomIn;
-            }
-            else
-            {
-                dir = 1;
-                direction = ZoomDirection.ZoomOut;
-            }
-
-            var ld = l * Math.Abs(delta);
-            mint = min - ld * 0.5 * dir;
-            maxt = max + ld * 0.5 * dir;
         }
 
         if (direction == ZoomDirection.ZoomIn)
