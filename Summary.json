@@ -1,6 +1,6 @@
 {
   "summary": {
-    "generatedon": "2026-12-03T16:19:15Z",
+    "generatedon": "2026-12-16T23:58:19Z",
     "parser": "DynamicCodeCoverage",
     "assemblies": 2,
     "classes": 366,
@@ -19,8 +19,8 @@
     "fullmethodcoverage": 70.4
  },
   "metrics": [
-    { "name": "Blocks covered", "value": 39323 },
-    { "name": "Blocks not covered", "value": 6452 } ],
+    { "name": "Blocks covered", "value": 39279 },
+    { "name": "Blocks not covered", "value": 6456 } ],
   "coverage": {
     "assemblies": [
       { "name": "LiveChartsCore.dll", "classes": 241, "coverage": 86.1, "coveredlines": 17957, "coverablelines": 20855, "totallines": 55795, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 85.3, "fullmethodcoverage": 74.4, "coveredmethods": 2137, "fullcoveredmethods": 1865, "totalmethods": 2504, "classesinassembly": [
