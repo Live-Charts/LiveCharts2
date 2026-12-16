@@ -254,8 +254,9 @@ public abstract class CoreScatterSeries<TModel, TVisual, TLabel, TErrorGeometry>
 
         e.YError!.X = layout.DataX;
         e.YError.X1 = layout.DataX;
-        e.YError.Y = layout.DataY + ctx.YScale.MeasureInPixels(pe.Yi);
-        e.YError.Y1 = layout.DataY - ctx.YScale.MeasureInPixels(pe.Yj);
+        // Yi is the top (Y+) error and Yj the bottom (Y-) one: convert values, pixel Y grows downwards
+        e.YError.Y = ctx.YScale.ToPixels(coordinate.PrimaryValue + pe.Yi);
+        e.YError.Y1 = ctx.YScale.ToPixels(coordinate.PrimaryValue - pe.Yj);
         e.YError.RemoveOnCompleted = false;
 
         e.XError!.X = layout.DataX - ctx.XScale.MeasureInPixels(pe.Xi);
