@@ -58,14 +58,15 @@ public class LabelGeometry : BaseLabelGeometry, IDrawnElement<SkiaSharpDrawingCo
                 _previousKey != BuildBlobKey() ||          //   - the key changed, structural equality between previous and current
                 _previousPaint != skPaint;                 //   - the paint changed, otherwise we will be using disposed resources
 
-            if (!changed || string.IsNullOrEmpty(Text))
+            if (!changed)
                 return _activeBlobs;
 
             DisposeActiveBlobs();
 
-            _activeBlobs = this.AsBlobArray();
+            // an empty text is cached like any other text, so the blobs of the previous text are not drawn or measured
+            _activeBlobs = string.IsNullOrEmpty(Text) ? BlobArray.Empty() : this.AsBlobArray();
             _previousKey = BuildBlobKey();
-            _previousPaint = lvcPaint._skiaPaint;          // non-null after AsBlobArray ran
+            _previousPaint = lvcPaint._skiaPaint;          // non-null after AsBlobArray ran (may stay null for an empty text)
 
             return _activeBlobs;
         }
