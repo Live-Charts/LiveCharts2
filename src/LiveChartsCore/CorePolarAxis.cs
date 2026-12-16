@@ -593,30 +593,33 @@ public abstract class CorePolarAxis<TTextGeometry, TLineGeometry, TCircleGeometr
         IVisualSeparator separator,
         PolarScaler scaler)
     {
-        if (separator.Geometry is null) return;
-
-        var location = _orientation == PolarAxisOrientation.Angle
-            ? scaler.ToPixels(separator.Value, scaler.MaxRadius)
-            : scaler.ToPixels(0, separator.Value);
-
-        if (separator is AxisVisualSeprator lineSeparator)
+        // the line (or circle) and the label are independent: an axis without separator lines
+        // still has labels to remove.
+        if (separator.Geometry is not null)
         {
-            lineSeparator.Separator!.X = scaler.CenterX;
-            lineSeparator.Separator.Y = scaler.CenterY;
-            lineSeparator.Separator.X1 = location.X;
-            lineSeparator.Separator.Y1 = location.Y;
-        }
+            var location = _orientation == PolarAxisOrientation.Angle
+                ? scaler.ToPixels(separator.Value, scaler.MaxRadius)
+                : scaler.ToPixels(0, separator.Value);
 
-        if (separator is RadialAxisVisualSeparator polarSeparator)
-        {
-            polarSeparator.Circle!.X = scaler.CenterX;
-            polarSeparator.Circle.Y = scaler.CenterY;
-            polarSeparator.Circle.Width = 0;
-            polarSeparator.Circle.Height = 0;
-        }
+            if (separator is AxisVisualSeprator lineSeparator)
+            {
+                lineSeparator.Separator!.X = scaler.CenterX;
+                lineSeparator.Separator.Y = scaler.CenterY;
+                lineSeparator.Separator.X1 = location.X;
+                lineSeparator.Separator.Y1 = location.Y;
+            }
 
-        separator.Geometry.Opacity = 0;
-        separator.Geometry.RemoveOnCompleted = true;
+            if (separator is RadialAxisVisualSeparator polarSeparator)
+            {
+                polarSeparator.Circle!.X = scaler.CenterX;
+                polarSeparator.Circle.Y = scaler.CenterY;
+                polarSeparator.Circle.Width = 0;
+                polarSeparator.Circle.Height = 0;
+            }
+
+            separator.Geometry.Opacity = 0;
+            separator.Geometry.RemoveOnCompleted = true;
+        }
 
         if (separator.Label is not null)
         {
