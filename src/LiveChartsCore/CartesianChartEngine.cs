@@ -993,6 +993,14 @@ public class CartesianChartEngine(
             return;
         }
 
+        // apply the pending pan step (up to the release point) before the bounce, so the
+        // throttled step does not run after it and move the view past the data again
+        if (_isPanning)
+        {
+            _pointerPanningPosition = point;
+            PanToPointer();
+        }
+
         // bounce back on pointer up
         var fits = !flags.HasFlag(ZoomAndPanMode.NoFit);
         if (fits)

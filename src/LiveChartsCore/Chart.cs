@@ -57,7 +57,7 @@ public abstract class Chart
     private readonly ActionThrottler _updateThrottler;
     private readonly ActionThrottler _tooltipThrottler;
     private readonly ActionThrottler _panningThrottler;
-    private LvcPoint _pointerPanningPosition = new(-10, -10);
+    internal LvcPoint _pointerPanningPosition = new(-10, -10);
     private LvcPoint _pointerPreviousPanningPosition = new(-10, -10);
     internal bool _isPanning = false;
     internal bool _isPointerDown = false;
@@ -1085,17 +1085,30 @@ public abstract class Chart
         return Task.Run(() =>
             View.InvokeOnUIThread(() =>
             {
-                if (this is not CartesianChartEngine cartesianChart) return;
-
-                lock (Canvas.Sync)
-                {
-                    var dx = _pointerPanningPosition.X - _pointerPreviousPanningPosition.X;
-                    var dy = _pointerPanningPosition.Y - _pointerPreviousPanningPosition.Y;
-
-                    cartesianChart.Pan(((ICartesianChartView)cartesianChart.View).ZoomMode, new LvcPoint(dx, dy));
-                    _pointerPreviousPanningPosition = new LvcPoint(_pointerPanningPosition.X, _pointerPanningPosition.Y);
-                }
+                if (this is not CartesianChartEngine) return;
+                PanToPointer();
             }));
+    }
+
+    /// <summary>
+    /// Pans a cartesian chart by the pointer movement since the last pan step.
+    /// </summary>
+    internal void PanToPointer()
+    {
+        if (this is not CartesianChartEngine cartesianChart) return;
+
+        lock (Canvas.Sync)
+        {
+            var dx = _pointerPanningPosition.X - _pointerPreviousPanningPosition.X;
+            var dy = _pointerPanningPosition.Y - _pointerPreviousPanningPosition.Y;
+
+            // the step was already applied (e.g. on pointer up, before the bounce-back);
+            // panning by zero would still move a view that is past the data.
+            if (dx == 0 && dy == 0) return;
+
+            cartesianChart.Pan(((ICartesianChartView)cartesianChart.View).ZoomMode, new LvcPoint(dx, dy));
+            _pointerPreviousPanningPosition = new LvcPoint(_pointerPanningPosition.X, _pointerPanningPosition.Y);
+        }
     }
 
     private void CloseTooltip()
