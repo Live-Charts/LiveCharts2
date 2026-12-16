@@ -271,8 +271,9 @@ public abstract class VerticalBarSeries<TModel, TVisual, TLabel, TErrorGeometry>
 
         e.YError!.X = xe;
         e.YError.X1 = xe;
-        e.YError.Y = primary + ctx.PrimaryScale.MeasureInPixels(pe.Yi);
-        e.YError.Y1 = primary - ctx.PrimaryScale.MeasureInPixels(pe.Yj);
+        // Yi is the top (Y+) error and Yj the bottom (Y-) one: convert values, pixel Y grows downwards
+        e.YError.Y = ctx.PrimaryScale.ToPixels(coordinate.PrimaryValue + pe.Yi);
+        e.YError.Y1 = ctx.PrimaryScale.ToPixels(coordinate.PrimaryValue - pe.Yj);
         e.YError.RemoveOnCompleted = false;
 
         e.XError!.X = xe - ctx.SecondaryScale.MeasureInPixels(pe.Xi);
