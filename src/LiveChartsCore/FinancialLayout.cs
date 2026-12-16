@@ -38,8 +38,8 @@ public readonly struct FinancialLayout
     /// <param name="close">Close pixel-Y.</param>
     /// <param name="low">Low pixel-Y (bottom of the candle).</param>
     /// <param name="isBullish">
-    /// True when the candle is bullish (close value &gt; open value). In pixel-Y
-    /// space — where lower Y means higher value — this is <c>open > close</c>.
+    /// True when the candle is bullish (close value &gt; open value), decided from the values,
+    /// so it does not depend on the direction of the axis.
     /// Drives which paint pair (Up* vs Down*) the visual attaches to.
     /// </param>
     /// <param name="categoryHoverX">Category-wide hover rect X (centered on the category, ignores MaxBarWidth clamp).</param>
