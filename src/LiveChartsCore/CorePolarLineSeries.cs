@@ -789,15 +789,15 @@ public abstract class CorePolarLineSeries<TModel, TVisual, TLabel, TPathGeometry
             var len1 = (float)Math.Sqrt(
                 (current.X - previous.X) *
                 (current.X - previous.X) +
-                (current.Y + cys - previous.Y + pys) * (current.Y + cys - previous.Y + pys));
+                (current.Y + cys - (previous.Y + pys)) * (current.Y + cys - (previous.Y + pys)));
             var len2 = (float)Math.Sqrt(
                 (next.X - current.X) *
                 (next.X - current.X) +
-                (next.Y + nys - current.Y + cys) * (next.Y + nys - current.Y + cys));
+                (next.Y + nys - (current.Y + cys)) * (next.Y + nys - (current.Y + cys)));
             var len3 = (float)Math.Sqrt(
                 (next2.X - next.X) *
                 (next2.X - next.X) +
-                (next2.Y + nnys - next.Y + nys) * (next2.Y + nnys - next.Y + nys));
+                (next2.Y + nnys - (next.Y + nys)) * (next2.Y + nnys - (next.Y + nys)));
 
             var k1 = len1 / (len1 + len2);
             var k2 = len2 / (len2 + len3);

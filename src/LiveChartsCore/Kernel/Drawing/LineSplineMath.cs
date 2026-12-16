@@ -83,15 +83,15 @@ internal static class LineSplineMath
         var len1 = (float)Math.Sqrt(
             (current.SecondaryValue - previous.SecondaryValue) *
             (current.SecondaryValue - previous.SecondaryValue) +
-            (current.PrimaryValue + cys - previous.PrimaryValue + pys) * (current.PrimaryValue + cys - previous.PrimaryValue + pys));
+            (current.PrimaryValue + cys - (previous.PrimaryValue + pys)) * (current.PrimaryValue + cys - (previous.PrimaryValue + pys)));
         var len2 = (float)Math.Sqrt(
             (next.SecondaryValue - current.SecondaryValue) *
             (next.SecondaryValue - current.SecondaryValue) +
-            (next.PrimaryValue + nys - current.PrimaryValue + cys) * (next.PrimaryValue + nys - current.PrimaryValue + cys));
+            (next.PrimaryValue + nys - (current.PrimaryValue + cys)) * (next.PrimaryValue + nys - (current.PrimaryValue + cys)));
         var len3 = (float)Math.Sqrt(
             (afterNext.SecondaryValue - next.SecondaryValue) *
             (afterNext.SecondaryValue - next.SecondaryValue) +
-            (afterNext.PrimaryValue + nnys - next.PrimaryValue + nys) * (afterNext.PrimaryValue + nnys - next.PrimaryValue + nys));
+            (afterNext.PrimaryValue + nnys - (next.PrimaryValue + nys)) * (afterNext.PrimaryValue + nnys - (next.PrimaryValue + nys)));
 
         var k1 = len1 / (len1 + len2);
         var k2 = len2 / (len2 + len3);
