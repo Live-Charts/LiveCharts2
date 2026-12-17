@@ -1,4 +1,7 @@
-﻿using LiveChartsCore.SkiaSharpView.SKCharts;
+﻿using CoreTests.CoreObjectsTests;
+using LiveChartsCore;
+using LiveChartsCore.SkiaSharpView;
+using LiveChartsCore.SkiaSharpView.SKCharts;
 using LiveChartsCore.SkiaSharpView.VisualElements;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -101,6 +104,31 @@ public class ChartTests
         var image = chart.GetImage();
 
         Assert.IsTrue(image is not null);
+    }
+
+    [TestMethod]
+    public void PolarWithoutAxesKeepsItsDefaultAxes()
+    {
+        // a polar chart without axes measures with default axes; a new pair per measure was themed again and
+        // rebuilt its separators and labels, which then never animated.
+        var chart = new SKPolarChart
+        {
+            Width = 600,
+            Height = 600,
+            Series = [new PolarLineSeries<int>([1, 2, 3])]
+        };
+
+        _ = ChangingPaintTasks.DrawChart(chart);
+        var engine = (PolarChartEngine)chart.CoreChart;
+        var angleAxis = engine.AngleAxes[0];
+        var radiusAxis = engine.RadiusAxes[0];
+        var labelsPaint = angleAxis.LabelsPaint;
+
+        _ = ChangingPaintTasks.DrawChart(chart);
+
+        Assert.AreSame(angleAxis, engine.AngleAxes[0]);
+        Assert.AreSame(radiusAxis, engine.RadiusAxes[0]);
+        Assert.AreSame(labelsPaint, engine.AngleAxes[0].LabelsPaint);
     }
 
     [TestMethod]
