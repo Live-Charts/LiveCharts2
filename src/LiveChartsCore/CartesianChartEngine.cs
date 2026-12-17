@@ -821,7 +821,9 @@ public class CartesianChartEngine(
             if (axis.IsVisible)
             {
                 AddVisual(axis.ChartElementSource);
-                axis.InvalidateCrosshair(this, _pointerPosition);
+                // the crosshair follows the pointer: with no pointer over the chart (it left, or the
+                // chart was unloaded) the last pointer position is stale and the crosshair is not drawn.
+                if (_isPointerIn) axis.InvalidateCrosshair(this, _pointerPosition);
             }
             axis.ChartElementSource.RemoveOldPaints(View); // <- this is probably obsolete.
             // the probable issue is the "IsVisible" property

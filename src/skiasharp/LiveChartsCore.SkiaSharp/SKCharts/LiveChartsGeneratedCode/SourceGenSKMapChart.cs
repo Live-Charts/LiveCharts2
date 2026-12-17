@@ -73,7 +73,7 @@ public partial class SourceGenSKMapChart : InMemorySkiaSharpChart, IGeoMapView
         // would null out _heatPaint via Unload, breaking any multi-frame
         // scenario on the same chart instance.
         if (!ExplicitDisposing)
-            CoreChart.Unload();
+            CoreChart.UnloadAfterImage();
     }
 
     void IChartView.InvokeOnUIThread(Action action) =>

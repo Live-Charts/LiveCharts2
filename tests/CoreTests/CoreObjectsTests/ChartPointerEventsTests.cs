@@ -174,28 +174,19 @@ public class ChartPointerEventsTests
     }
 
     [TestMethod]
-    public void HoveredPointsChangedFiresOnPointerLeft()
+    public void HoveredPointsChangedDoesNotFireOnPointerLeftWithNothingHovered()
     {
-        // InvokePointerLeft synchronously fires HoveredPointsChanged with
-        // (null, <active points>) regardless of prior hover activity — it is the
-        // chart's "release any tooltip state" hook.
+        // HoveredPointsChanged means "the hovered points changed": leaving the
+        // chart with no point hovered changes nothing, so it must not fire.
+        // (ChartHoverEventsTests covers the leave after a real hover.)
         var chart = NewChart(new ColumnSeries<int> { Values = [10, 20, 30] });
-        var fired = false;
-        IEnumerable<ChartPoint>? newPoints = null;
-        IEnumerable<ChartPoint>? oldPoints = null;
-        chart.HoveredPointsChanged += (_, n, o) =>
-        {
-            fired = true;
-            newPoints = n;
-            oldPoints = o;
-        };
+        var fired = 0;
+        chart.HoveredPointsChanged += (_, _, _) => fired++;
 
         _ = ChangingPaintTasks.DrawChart(chart);
         chart.CoreChart.InvokePointerLeft();
 
-        Assert.IsTrue(fired);
-        Assert.IsNull(newPoints);
-        Assert.IsNotNull(oldPoints);
+        Assert.AreEqual(0, fired);
     }
 
     private static SKCartesianChart NewChart(ISeries series) => new()
