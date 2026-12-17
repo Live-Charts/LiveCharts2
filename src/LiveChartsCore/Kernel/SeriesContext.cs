@@ -55,7 +55,7 @@ public class SeriesContext(IEnumerable<ISeries> series, Chart chart)
     private readonly Dictionary<int, int> _stackRowsPositions = [];
     private readonly Dictionary<int, Bounds> _weightBounds = [];
 
-    private readonly Dictionary<string, Stacker> _stackers = [];
+    private readonly Dictionary<(SeriesProperties, int), Stacker> _stackers = [];
 
     #region columns and rows
 
@@ -269,7 +269,7 @@ public class SeriesContext(IEnumerable<ISeries> series, Chart chart)
 
     private Stacker GetStacker(ISeries series, int stackGroup)
     {
-        var key = $"{series.SeriesProperties}.{stackGroup}";
+        var key = (series.SeriesProperties, stackGroup);
 
         if (!_stackers.TryGetValue(key, out var stacker))
         {

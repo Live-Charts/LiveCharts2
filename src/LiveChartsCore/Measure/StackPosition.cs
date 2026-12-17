@@ -60,7 +60,9 @@ public class StackPosition
     /// <returns></returns>
     public StackedValue GetStack(ChartPoint point)
     {
-        var stack = Stacker.GetStack(point, Position);
+        // the point keeps its stacked value between frames, it is refilled, not replaced
+        var stack = point.StackedValue ?? new StackedValue();
+        Stacker.FillStack(point, Position, stack);
         stack.IsNegative = point.Coordinate.PrimaryValue < 0;
         point.StackedValue = stack;
 

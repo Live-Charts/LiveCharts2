@@ -171,36 +171,27 @@ public class Stacker
     /// <returns></returns>
     public StackedValue GetStack(ChartPoint point, int seriesStackPosition)
     {
+        var stack = new StackedValue();
+        FillStack(point, seriesStackPosition, stack);
+        return stack;
+    }
+
+    // writes the point's stack into an existing value, StackPosition.GetStack refills the value the point
+    // already holds instead of allocating one per point and frame.
+    internal void FillStack(ChartPoint point, int seriesStackPosition, StackedValue stack)
+    {
         var index = point.Coordinate.SecondaryValue;
 
-        if (!_stack[seriesStackPosition].TryGetValue(index, out var p))
-        {
-            p = new StackedValue
-            {
-                Start = 0,
-                End = 0,
-                NegativeStart = 0,
-                NegativeEnd = 0,
-                CumulativeStart = 0,
-                CumulativeEnd = 0,
-            };
-        }
+        var found = _stack[seriesStackPosition].TryGetValue(index, out var p);
+        var hasTotal = _totals.TryGetValue(index, out var total);
 
-        if (!_totals.TryGetValue(index, out var total))
-        {
-            total = new StackedTotal();
-        }
-
-        return new StackedValue
-        {
-            Start = p.Start,
-            End = p.End,
-            Total = total.Positive,
-            NegativeStart = p.NegativeStart,
-            NegativeEnd = p.NegativeEnd,
-            NegativeTotal = total.Negative,
-            CumulativeStart = p.CumulativeStart,
-            CumulativeEnd = p.CumulativeEnd
-        };
+        stack.Start = found ? p!.Start : 0;
+        stack.End = found ? p!.End : 0;
+        stack.Total = hasTotal ? total!.Positive : 0;
+        stack.NegativeStart = found ? p!.NegativeStart : 0;
+        stack.NegativeEnd = found ? p!.NegativeEnd : 0;
+        stack.NegativeTotal = hasTotal ? total!.Negative : 0;
+        stack.CumulativeStart = found ? p!.CumulativeStart : 0;
+        stack.CumulativeEnd = found ? p!.CumulativeEnd : 0;
     }
 }
