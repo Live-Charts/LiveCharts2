@@ -66,6 +66,7 @@ public abstract class CoreAxis<TTextGeometry, TLineGeometry>
     private LvcRectangle _labelsDesiredSize = new(), _nameDesiredSize = new();
     private LvcSize? _possibleMaxLabelsSize;
     private TTextGeometry? _measureLabel;
+    private readonly Dictionary<string, LvcSize> _labelSizes = [];
     private double _possibleMaxLabelsMin, _possibleMaxLabelsMax;
     private TTextGeometry? _nameGeometry;
     private double? _minLimit = null;
@@ -1022,7 +1023,7 @@ public abstract class CoreAxis<TTextGeometry, TLineGeometry>
 
         foreach (var i in EnumerateSeparators(start, max, s))
         {
-            var m = MeasureLabel(TryGetLabelOrLogError(labeler, i), ts, r, Padding, LabelsPaint);
+            var m = MeasureAxisLabel(TryGetLabelOrLogError(labeler, i));
             if (m.Width > w) w = m.Width;
             if (m.Height > h) h = m.Height;
         }
@@ -1134,6 +1135,7 @@ public abstract class CoreAxis<TTextGeometry, TLineGeometry>
         _dataBounds = new Bounds();
         _visibleDataBounds = new Bounds();
         _possibleMaxLabelsSize = null;
+        _labelSizes.Clear();
         MeasureStarted?.Invoke(chart, this);
     }
 
@@ -1269,7 +1271,7 @@ public abstract class CoreAxis<TTextGeometry, TLineGeometry>
 
         foreach (var i in EnumerateSeparators(start, max, s))
         {
-            var m = MeasureLabel(labeler(i), (float)TextSize, (float)LabelsRotation, Padding, LabelsPaint);
+            var m = MeasureAxisLabel(labeler(i));
 
             maxLabelSize = new LvcSize(
                 maxLabelSize.Width > m.Width ? maxLabelSize.Width : m.Width,
@@ -1277,6 +1279,17 @@ public abstract class CoreAxis<TTextGeometry, TLineGeometry>
         }
 
         return maxLabelSize;
+    }
+
+    // An axis label measured, not drawn. The size estimates measure the same labels several times per measure (the
+    // series ask for a step while they add their bounds, then the axis sizes itself), so each text is measured once
+    // per measure: the sizes are forgotten when the next measure starts, after any change to the labels' style.
+    private LvcSize MeasureAxisLabel(string text)
+    {
+        if (_labelSizes.TryGetValue(text, out var size)) return size;
+        size = MeasureLabel(text, (float)TextSize, (float)LabelsRotation, Padding, LabelsPaint);
+        _labelSizes[text] = size;
+        return size;
     }
 
     // A label measured, not drawn: one geometry per axis is reused for every measure (the size estimates measure
