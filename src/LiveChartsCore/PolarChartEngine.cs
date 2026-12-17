@@ -54,6 +54,9 @@ public class PolarChartEngine(
     /// </value>
     public IPolarAxis[] AngleAxes { get; private set; } = [];
 
+    private IPolarAxis[]? _virtualAngleAxes;
+    private IPolarAxis[]? _virtualRadiusAxes;
+
     /// <summary>
     /// Gets the radius axes.
     /// </summary>
@@ -183,17 +186,13 @@ public class PolarChartEngine(
         var a = view.AngleAxes;
         var r = view.RadiusAxes;
 
+        // a chart without axes keeps the default axes it built, as the cartesian chart does: a new axis per measure
+        // was themed again and rebuilt its separators and labels every measure.
         if (a is null || !a.Any())
-        {
-            var provider = LiveCharts.DefaultSettings.GetProvider();
-            a = [provider.GetDefaultPolarAxis()];
-        }
+            a = _virtualAngleAxes ??= [LiveCharts.DefaultSettings.GetProvider().GetDefaultPolarAxis()];
 
         if (r is null || !r.Any())
-        {
-            var provider = LiveCharts.DefaultSettings.GetProvider();
-            r = [provider.GetDefaultPolarAxis()];
-        }
+            r = _virtualRadiusAxes ??= [LiveCharts.DefaultSettings.GetProvider().GetDefaultPolarAxis()];
 
         AngleAxes = [.. a.Select(x => x.ChartElementSource).Cast<IPolarAxis>()];
         RadiusAxes = [.. r.Select(x => x.ChartElementSource).Cast<IPolarAxis>()];
