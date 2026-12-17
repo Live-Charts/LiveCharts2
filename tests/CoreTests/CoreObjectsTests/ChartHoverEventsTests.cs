@@ -9,6 +9,8 @@ using LiveChartsCore.Kernel.Sketches;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Drawing.Geometries;
 using LiveChartsCore.SkiaSharpView.SKCharts;
+using LiveChartsCore.SkiaSharpView.Painting;
+using SkiaSharp;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace CoreTests.CoreObjectsTests;
@@ -185,6 +187,54 @@ public class ChartHoverEventsTests
 
         Assert.IsTrue(chart.CoreChart._isPointerIn, "an image ended the hover");
         Assert.IsTrue(chart.CoreChart._isToolTipOpen, "an image closed the tooltip");
+    }
+
+    [TestMethod]
+    public async Task TheCrosshairIsNotRedrawnAfterThePointerLeft()
+    {
+        // Every measure redraws the crosshair at the pointer; once the pointer left, a data
+        // update must not bring it back at the last pointer position.
+        var crosshair = new SolidColorPaint(SKColors.Red);
+        var series = new ColumnSeries<int> { Values = [10, 20, 30] };
+        var chart = NewChartWithTooltip(series);
+        chart.XAxes = [new Axis { CrosshairPaint = crosshair }];
+
+        _ = ChangingPaintTasks.DrawChart(chart);
+        chart.CoreChart.InvokePointerMove(FirstPointCenter(series, chart));
+        await chart.CoreChart.TooltipThrottlerUnlocked();
+        _ = ChangingPaintTasks.DrawChart(chart);
+        Assert.AreEqual(1, crosshair.GetGeometries(chart.CoreChart.Canvas).Count,
+            "precondition: the hover drew the crosshair");
+
+        chart.CoreChart.InvokePointerLeft();
+        series.Values = [15, 25, 35];
+        _ = ChangingPaintTasks.DrawChart(chart);
+
+        Assert.AreEqual(0, crosshair.GetGeometries(chart.CoreChart.Canvas).Count,
+            "the crosshair came back at the last pointer position after the pointer left");
+    }
+
+    [TestMethod]
+    public async Task TheCrosshairIsNotRedrawnAfterAReattach()
+    {
+        var crosshair = new SolidColorPaint(SKColors.Red);
+        var series = new ColumnSeries<int> { Values = [10, 20, 30] };
+        var chart = NewChartWithTooltip(series);
+        chart.XAxes = [new Axis { CrosshairPaint = crosshair }];
+
+        _ = ChangingPaintTasks.DrawChart(chart);
+        chart.CoreChart.InvokePointerMove(FirstPointCenter(series, chart));
+        await chart.CoreChart.TooltipThrottlerUnlocked();
+        _ = ChangingPaintTasks.DrawChart(chart);
+        Assert.AreEqual(1, crosshair.GetGeometries(chart.CoreChart.Canvas).Count,
+            "precondition: the hover drew the crosshair");
+
+        chart.CoreChart.Unload();
+        chart.CoreChart.Load();
+        _ = ChangingPaintTasks.DrawChart(chart);
+
+        Assert.AreEqual(0, crosshair.GetGeometries(chart.CoreChart.Canvas).Count,
+            "the crosshair came back at the stale pointer position after the reattach");
     }
 
     private static SKCartesianChart NewChartWithTooltip(ColumnSeries<int> series) => new()
