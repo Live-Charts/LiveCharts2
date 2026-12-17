@@ -343,6 +343,14 @@ public class GeoMapChart : Chart
         }
         _hoveredLand = null;
 
+        // the hovered land leaves its hover as on a pointer leave, so the next hover does not
+        // report it as the previous one
+        if (_hoveredChartPoints is { Length: > 0 } oldPoints)
+        {
+            _hoveredChartPoints = null;
+            View.OnHoveredPointsChanged(null, oldPoints);
+        }
+
         if (MapView.Stroke is not null) Canvas.RemovePaintTask(MapView.Stroke);
         if (MapView.Fill is not null) Canvas.RemovePaintTask(MapView.Fill);
 
