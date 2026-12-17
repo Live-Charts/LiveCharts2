@@ -35,7 +35,12 @@ public class StackPosition
     /// <value>
     /// The stacker.
     /// </value>
-    public Stacker Stacker { get; set; } = new();
+    public Stacker Stacker
+    {
+        // created when it is read before it is set: the charts always set it, a default built eagerly was thrown away
+        get => field ??= new();
+        set;
+    }
 
     /// <summary>
     /// Gets or sets the position.
