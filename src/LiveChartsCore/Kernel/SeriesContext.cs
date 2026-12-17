@@ -273,7 +273,17 @@ public class SeriesContext(IEnumerable<ISeries> series, Chart chart)
 
         if (!_stackers.TryGetValue(key, out var stacker))
         {
-            stacker = new Stacker();
+            // the chart keeps its stackers between measures, a stacker is cleared the first time a measure asks for it
+            if (chart._stackers.TryGetValue(key, out stacker))
+            {
+                stacker.Reset();
+            }
+            else
+            {
+                stacker = new Stacker();
+                chart._stackers.Add(key, stacker);
+            }
+
             _stackers.Add(key, stacker);
         }
 
