@@ -23,6 +23,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using LiveChartsCore.Drawing;
 using LiveChartsCore.Geo;
@@ -79,9 +80,10 @@ public class GeoMapChart : Chart
     private LvcPoint _pointerDownPosition = new(-10, -10);
     private bool _pointerDownIsClick = false;
     private readonly RotationTracker _rotation = new();
-    // A rotation measure was requested and has not started yet; keeps the rotation at one
-    // measure per drawn frame. Set on the drawing thread, cleared by Measure().
-    private volatile bool _isRotationMeasureQueued;
+    // 1 while a rotation measure was requested and has not started yet; keeps the rotation at
+    // one queued measure. Set with an atomic exchange when a frame is drawn, cleared by Measure()
+    // (any measure advances the rotation, so it serves the request).
+    private int _isRotationMeasureQueued;
     // Cache of the last hovered ChartPoint set so HoveredPointsChanged can pass
     // an accurate oldPoints arg. A geo "hover" is at most one land — but the
     // contract accepts an enumerable so we keep that shape.
@@ -308,8 +310,8 @@ public class GeoMapChart : Chart
         // sees the motion property is still mid-flight. If still false here,
         // the rotation hasn't settled — request another Measure for the next
         // interpolated value. Loop exits when GetMovement stops invalidating.
-        if (_rotation.IsValid || _isRotationMeasureQueued) return;
-        _isRotationMeasureQueued = true;
+        if (_rotation.IsValid) return;
+        if (Interlocked.Exchange(ref _isRotationMeasureQueued, 1) == 1) return;
         Update(new ChartUpdateParams { Throttling = false });
     }
 
@@ -466,7 +468,7 @@ public class GeoMapChart : Chart
     /// <inheritdoc/>
     protected internal override void Measure()
     {
-        _isRotationMeasureQueued = false;
+        _ = Interlocked.Exchange(ref _isRotationMeasureQueued, 0);
 
         // Snapshot last frame's measured elements into _toDeleteElements; each
         // AddVisual call below pulls its element out of the set. Anything

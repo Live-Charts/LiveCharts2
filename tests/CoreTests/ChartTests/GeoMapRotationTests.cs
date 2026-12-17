@@ -80,7 +80,7 @@ public class GeoMapRotationTests
             .GetField("_rotation", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(core)!;
         var queued = typeof(GeoMapChart)
             .GetField("_isRotationMeasureQueued", BindingFlags.NonPublic | BindingFlags.Instance);
-        bool IsRotationMeasureQueued() => queued is not null && (bool)queued.GetValue(core)!;
+        bool IsRotationMeasureQueued() => queued is not null && System.Convert.ToBoolean(queued.GetValue(core));
 
         long time = 0;
         CoreMotionCanvas.DebugElapsedMilliseconds = time;
