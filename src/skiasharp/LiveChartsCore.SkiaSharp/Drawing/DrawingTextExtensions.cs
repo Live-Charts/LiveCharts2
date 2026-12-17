@@ -24,6 +24,7 @@ using System.Diagnostics;
 using System.Text;
 using LiveChartsCore.Drawing;
 using LiveChartsCore.SkiaSharpView.Drawing.Geometries;
+using LiveChartsCore.SkiaSharpView.Painting;
 using SkiaSharp;
 using SkiaSharp.HarfBuzz;
 
@@ -145,6 +146,14 @@ internal static class DrawingTextExtensions
     {
         label.PeekPaintInfo(out var skPaint, out var skFont);
 
+        // a text measured with the paint's kept font is measured once (the fallback typeface is never kept)
+        var lvcPaint = (SkiaPaint)label.Paint!;
+        var padding = label.Padding;
+        var key = new SkiaPaint.TextSizeKey(
+            label.Text, label.MaxWidth, padding.Left, padding.Top, padding.Right, padding.Bottom);
+        if (lvcPaint.TryGetTextSize(skFont, key, out var keptSize)) return keptSize;
+        var keptFont = skFont;
+
         var tokenResult = Tokenize(label.Text, skFont);
 
         if (tokenResult.SuggestedTypeface is not null)
@@ -156,7 +165,6 @@ internal static class DrawingTextExtensions
             skPaint.Typeface = tokenResult.SuggestedTypeface;
         }
 
-        var padding = label.Padding;
         var maxWidth = label.MaxWidth - (padding.Left + padding.Right);
         var metrics = skFont.Metrics;
         var lineHeight = metrics.Descent - metrics.Ascent + metrics.Leading;
@@ -186,9 +194,13 @@ internal static class DrawingTextExtensions
 
         knownHeight += lineHeight;
 
-        return new LvcSize(
+        var size = new LvcSize(
             width: knownWidth + padding.Left + padding.Right,
             height: knownHeight + padding.Top + padding.Bottom);
+
+        if (tokenResult.SuggestedTypeface is null) lvcPaint.KeepTextSize(keptFont, key, size);
+
+        return size;
     }
 
     private static SKShaper GetShaper(SKFont font)

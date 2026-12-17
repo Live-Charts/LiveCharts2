@@ -21,6 +21,7 @@
 // SOFTWARE.
 
 using System;
+using System.Collections.Generic;
 using LiveChartsCore.Drawing;
 using LiveChartsCore.Generators;
 using LiveChartsCore.Painting;
@@ -275,11 +276,62 @@ public abstract partial class SkiaPaint(float strokeThickness = 1f, float stroke
 
     internal bool IsSharedFont(SKFont font) => ReferenceEquals(font, _keptFont?.Font);
 
+    // The size of a text measured with the kept font (see DrawingTextExtensions.MeasureText): the same text, in
+    // the same typeface and size, measures the same, a new typeface or size keeps a new font with no sizes.
+    internal bool TryGetTextSize(SKFont font, in TextSizeKey key, out LvcSize size)
+    {
+        var kept = _keptFont;
+        if (kept is null || !ReferenceEquals(kept.Font, font)) { size = default; return false; }
+        lock (kept.Sizes) return kept.Sizes.TryGetValue(key, out size);
+    }
+
+    internal void KeepTextSize(SKFont font, in TextSizeKey key, LvcSize size)
+    {
+        var kept = _keptFont;
+        if (kept is null || !ReferenceEquals(kept.Font, font)) return;
+
+        lock (kept.Sizes)
+        {
+            // a bound for labels that never repeat, such as a clock
+            if (kept.Sizes.Count >= MaxKeptTextSizes) kept.Sizes.Clear();
+            kept.Sizes[key] = size;
+        }
+    }
+
+    private const int MaxKeptTextSizes = 2048;
+
+    internal readonly struct TextSizeKey(
+        string text, float maxWidth, float left, float top, float right, float bottom) : IEquatable<TextSizeKey>
+    {
+        private readonly string _text = text;
+        private readonly float _maxWidth = maxWidth, _left = left, _top = top, _right = right, _bottom = bottom;
+
+        public bool Equals(TextSizeKey other) =>
+            _text == other._text && _maxWidth.Equals(other._maxWidth) && _left.Equals(other._left) &&
+            _top.Equals(other._top) && _right.Equals(other._right) && _bottom.Equals(other._bottom);
+
+        public override bool Equals(object? obj) => obj is TextSizeKey other && Equals(other);
+
+        public override int GetHashCode()
+        {
+            unchecked
+            {
+                var h = _text.GetHashCode();
+                h = h * 31 + _maxWidth.GetHashCode();
+                h = h * 31 + _left.GetHashCode();
+                h = h * 31 + _top.GetHashCode();
+                h = h * 31 + _right.GetHashCode();
+                return h * 31 + _bottom.GetHashCode();
+            }
+        }
+    }
+
     private sealed class KeptFont(SKFont font, SKTypeface typeface, float size)
     {
         public SKFont Font { get; } = font;
         public SKTypeface Typeface { get; } = typeface;
         public float Size { get; } = size;
+        public Dictionary<TextSizeKey, LvcSize> Sizes { get; } = [];
     }
 
     internal override void OnPaintFinished(DrawingContext context, IDrawnElement? drawnElement)
