@@ -468,6 +468,17 @@ public class CartesianChartEngine(
             ce._isInternalSet = false;
         }
 
+        // shared axes: each axis keeps the range of its own chart's data and draws the union with the last
+        // range of the axes it is shared with; the charts that share it update when this chart's range changes.
+        var sharedRangeChanged = false;
+        foreach (var axis in XAxes) sharedRangeChanged |= UnionSharedBounds(axis);
+        foreach (var axis in YAxes) sharedRangeChanged |= UnionSharedBounds(axis);
+        if (sharedRangeChanged)
+        {
+            foreach (var sharedChart in _sharedEvents ?? [])
+                if (sharedChart != this) sharedChart.Update();
+        }
+
         #region empty bounds
 
         // prevent the bounds are not empty...
@@ -1369,29 +1380,52 @@ public class CartesianChartEngine(
         MarkSlots(isHorizontal ? GetYAxis(series) : GetXAxis(series));
     }
 
-    private static void MarkSlots(ICartesianAxis axis)
-    {
+    private static void MarkSlots(ICartesianAxis axis) =>
         axis.DataBounds.HoldsSlots = true;
-        foreach (var shared in axis.SharedWith ?? []) shared.DataBounds.HoldsSlots = true;
-    }
 
+    // A chart writes only its own axes; the shared axes read each other's last own range in
+    // UnionSharedBounds, so no chart writes into another chart's axes while that chart measures.
     private static void AppendLimits(ICartesianAxis x, ICartesianAxis y, DimensionalBounds bounds)
     {
         x.DataBounds.AppendValue(bounds.SecondaryBounds);
         x.VisibleDataBounds.AppendValue(bounds.VisibleSecondaryBounds);
         y.DataBounds.AppendValue(bounds.PrimaryBounds);
         y.VisibleDataBounds.AppendValue(bounds.VisiblePrimaryBounds);
-
-        foreach (var sharedX in x.SharedWith ?? [])
-        {
-            sharedX.DataBounds.AppendValue(bounds.SecondaryBounds);
-            sharedX.VisibleDataBounds.AppendValue(bounds.VisibleSecondaryBounds);
-        }
-
-        foreach (var sharedY in y.SharedWith ?? [])
-        {
-            sharedY.DataBounds.AppendValue(bounds.PrimaryBounds);
-            sharedY.VisibleDataBounds.AppendValue(bounds.VisiblePrimaryBounds);
-        }
     }
+
+    // Keeps the bounds of this chart's data on a shared axis and appends the last own bounds of the axes it is
+    // shared with. Returns whether this chart's own bounds changed since its last measure.
+    private static bool UnionSharedBounds(ICartesianAxis axis)
+    {
+        if (axis.SharedWith is null || axis is not IInternalCartesianAxis internalAxis) return false;
+
+        var own = new Bounds(axis.DataBounds);
+        var ownVisible = new Bounds(axis.VisibleDataBounds);
+        var changed =
+            !AreSameBounds(internalAxis.OwnDataBounds, own) ||
+            !AreSameBounds(internalAxis.OwnVisibleDataBounds, ownVisible);
+        internalAxis.OwnDataBounds = own;
+        internalAxis.OwnVisibleDataBounds = ownVisible;
+
+        foreach (var shared in axis.SharedWith)
+        {
+            if (shared is not IInternalCartesianAxis sharedAxis) continue;
+
+            // read each reference once: the other chart can replace them while this one measures
+            var sharedBounds = sharedAxis.OwnDataBounds;
+            var sharedVisible = sharedAxis.OwnVisibleDataBounds;
+            if (sharedBounds is { IsEmpty: false }) axis.DataBounds.AppendValue(sharedBounds);
+            if (sharedVisible is { IsEmpty: false }) axis.VisibleDataBounds.AppendValue(sharedVisible);
+        }
+
+        return changed;
+    }
+
+    private static bool AreSameBounds(Bounds? a, Bounds b) =>
+        a is not null &&
+        a.IsEmpty == b.IsEmpty &&
+        a.Min == b.Min && a.Max == b.Max && a.MinDelta == b.MinDelta &&
+        a.PaddingMin == b.PaddingMin && a.PaddingMax == b.PaddingMax &&
+        a.RequestedGeometrySize == b.RequestedGeometrySize &&
+        a.HoldsSlots == b.HoldsSlots;
 }

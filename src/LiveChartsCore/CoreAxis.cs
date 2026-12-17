@@ -339,6 +339,8 @@ public abstract class CoreAxis<TTextGeometry, TLineGeometry>
 
     double? IInternalCartesianAxis.UserSetMinLimit => _userSetMinLimit;
     double? IInternalCartesianAxis.UserSetMaxLimit => _userSetMaxLimit;
+    Bounds? IInternalCartesianAxis.OwnDataBounds { get; set; }
+    Bounds? IInternalCartesianAxis.OwnVisibleDataBounds { get; set; }
 
     #endregion
 

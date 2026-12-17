@@ -21,6 +21,7 @@
 // SOFTWARE.
 
 using LiveChartsCore.Kernel.Sketches;
+using LiveChartsCore.Measure;
 
 namespace LiveChartsCore;
 
@@ -41,4 +42,15 @@ internal interface IInternalCartesianAxis
     /// engine mutates via SetLimits during zoom/pan. <c>null</c> when the user never pinned a max.
     /// </summary>
     double? UserSetMaxLimit { get; }
+
+    /// <summary>
+    /// Gets or sets the data bounds of the axis' own chart in its last measure, without the data of the
+    /// <see cref="ICartesianAxis.SharedWith"/> axes. <c>null</c> until the axis is measured with shared axes.
+    /// </summary>
+    Bounds? OwnDataBounds { get; set; }
+
+    /// <summary>
+    /// Gets or sets the visible data bounds of the axis' own chart in its last measure, see <see cref="OwnDataBounds"/>.
+    /// </summary>
+    Bounds? OwnVisibleDataBounds { get; set; }
 }
