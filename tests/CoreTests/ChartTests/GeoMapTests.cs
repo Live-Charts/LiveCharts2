@@ -363,6 +363,43 @@ public class GeoMapTests
     // tests need a deterministic way to flush it. The throttler dispatches its
     // work via View.InvokeOnUIThread which on SKGeoMap runs synchronously, so
     // calling InvokePointerMove + sleeping the throttler interval is enough.
+    // Unloading a map (navigation, tab switch) ends the hover like a pointer leave: the hovered
+    // land is reported as left, and after the reattach the next hover has no previous land.
+    [TestMethod]
+    public void GeoMap_UnloadEndsTheHover()
+    {
+        const float Width = 800f, Height = 800f;
+        var chart = new SKGeoMap { Width = (int)Width, Height = (int)Height, MapProjection = MapProjection.Mercator };
+        chart.CoreChart.Measure();
+
+        var projector = Maps.BuildProjector(MapProjection.Mercator, [Width, Height]);
+        projector.ToMap(2.35, 48.85, out var parisX, out var parisY);          // fra
+        projector.ToMap(13.40, 52.52, out var berlinX, out var berlinY);       // deu
+
+        var calls = new List<(IEnumerable<ChartPoint>? n, IEnumerable<ChartPoint>? o)>();
+        chart.HoveredPointsChanged += (_, n, o) => calls.Add((n, o?.ToArray()));
+
+        chart.CoreChart.InvokePointerMove(new LvcPoint(parisX, parisY));
+        RunPendingTooltip(chart);
+        calls.Clear();
+
+        chart.CoreChart.Unload();
+
+        Assert.AreEqual(1, calls.Count, "Unload did not report the hovered land as left");
+        Assert.IsNull(calls[0].n);
+        Assert.AreEqual("fra", (calls[0].o!.First().Context.DataSource as LandDefinition)!.ShortName);
+
+        calls.Clear();
+        chart.CoreChart.Load();
+        chart.CoreChart.Measure();
+        chart.CoreChart.InvokePointerMove(new LvcPoint(berlinX, berlinY));
+        RunPendingTooltip(chart);
+
+        Assert.AreEqual(1, calls.Count);
+        Assert.IsTrue(calls[0].o is null || !calls[0].o!.Any(),
+            "the first hover after the reattach reported the land hovered before the unload");
+    }
+
     private static void RunPendingTooltip(SKGeoMap chart)
     {
         // The 50ms throttle interval is implementation detail; call the
