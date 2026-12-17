@@ -622,7 +622,7 @@ public abstract class CorePolarAxis<TTextGeometry, TLineGeometry, TCircleGeometr
     // A label measured, not drawn: one geometry per axis measures them all, it is never added to a paint or a canvas.
     private LvcSize MeasureLabel(string text, float textSize, float rotation, Padding padding, Paint? paint)
     {
-        var label = _measureLabel ??= new TTextGeometry();
+        var label = _measureLabel ??= new TTextGeometry { IsMeasureOnly = true };
         label.Text = text;
         label.TextSize = textSize;
         label.RotateTransform = rotation;

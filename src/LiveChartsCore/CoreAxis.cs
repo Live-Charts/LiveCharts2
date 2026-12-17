@@ -1296,7 +1296,7 @@ public abstract class CoreAxis<TTextGeometry, TLineGeometry>
     // dozens of labels per frame), it is never added to a paint or a canvas.
     private LvcSize MeasureLabel(string text, float textSize, float rotation, Padding padding, Paint? paint)
     {
-        var label = _measureLabel ??= new TTextGeometry();
+        var label = _measureLabel ??= new TTextGeometry { IsMeasureOnly = true };
         label.Text = text;
         label.TextSize = textSize;
         label.RotateTransform = rotation;
