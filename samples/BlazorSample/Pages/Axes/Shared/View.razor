@@ -36,28 +36,24 @@
     private Axis[] x2;
     private ISeries[] series1;
     private ISeries[] series2;
-    private int max;
 
     // for simplicity we use the page constructor
     public View()
     {
         values1 = Fetch(100);
         values2 = Fetch(50);
-        max = Math.Max(values1.Length, values2.Length);
 
         static string labeler(double value) => value.ToString("N2");
 
         sharedXAxis = new Axis
         {
             Labeler = labeler,
-            MaxLimit = max,
             CrosshairPaint = new SolidColorPaint(new SKColor(0xFF, 0x45, 0x00, 0x40)), // #40FF4500
             CrosshairLabelsBackground = new SKColor(0xFF, 0x45, 0x00).AsLvcColor(), // #FF4500
             CrosshairLabelsPaint = new SolidColorPaint(SKColors.White)
         };
         sharedXAxis2 = new Axis
         {
-            MaxLimit = max,
             CrosshairPaint = new SolidColorPaint(new SKColor(0xFF, 0x45, 0x00, 0x40)) // #40FF4500
         };
         LiveChartsCore.SharedAxes.Set(sharedXAxis, sharedXAxis2);

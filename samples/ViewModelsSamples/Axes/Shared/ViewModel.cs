@@ -13,11 +13,6 @@ public class ViewModel
     public Func<double, string> Labeler { get; set; } =
         value => value.ToString("N2");
 
-    // when the data in both charts have different ranges, we can set an initial
-    // limit so both axes are aligned, also see the DrawMargin property, it also helps
-    // to align the axes
-    public int Max => Math.Max(Values1.Length, Values2.Length);
-
     private static int[] Fetch(int length = 50)
     {
         var values = new int[length];

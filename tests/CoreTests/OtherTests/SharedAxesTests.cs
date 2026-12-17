@@ -164,4 +164,70 @@ public class SharedAxesTests
         Assert.AreEqual(ax1.MaxLimit, ax2.MaxLimit,
             "A zoom on one chart must propagate the new MaxLimit to its shared sibling.");
     }
+
+    // Docs ("Shared axes"): the range of each axis includes the data of the others. Two charts
+    // whose shared X data differ (100 and 50 points) must draw the same X range, from the first
+    // update on, without MinLimit/MaxLimit set by hand.
+    [TestMethod]
+    public void EachChartDrawsTheRangeOfBothCharts()
+    {
+        var (ax1, ax2, _, _, chart1, chart2) = CreateSharedChartViews(
+            [.. Enumerable.Range(0, 100).Select(i => (double)i)],
+            [.. Enumerable.Range(0, 50).Select(i => (double)i)]);
+
+        _ = chart1.GetImage();
+        var range1 = (ax1.VisibleDataBounds.Min, ax1.VisibleDataBounds.Max);
+        _ = chart2.GetImage();
+        var range2 = (ax2.VisibleDataBounds.Min, ax2.VisibleDataBounds.Max);
+
+        Assert.AreEqual(range1, range2,
+            $"chart1 drew X {range1}, chart2 drew X {range2}: the shared axes are not aligned");
+        Assert.IsTrue(range2.Max >= 99, $"chart2 does not include chart1's data: {range2}");
+    }
+
+    // The union follows the data: when the wider chart's data shrinks, the other chart's range
+    // shrinks with it once both have measured again (no stale range from an old measure).
+    [TestMethod]
+    public void TheSharedRangeShrinksWhenTheWiderChartLosesData()
+    {
+        var (ax1, ax2, _, _, chart1, chart2) = CreateSharedChartViews(
+            [.. Enumerable.Range(0, 100).Select(i => (double)i)],
+            [.. Enumerable.Range(0, 50).Select(i => (double)i)]);
+
+        ((LineSeries<double>)chart1.Series.First()).Values = [.. Enumerable.Range(0, 20).Select(i => (double)i)];
+        _ = chart1.GetImage();
+        _ = chart2.GetImage();
+
+        var range1 = (ax1.VisibleDataBounds.Min, ax1.VisibleDataBounds.Max);
+        var range2 = (ax2.VisibleDataBounds.Min, ax2.VisibleDataBounds.Max);
+        Assert.AreEqual(range1, range2, $"chart1 drew X {range1}, chart2 drew X {range2}");
+        Assert.IsTrue(range2.Max < 99, $"chart2 kept the range chart1 had before it lost data: {range2}");
+        Assert.IsTrue(range1.Max >= 49, $"chart1 does not include chart2's data: {range1}");
+    }
+
+    private static (Axis ax1, Axis ax2, CartesianChartEngine core1, CartesianChartEngine core2,
+        SKCartesianChart chart1, SKCartesianChart chart2)
+        CreateSharedChartViews(double[] data1, double[] data2)
+    {
+        var ax1 = new Axis();
+        var ax2 = new Axis();
+        SharedAxes.Set(ax1, ax2);
+
+        var chart1 = new SKCartesianChart
+        {
+            Width = 600, Height = 300, XAxes = [ax1], YAxes = [new Axis()],
+            Series = [new LineSeries<double> { Values = data1 }]
+        };
+        var chart2 = new SKCartesianChart
+        {
+            Width = 600, Height = 300, XAxes = [ax2], YAxes = [new Axis()],
+            Series = [new LineSeries<double> { Values = data2 }]
+        };
+
+        // first paint of both charts
+        _ = chart1.GetImage();
+        _ = chart2.GetImage();
+
+        return (ax1, ax2, (CartesianChartEngine)chart1.CoreChart, (CartesianChartEngine)chart2.CoreChart, chart1, chart2);
+    }
 }

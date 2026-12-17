@@ -18,19 +18,16 @@ public class View : Panel
         var values1 = Fetch(100);
         var values2 = Fetch(50);
         static string labeler(double value) => value.ToString("N2");
-        var max = Math.Max(values1.Length, values2.Length);
 
         var sharedXAxis = new Axis
         {
             Labeler = labeler,
-            MaxLimit = max,
             CrosshairPaint = new SolidColorPaint(new SKColor(0xFF, 0x45, 0x00, 0x40)), // #40FF4500
             CrosshairLabelsBackground = new SKColor(0xFF, 0x45, 0x00).AsLvcColor(), // #FF4500
             CrosshairLabelsPaint = new SolidColorPaint(SKColors.White)
         };
         var sharedXAxis2 = new Axis
         {
-            MaxLimit = max,
             CrosshairPaint = new SolidColorPaint(new SKColor(0xFF, 0x45, 0x00, 0x40)) // #40FF4500
         };
         LiveChartsCore.SharedAxes.Set(sharedXAxis, sharedXAxis2);

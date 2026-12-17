@@ -26,14 +26,12 @@
                         CrosshairLabelsBackground="#FF4500"
                         CrosshairLabelsPaint="{lvc:SolidColorPaint Color='#FFF'}"
                         CrosshairPaint="{lvc:SolidColorPaint Color='#40FF4500'}"
-                        Labeler="{Binding Labeler}"
-                        MaxLimit="{Binding Max}"/>
+                        Labeler="{Binding Labeler}"/>
                 </lvc:SharedAxesPair.First>
 
                 <lvc:SharedAxesPair.Second>
                     <lvc:XamlAxis
-                        CrosshairPaint="{lvc:SolidColorPaint Color='#40FF4500'}"
-                        MaxLimit="{Binding Max}" />
+                        CrosshairPaint="{lvc:SolidColorPaint Color='#40FF4500'}"/>
                 </lvc:SharedAxesPair.Second>
 
             </lvc:SharedAxesPair>
