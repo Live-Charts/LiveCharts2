@@ -52,6 +52,7 @@ public abstract partial class SkiaPaint(float strokeThickness = 1f, float stroke
 
     internal FontBuilderDelegate _fontBuilder = LiveChartsSkiaSharp.DefaultTextSettings.FontBuilder;
     internal SKPaint? _skiaPaint;
+    private KeptFont? _keptFont;
 
     // The paint owns the native effect/filter: it builds one from the current (possibly interpolated)
     // value, caches it, and rebuilds + disposes it when the source value changes. The PathEffect /
@@ -249,6 +250,37 @@ public abstract partial class SkiaPaint(float strokeThickness = 1f, float stroke
     }
 
     internal SKTypeface GetSKTypeface() => SKTypeface ?? FallbackTypeface;
+
+    // The font to draw and shape a label with. The built-in builder makes the same font for the same typeface and
+    // size, so the paint keeps it: every drawn label asked for a new native font each frame. A custom builder is
+    // called every time, as before. The kept font is shared, it must not be changed (see IsSharedFont).
+    internal SKFont GetFont(SKPaint paint, float size)
+    {
+        var typeface = GetSKTypeface();
+
+        if (_fontBuilder != TextSettings.s_builtInFontBuilder) return _fontBuilder(paint, typeface, size);
+
+        TextSettings.ConfigureTextPaint(paint, typeface, size);
+
+        // one reference holds the font and its key, a paint shared by charts in other threads reads them together
+        var kept = _keptFont;
+        if (kept is not null && kept.Typeface == typeface && kept.Size == size) return kept.Font;
+
+        // a replaced font is not disposed, a label in another thread could still be using it
+        kept = new KeptFont(TextSettings.CreateFont(typeface, size), typeface, size);
+        _keptFont = kept;
+
+        return kept.Font;
+    }
+
+    internal bool IsSharedFont(SKFont font) => ReferenceEquals(font, _keptFont?.Font);
+
+    private sealed class KeptFont(SKFont font, SKTypeface typeface, float size)
+    {
+        public SKFont Font { get; } = font;
+        public SKTypeface Typeface { get; } = typeface;
+        public float Size { get; } = size;
+    }
 
     internal override void OnPaintFinished(DrawingContext context, IDrawnElement? drawnElement)
     {

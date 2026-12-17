@@ -130,6 +130,7 @@ internal static class DrawingTextExtensions
             // by defining its own typeface globally or per paint instance.
 
             LiveChartsSkiaSharp.DefaultTextSettings.DefaultTypeface ??= tokenResult.SuggestedTypeface;
+            skFont = label.GetOwnFont(skPaint, skFont);
             skFont.Typeface = tokenResult.SuggestedTypeface;
             skPaint.Typeface = tokenResult.SuggestedTypeface;
         }
@@ -150,6 +151,7 @@ internal static class DrawingTextExtensions
         {
             // the same fallback as AsBlobArray
             LiveChartsSkiaSharp.DefaultTextSettings.DefaultTypeface ??= tokenResult.SuggestedTypeface;
+            skFont = label.GetOwnFont(skPaint, skFont);
             skFont.Typeface = tokenResult.SuggestedTypeface;
             skPaint.Typeface = tokenResult.SuggestedTypeface;
         }
