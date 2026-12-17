@@ -82,13 +82,20 @@ public class CoreMotionCanvas : IDisposable
         set => field = value;
     } = [];
 
+    // While a frame is drawn, the animated properties read the time captured when the frame
+    // started instead of reading the clock again: one read per frame instead of one per property
+    // read (hundreds of thousands per frame with many points), and one instant for the whole
+    // frame. Thread static because canvases can draw on different threads.
+    [ThreadStatic] private static bool t_isDrawingFrame;
+    [ThreadStatic] private static long t_frameMilliseconds;
+
     /// <summary>
-    /// Gets the clock elapsed time in milliseconds.
+    /// Gets the clock elapsed time in milliseconds; while a frame is drawn, the time when the frame started.
     /// </summary>
     public static long ElapsedMilliseconds =>
         DebugElapsedMilliseconds > -1
             ? DebugElapsedMilliseconds
-            : s_clock.ElapsedMilliseconds;
+            : t_isDrawingFrame ? t_frameMilliseconds : s_clock.ElapsedMilliseconds;
 
     internal static long DebugElapsedMilliseconds { get; set; } = -1;
     internal static bool IsTesting { get; set; }
@@ -158,101 +165,114 @@ public class CoreMotionCanvas : IDisposable
 
         lock (Sync)
         {
-            context.OnBeginDraw();
+            var wasDrawingFrame = t_isDrawingFrame;
+            var previousFrameTime = t_frameMilliseconds;
+            t_frameMilliseconds = s_clock.ElapsedMilliseconds;
+            t_isDrawingFrame = true;
 
-            var isValid = true;
-
-            // _toRemoveGeometries is a reusable scratch list; cleared at the end of each draw
-            // pass. Per-frame allocation here showed up as easy waste in perf profiling — in
-            // steady state nothing is removed.
-            foreach (var zoneIndex in CanvasZone.DrawOrder)
+            try
             {
-                var zone = Zones[zoneIndex];
-                context.OnBeginZone(zone);
+                context.OnBeginDraw();
 
-                foreach (var task in zone.EnumerateTasks())
+                var isValid = true;
+
+                // _toRemoveGeometries is a reusable scratch list; cleared at the end of each draw
+                // pass. Per-frame allocation here showed up as easy waste in perf profiling — in
+                // steady state nothing is removed.
+                foreach (var zoneIndex in CanvasZone.DrawOrder)
                 {
-                    if (DisableAnimations) task.CompleteTransition(null);
-                    task.IsValid = true;
+                    var zone = Zones[zoneIndex];
+                    context.OnBeginZone(zone);
 
-                    context.SelectPaint(task);
-
-                    foreach (var geometry in task.GetGeometries(this))
+                    foreach (var task in zone.EnumerateTasks())
                     {
-                        if (geometry is null) continue;
-                        if (DisableAnimations) geometry.CompleteTransition(null);
+                        if (DisableAnimations) task.CompleteTransition(null);
+                        task.IsValid = true;
 
-                        geometry.IsValid = true;
+                        context.SelectPaint(task);
 
-                        if (!task.IsPaused)
+                        foreach (var geometry in task.GetGeometries(this))
                         {
-                            context.ActiveOpacity = geometry.Opacity;
-                            context.Draw(geometry);
+                            if (geometry is null) continue;
+                            if (DisableAnimations) geometry.CompleteTransition(null);
+
+                            geometry.IsValid = true;
+
+                            if (!task.IsPaused)
+                            {
+                                context.ActiveOpacity = geometry.Opacity;
+                                context.Draw(geometry);
+                            }
+
+                            isValid = isValid && geometry.IsValid;
+
+                            if (geometry.IsValid && geometry.RemoveOnCompleted)
+                                _toRemoveGeometries.Add((task, geometry));
                         }
 
-                        isValid = isValid && geometry.IsValid;
+                        isValid = isValid && task.IsValid;
 
-                        if (geometry.IsValid && geometry.RemoveOnCompleted)
-                            _toRemoveGeometries.Add((task, geometry));
+                        if (task.RemoveOnCompleted && task.IsValid)
+                            zone.RemoveTask(task);
+
+                        context.ClearPaintSelection(task);
                     }
 
-                    isValid = isValid && task.IsValid;
-
-                    if (task.RemoveOnCompleted && task.IsValid)
-                        zone.RemoveTask(task);
-
-                    context.ClearPaintSelection(task);
+                    context.OnEndZone(zone);
                 }
 
-                context.OnEndZone(zone);
-            }
-
-            for (var i = 0; i < _toRemoveGeometries.Count; i++)
-            {
-                var (task, geometry) = _toRemoveGeometries[i];
-                task.RemoveGeometryFromPaintTask(this, geometry);
-
-                // if we removed at least one geometry, we need to redraw the control
-                // to ensure it is not present in the next frame
-                isValid = false;
-            }
-            _toRemoveGeometries.Clear();
-
-            if (showFps)
-            {
-                MeasureFPS(drawStartTime);
-
-                var sb = new StringBuilder();
-
-#if DEBUG
-                sb.Append($"[~~ {_lastKnownFPS:N2} ~~] FPS (DEBUG)");
-#else
-                sb.Append($"[ {_lastKnownFPS:N2} ] FPS");
-#endif
-                sb.Append($"`[ {_lastDrawTime:N2}ms / {_averageRenderTime:N2}ms ] render time last / avrg");
-
-                if (s_externalRenderer is null)
+                for (var i = 0; i < _toRemoveGeometries.Count; i++)
                 {
-                    sb.Append($"`{s_rendererName}");
-                    var isVSynced = LiveCharts.RenderingSettings.UseGPU && LiveCharts.RenderingSettings.TryUseVSync;
-                    sb.Append($"`[ {(isVSynced ? "VSync" : "VSync disabled")} ] handled by {s_tickerName}");
+                    var (task, geometry) = _toRemoveGeometries[i];
+                    task.RemoveGeometryFromPaintTask(this, geometry);
+
+                    // if we removed at least one geometry, we need to redraw the control
+                    // to ensure it is not present in the next frame
+                    isValid = false;
                 }
-                else
+                _toRemoveGeometries.Clear();
+
+                if (showFps)
                 {
-                    sb.Append($"`{s_externalRenderer}");
-                    sb.Append($"`{s_tickerName}");
+                    MeasureFPS(drawStartTime);
+
+                    var sb = new StringBuilder();
+
+    #if DEBUG
+                    sb.Append($"[~~ {_lastKnownFPS:N2} ~~] FPS (DEBUG)");
+    #else
+                    sb.Append($"[ {_lastKnownFPS:N2} ] FPS");
+    #endif
+                    sb.Append($"`[ {_lastDrawTime:N2}ms / {_averageRenderTime:N2}ms ] render time last / avrg");
+
+                    if (s_externalRenderer is null)
+                    {
+                        sb.Append($"`{s_rendererName}");
+                        var isVSynced = LiveCharts.RenderingSettings.UseGPU && LiveCharts.RenderingSettings.TryUseVSync;
+                        sb.Append($"`[ {(isVSynced ? "VSync" : "VSync disabled")} ] handled by {s_tickerName}");
+                    }
+                    else
+                    {
+                        sb.Append($"`{s_externalRenderer}");
+                        sb.Append($"`{s_tickerName}");
+                    }
+
+                    if (_jitteredDrawCount > 0)
+                        sb.Append(
+                                $"`[ {_jitteredDrawCount} ] jittered draws");
+
+                    context.LogOnCanvas(sb.ToString());
                 }
 
-                if (_jitteredDrawCount > 0)
-                    sb.Append(
-                            $"`[ {_jitteredDrawCount} ] jittered draws");
+                IsValid = isValid;
 
-                context.LogOnCanvas(sb.ToString());
+                context.OnEndDraw();
             }
-
-            IsValid = isValid;
-
-            context.OnEndDraw();
+            finally
+            {
+                t_isDrawingFrame = wasDrawingFrame;
+                t_frameMilliseconds = previousFrameTime;
+            }
         }
 
         FrameDrawn?.Invoke(this);
