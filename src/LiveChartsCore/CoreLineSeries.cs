@@ -310,6 +310,8 @@ public abstract class CoreLineSeries<TModel, TVisual, TLabel, TPathGeometry, TEr
         visual.XError.RemoveOnCompleted = false;
     }
 
+    private readonly SegmentNodePool _segmentNodes = new();
+
     /// <summary>
     /// Registers per-segment fill / stroke paths on the chart canvas, sets their
     /// Z-index and pivot, animates if newly-created, and returns fresh vector
@@ -339,8 +341,8 @@ public abstract class CoreLineSeries<TModel, TVisual, TLabel, TPathGeometry, TEr
         var fillPath = fillLookup.Path;
         var strokePath = strokeLookup.Path;
 
-        strokeVector = new VectorManager(strokePath.Commands);
-        fillVector = new VectorManager(fillPath.Commands);
+        strokeVector = new VectorManager(strokePath.Commands, _segmentNodes);
+        fillVector = new VectorManager(fillPath.Commands, _segmentNodes);
 
         var chart = ctx.Chart;
 
@@ -387,7 +389,7 @@ public abstract class CoreLineSeries<TModel, TVisual, TLabel, TPathGeometry, TEr
             {
                 var segmentFill = fillContainer[i];
                 Fill?.RemoveGeometryFromPaintTask(chart.Canvas, segmentFill);
-                segmentFill.Commands.Clear();
+                _segmentNodes.ReturnAll(segmentFill.Commands);
                 fillContainer.RemoveAt(i);
             }
 
@@ -395,7 +397,7 @@ public abstract class CoreLineSeries<TModel, TVisual, TLabel, TPathGeometry, TEr
             {
                 var segmentStroke = strokeContainer[i];
                 Stroke?.RemoveGeometryFromPaintTask(chart.Canvas, segmentStroke);
-                segmentStroke.Commands.Clear();
+                _segmentNodes.ReturnAll(segmentStroke.Commands);
                 strokeContainer.RemoveAt(i);
             }
         }

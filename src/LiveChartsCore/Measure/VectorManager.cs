@@ -24,7 +24,7 @@ using LiveChartsCore.Drawing.Segments;
 
 namespace LiveChartsCore.Measure;
 
-internal class VectorManager(LinkedList<Segment> list)
+internal class VectorManager(LinkedList<Segment> list, SegmentNodePool? pool = null)
 {
     // The last node this pass inserted, advanced-past, or matched. All subsequent work
     // starts from _lastTouched.Next — so the walk never revisits nodes we've already
@@ -60,7 +60,7 @@ internal class VectorManager(LinkedList<Segment> list)
 
             // current.Id < segment.Id and not our ref → stale tail-between-matches.
             var next = current.Next;
-            list.Remove(current);
+            Remove(current);
             current = next;
         }
 
@@ -77,7 +77,7 @@ internal class VectorManager(LinkedList<Segment> list)
                 didCopy = true;
             }
             var next = current.Next;
-            list.Remove(current);
+            Remove(current);
             current = next;
         }
 
@@ -87,13 +87,15 @@ internal class VectorManager(LinkedList<Segment> list)
             // is fresh and we didn't already inherit state via Copy.
             if (isNewSegment && !didCopy && list.Last is not null)
                 segment.Follows(list.Last.Value);
-            _lastTouched = list.AddLast(segment);
+            _lastTouched = NodeFor(segment);
+            list.AddLast(_lastTouched);
         }
         else
         {
             if (isNewSegment && !didCopy && current.Previous is not null)
                 segment.Follows(current.Previous.Value);
-            _lastTouched = list.AddBefore(current, segment);
+            _lastTouched = NodeFor(segment);
+            list.AddBefore(current, _lastTouched);
         }
     }
 
@@ -104,7 +106,48 @@ internal class VectorManager(LinkedList<Segment> list)
     {
         if (_lastTouched is null) return;
         while (_lastTouched.Next is not null)
-            list.Remove(_lastTouched.Next);
+            Remove(_lastTouched.Next);
         _lastTouched = null;
+    }
+
+    private void Remove(LinkedListNode<Segment> node)
+    {
+        list.Remove(node);
+        pool?.Return(node);
+    }
+
+    private LinkedListNode<Segment> NodeFor(Segment segment) =>
+        pool?.Take(segment) ?? new LinkedListNode<Segment>(segment);
+}
+
+// The nodes a series' paths drop, to link the segments they take: a segment that moves to another path (a gap
+// that opens or closes) is linked again with a node the other path dropped, instead of a new node.
+internal sealed class SegmentNodePool
+{
+    private const int MaxNodes = 1 << 16;
+    private readonly Stack<LinkedListNode<Segment>> _nodes = new();
+
+    public LinkedListNode<Segment>? Take(Segment segment)
+    {
+        if (_nodes.Count == 0) return null;
+        var node = _nodes.Pop();
+        node.Value = segment;
+        return node;
+    }
+
+    public void Return(LinkedListNode<Segment> node)
+    {
+        node.Value = null!;
+        if (_nodes.Count < MaxNodes) _nodes.Push(node);
+    }
+
+    // empties a path that is no longer used, its nodes are kept
+    public void ReturnAll(LinkedList<Segment> list)
+    {
+        while (list.First is { } node)
+        {
+            list.RemoveFirst();
+            Return(node);
+        }
     }
 }
