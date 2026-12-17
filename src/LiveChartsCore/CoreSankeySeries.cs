@@ -279,7 +279,8 @@ public abstract class CoreSankeySeries<TModel, TVisual, TLabel>(
         // never holds nodes that left the series
         _nodeIndexes.Clear();
 
-        if (Values is null || Values.Count == 0)
+        // a hidden series draws nothing, its visuals collapse like the ones of removed nodes
+        if (Values is null || Values.Count == 0 || !IsVisible)
         {
             ReapAll();
             return;
