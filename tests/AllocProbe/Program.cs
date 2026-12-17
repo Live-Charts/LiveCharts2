@@ -19,7 +19,7 @@ var benches = typeof(Benchmarks.LineSeriesBench).Assembly.GetTypes()
 var s_explicitDisposing = typeof(LiveChartsCore.SkiaSharpView.SKCharts.InMemorySkiaSharpChart)
     .GetProperty("ExplicitDisposing", BindingFlags.Instance | BindingFlags.NonPublic)!; // internal
 
-Console.WriteLine("bench\tparams\tmethod\tbytes/call\tgen0/call");
+Console.WriteLine("bench\tparams\tmethod\tbytes/call\tgen0/call\tus/call");
 foreach (var type in benches)
 {
     var param = type.GetFields().FirstOrDefault(f => f.GetCustomAttribute<ParamsAttribute>() is not null);
@@ -49,12 +49,14 @@ foreach (var type in benches)
             var gen0 = GC.CollectionCount(0);
             var before = GC.GetTotalAllocatedBytes(precise: true);
             if (types is not null) types.On = true;
+            var clock = System.Diagnostics.Stopwatch.StartNew();
             for (var i = 0; i < measured; i++) call();
+            clock.Stop();
             if (types is not null) types.On = false;
             var after = GC.GetTotalAllocatedBytes(precise: true);
             var gcs = GC.CollectionCount(0) - gen0;
 
-            Console.WriteLine($"{type.Name}\t{value}\t{method.Name}\t{(after - before) / measured}\t{(double)gcs / measured:F2}");
+            Console.WriteLine($"{type.Name}\t{value}\t{method.Name}\t{(after - before) / measured}\t{(double)gcs / measured:F2}\t{clock.Elapsed.TotalMilliseconds * 1000 / measured:F0}");
         }
     }
 }
