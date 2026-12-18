@@ -1,6 +1,5 @@
 using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Exporters.Json;
-using BenchmarkDotNet.Jobs;
 using LiveChartsCore.Defaults;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.SKCharts;
@@ -9,7 +8,6 @@ namespace Benchmarks;
 
 [MemoryDiagnoser]
 [JsonExporterAttribute.Full]
-[SimpleJob(RuntimeMoniker.Net80, warmupCount: 3, iterationCount: 8)]
 public class CandlesticksSeriesBench
 {
     private const int PointCount = 1_000;
