@@ -189,10 +189,10 @@ public class PolarChartEngine(
         // a chart without axes keeps the default axes it built, as the cartesian chart does: a new axis per measure
         // was themed again and rebuilt its separators and labels every measure.
         if (a is null || !a.Any())
-            a = _virtualAngleAxes ??= [LiveCharts.DefaultSettings.GetProvider().GetDefaultPolarAxis()];
+            a = _virtualAngleAxes ??= [GetDefaultAxis()];
 
         if (r is null || !r.Any())
-            r = _virtualRadiusAxes ??= [LiveCharts.DefaultSettings.GetProvider().GetDefaultPolarAxis()];
+            r = _virtualRadiusAxes ??= [GetDefaultAxis()];
 
         AngleAxes = [.. a.Select(x => x.ChartElementSource).Cast<IPolarAxis>()];
         RadiusAxes = [.. r.Select(x => x.ChartElementSource).Cast<IPolarAxis>()];
@@ -594,6 +594,14 @@ public class PolarChartEngine(
         // we ensure it is in the axes collection bounds, this is just to
         // prevent crashes on hot-reload scenarios.
         => RadiusAxes[series.ScalesRadiusAt > RadiusAxes.Length - 1 ? 0 : series.ScalesRadiusAt];
+
+    // a default axis updates the chart when it changes, as the cartesian chart's default axes do
+    private IPolarAxis GetDefaultAxis()
+    {
+        var axis = LiveCharts.DefaultSettings.GetProvider().GetDefaultPolarAxis();
+        axis.PropertyChanged += (s, e) => Update();
+        return axis;
+    }
 
     /// <inheritdoc cref="Chart.Unload"/>
     public override void Unload()
