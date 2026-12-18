@@ -345,4 +345,20 @@ public class StackedColumnSeriesTest
 
         Assert.IsTrue(!chart.CoreCanvas.ContainsPaintTask(previousPaint));
     }
+
+    // The chart keeps its stackers between measures to reuse them. A stacker no measure asks
+    // for anymore must be released, it holds the series it stacked.
+    [TestMethod]
+    public void StackerOfAnUnusedStackGroupIsReleased()
+    {
+        var series = new StackedColumnSeries<double> { Values = [1, 2, 3], StackGroup = 1 };
+        var chart = new SKCartesianChart { Width = 400, Height = 400, Series = [series] };
+
+        _ = chart.GetImage();
+        series.StackGroup = 2;
+        _ = chart.GetImage();
+
+        var groups = chart.CoreChart._stackers.Keys.Select(x => x.Item2).ToArray();
+        CollectionAssert.AreEqual(new[] { 2 }, groups);
+    }
 }
