@@ -41,21 +41,31 @@ public class TextSettings
     /// to configure the font to draw with, by default edging is set to <see cref="SKFontEdging.SubpixelAntialias"/>
     /// and hinting is set to <see cref="SKFontHinting.Normal"/>.
     /// </summary>
-    public SkiaPaint.FontBuilderDelegate FontBuilder { get; set; }
-        = (paint, typeface, size) =>
-        {
-            paint.TextSize = size;
-            paint.Typeface = typeface;
-            paint.IsAntialias = true;
-            paint.LcdRenderText = true;
+    public SkiaPaint.FontBuilderDelegate FontBuilder { get; set; } = s_builtInFontBuilder;
 
-            // could this be improved?
-            // like creating font settings based on the screen dpi, etc.
-            return new SKFont(typeface, size)
-            {
-                Edging = SKFontEdging.SubpixelAntialias,
-                Hinting = SKFontHinting.Normal
-            };
+    // the built-in builder: a paint that uses it keeps the font it builds while the typeface and size do not change,
+    // see SkiaPaint.GetFont.
+    internal static readonly SkiaPaint.FontBuilderDelegate s_builtInFontBuilder = (paint, typeface, size) =>
+    {
+        ConfigureTextPaint(paint, typeface, size);
+        return CreateFont(typeface, size);
+    };
+
+    internal static void ConfigureTextPaint(SKPaint paint, SKTypeface typeface, float size)
+    {
+        paint.TextSize = size;
+        paint.Typeface = typeface;
+        paint.IsAntialias = true;
+        paint.LcdRenderText = true;
+    }
+
+    // could this be improved?
+    // like creating font settings based on the screen dpi, etc.
+    internal static SKFont CreateFont(SKTypeface typeface, float size) =>
+        new(typeface, size)
+        {
+            Edging = SKFontEdging.SubpixelAntialias,
+            Hinting = SKFontHinting.Normal
         };
 
     /// <summary>

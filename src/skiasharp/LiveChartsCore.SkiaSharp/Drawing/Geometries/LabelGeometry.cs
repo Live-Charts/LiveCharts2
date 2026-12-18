@@ -93,8 +93,16 @@ public class LabelGeometry : BaseLabelGeometry, IDrawnElement<SkiaSharpDrawingCo
         var lvcSkiaPaint = PeekPaintCore();
         skPaint = lvcSkiaPaint.UpdateSkiaPaint(null, null);
 
-        font = lvcSkiaPaint._fontBuilder(
-            skPaint, lvcSkiaPaint.GetSKTypeface(), TextSize);
+        font = lvcSkiaPaint.GetFont(skPaint, TextSize);
+    }
+
+    // a font this label can change: the fallback typeface of a text is set on it
+    internal SKFont GetOwnFont(SKPaint skPaint, SKFont font)
+    {
+        var lvcSkiaPaint = PeekPaintCore();
+        return SkiaPaint.IsSharedFont(font)
+            ? lvcSkiaPaint._fontBuilder(skPaint, lvcSkiaPaint.GetSKTypeface(), TextSize)
+            : font;
     }
 
     private SkiaPaint PeekPaintCore() =>
