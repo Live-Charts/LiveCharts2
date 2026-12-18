@@ -1,5 +1,6 @@
 ﻿using System.Collections.ObjectModel;
 using LiveChartsCore.Defaults;
+using LiveChartsCore.Kernel;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Painting;
 using LiveChartsCore.SkiaSharpView.SKCharts;
@@ -408,5 +409,49 @@ public sealed class LineSeriesTests
         }
 
         chart.AssertSnapshotMatches($"{nameof(LineSeriesTests)}_{nameof(Issue2132_InterpolatedInsertsWithGaps)}");
+    }
+
+    // #1869: each segment takes the stroke the PointMeasured event gives it, green when the line goes up,
+    // red when it goes down, on a smooth line, a straight line and a step line.
+    [TestMethod]
+    public void SegmentStrokes()
+    {
+        double[] values = [2, 5, 4, 7, 3, 3, 6, 1];
+        var up = new SolidColorPaint(SKColors.ForestGreen) { StrokeThickness = 6 };
+        var down = new SolidColorPaint(SKColors.Crimson) { StrokeThickness = 6 };
+
+        void ColorBySlope(ChartPoint point)
+        {
+            var i = point.Index;
+            if (i == 0 || point.Context.Segment is not { } segment) return;
+            segment.Stroke = values[i] > values[i - 1] ? up : values[i] < values[i - 1] ? down : null;
+        }
+
+        var smooth = new LineSeries<double> { Values = values, Fill = null, GeometrySize = 12 };
+        var straight = new LineSeries<double>
+        {
+            Values = values.Select(x => x + 8).ToArray(),
+            Fill = null,
+            LineSmoothness = 0,
+            GeometrySize = 12
+        };
+        var step = new StepLineSeries<double>
+        {
+            Values = values.Select(x => x + 16).ToArray(),
+            Fill = null,
+            GeometrySize = 12
+        };
+        smooth.PointMeasured += ColorBySlope;
+        straight.PointMeasured += ColorBySlope;
+        step.PointMeasured += ColorBySlope;
+
+        var chart = new SKCartesianChart
+        {
+            Series = [smooth, straight, step],
+            Width = 600,
+            Height = 600
+        };
+
+        chart.AssertSnapshotMatches($"{nameof(LineSeriesTests)}_{nameof(SegmentStrokes)}");
     }
 }
