@@ -10,6 +10,11 @@ internal static class BenchHarness
     public const int Width = 1000;
     public const int Height = 600;
 
+    // The change an UpdateOnePoint benchmark applies: up on one call, back down on the next. BenchmarkDotNet calls a
+    // benchmark a different number of times in every run, and a value that only grows ends up changing the axes, so
+    // the bytes per call would depend on the run.
+    public static double Nudge(ref int calls) => (calls++ & 1) == 0 ? 0.1 : -0.1;
+
     public static void Render(InMemorySkiaSharpChart chart)
     {
         using var surface = SKSurface.Create(new SKImageInfo(chart.Width, chart.Height))

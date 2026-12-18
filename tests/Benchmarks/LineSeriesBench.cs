@@ -23,6 +23,8 @@ public class LineSeriesBench
     private SKCartesianChart _primedChart = null!;
     private ObservableValue[] _primedValues = null!;
 
+    private int _calls;
+
     [GlobalSetup]
     public void Setup()
     {
@@ -71,7 +73,7 @@ public class LineSeriesBench
     [Benchmark]
     public void UpdateOnePoint()
     {
-        _primedValues[PointCount / 2].Value = _primedValues[PointCount / 2].Value + 0.1;
+        _primedValues[PointCount / 2].Value = _primedValues[PointCount / 2].Value + BenchHarness.Nudge(ref _calls);
         BenchHarness.Render(_primedChart);
     }
 

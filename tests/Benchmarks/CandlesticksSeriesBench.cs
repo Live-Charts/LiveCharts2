@@ -17,6 +17,8 @@ public class CandlesticksSeriesBench
     private FinancialPointI[] _values = null!;
     private SKCartesianChart _chart = null!;
 
+    private int _calls;
+
     [GlobalSetup]
     public void Setup()
     {
@@ -44,7 +46,7 @@ public class CandlesticksSeriesBench
     public void UpdateOnePoint()
     {
         var idx = PointCount / 2;
-        _values[idx].Close += 0.1;
+        _values[idx].Close += BenchHarness.Nudge(ref _calls);
         BenchHarness.Render(_chart);
     }
 }
