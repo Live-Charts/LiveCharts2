@@ -1,4 +1,9 @@
-﻿using LiveChartsCore.SkiaSharpView.SKCharts;
+﻿using System.Threading;
+using System.Threading.Tasks;
+using CoreTests.CoreObjectsTests;
+using LiveChartsCore;
+using LiveChartsCore.SkiaSharpView;
+using LiveChartsCore.SkiaSharpView.SKCharts;
 using LiveChartsCore.SkiaSharpView.VisualElements;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -101,6 +106,74 @@ public class ChartTests
         var image = chart.GetImage();
 
         Assert.IsTrue(image is not null);
+    }
+
+    [TestMethod]
+    public void PolarWithoutAxesKeepsItsDefaultAxes()
+    {
+        // a polar chart without axes measures with default axes; a new pair per measure was themed again and
+        // rebuilt its separators and labels, which then never animated.
+        var chart = new SKPolarChart
+        {
+            Width = 600,
+            Height = 600,
+            Series = [new PolarLineSeries<int>([1, 2, 3])]
+        };
+
+        _ = ChangingPaintTasks.DrawChart(chart);
+        var engine = (PolarChartEngine)chart.CoreChart;
+        var angleAxis = engine.AngleAxes[0];
+        var radiusAxis = engine.RadiusAxes[0];
+        var labelsPaint = angleAxis.LabelsPaint;
+
+        _ = ChangingPaintTasks.DrawChart(chart);
+
+        Assert.AreSame(angleAxis, engine.AngleAxes[0]);
+        Assert.AreSame(radiusAxis, engine.RadiusAxes[0]);
+        Assert.AreSame(labelsPaint, engine.AngleAxes[0].LabelsPaint);
+    }
+
+    [TestMethod]
+    public async Task PolarDefaultAxisChangeUpdatesTheChart()
+    {
+        // the default axes are kept between measures, a change to one must update the chart, as a change to a
+        // cartesian default axis does
+        var chart = new SKPolarChart
+        {
+            Width = 600,
+            Height = 600,
+            Series = [new PolarLineSeries<int>([1, 2, 3])]
+        };
+
+        _ = ChangingPaintTasks.DrawChart(chart);
+        var engine = (PolarChartEngine)chart.CoreChart;
+
+        // an in-memory chart does not update by itself, a chart in a view does
+        chart.AutoUpdateEnabled = true;
+
+        var measures = 0;
+        engine.Measuring += _ => Interlocked.Increment(ref measures);
+
+        // an update the first draw left pending is not the one this test waits for
+        await Task.Delay(300);
+
+        _ = Interlocked.Exchange(ref measures, 0);
+        engine.AngleAxes[0].LabelsRotation = 30;
+        Assert.IsTrue(await MeasuredWithin(() => measures, 2000), "changing the angle axis did not update the chart");
+
+        _ = Interlocked.Exchange(ref measures, 0);
+        engine.RadiusAxes[0].LabelsRotation = 30;
+        Assert.IsTrue(await MeasuredWithin(() => measures, 2000), "changing the radius axis did not update the chart");
+    }
+
+    private static async Task<bool> MeasuredWithin(System.Func<int> measures, int milliseconds)
+    {
+        for (var waited = 0; waited < milliseconds; waited += 20)
+        {
+            if (measures() > 0) return true;
+            await Task.Delay(20);
+        }
+        return measures() > 0;
     }
 
     [TestMethod]
