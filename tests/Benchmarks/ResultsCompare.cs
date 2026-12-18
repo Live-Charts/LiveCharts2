@@ -5,8 +5,8 @@ using System.Text.Json;
 namespace Benchmarks;
 
 // Reads BenchmarkDotNet `*-report-full.json` exports from a base run and a head run,
-// matches benchmarks by (method, params), computes a % delta on the mean, and emits
-// a markdown table.
+// matches benchmarks by (method, params), computes a % delta on the mean and on the bytes
+// allocated per call, and emits a markdown table.
 internal static class ResultsCompare
 {
     // A row is flagged only when its delta is BOTH:
@@ -17,6 +17,16 @@ internal static class ResultsCompare
     // GitHub runner can fake a 10–15% swing.
     private const double PctThreshold = 0.15;
     private const double NoiseFactor = 3.0;
+
+    // Bytes allocated per call are a count, not a timing: they repeat to within a few bytes
+    // between runs, so a plain percentage is enough. Allocation changes are reported in the
+    // comment, but never fail the job.
+    private const double AllocThreshold = 0.10;
+
+    // FirstRender builds a whole new chart on every call, and its bytes per call moved by up to
+    // 27% between CI runs of the same code (11% locally), so its allocations are shown but not
+    // marked. Every other benchmark repeats to within a few bytes.
+    private const string NoisyAllocations = ".FirstRender";
 
     public static int Run(ReadOnlySpan<string> args)
     {
@@ -43,17 +53,19 @@ internal static class ResultsCompare
 
         rows.Sort((a, b) => string.CompareOrdinal(a.Key, b.Key));
 
-        var (hasInteresting, hasRegression) = Classify(rows);
+        var counts = Classify(rows);
+        var hasInteresting = counts.Slower + counts.Faster + counts.AllocMore + counts.AllocLess > 0;
+        var hasRegression = counts.Slower > 0;
 
-        var md = RenderMarkdown(rows);
+        var md = RenderMarkdown(rows, counts);
         if (outPath is not null)
             File.WriteAllText(outPath, md);
         else
             Console.Write(md);
 
         // Expose flags to the workflow so it can decide whether to post a comment
-        // (any row significantly outside noise) and whether to fail (any row slower
-        // beyond both the percentage floor and the noise gate).
+        // (any row significantly outside noise, in time or allocations) and whether to fail
+        // (any row slower beyond both the percentage floor and the noise gate).
         var githubOutput = Environment.GetEnvironmentVariable("GITHUB_OUTPUT");
         if (!string.IsNullOrEmpty(githubOutput))
         {
@@ -70,18 +82,24 @@ internal static class ResultsCompare
         return 0;
     }
 
-    private static (bool hasInteresting, bool hasRegression) Classify(List<Row> rows)
+    private static Counts Classify(List<Row> rows)
     {
-        var interesting = false;
-        var regression = false;
+        var counts = new Counts();
         foreach (var row in rows)
         {
             if (row.Base is null || row.Head is null) continue;
-            if (!IsSignificant(row.Base, row.Head, out var pct)) continue;
-            interesting = true;
-            if (pct > 0) regression = true;
+            if (IsSignificant(row.Base, row.Head, out var pct))
+            {
+                if (pct > 0) counts.Slower++;
+                else counts.Faster++;
+            }
+            if (IsAllocChange(row.Base, row.Head, out var allocPct))
+            {
+                if (allocPct > 0) counts.AllocMore++;
+                else counts.AllocLess++;
+            }
         }
-        return (interesting, regression);
+        return counts;
     }
 
     // A delta is "significant" when it is both beyond the percentage floor AND
@@ -93,6 +111,16 @@ internal static class ResultsCompare
         var relSe = Math.Sqrt(@base.StandardErrorNs * @base.StandardErrorNs
                               + head.StandardErrorNs * head.StandardErrorNs) / @base.MeanNs;
         return Math.Abs(pct) > NoiseFactor * relSe;
+    }
+
+    private static bool IsAllocChange(BenchmarkStats @base, BenchmarkStats head, out double pct)
+    {
+        pct = 0;
+        if (@base.Allocated is not { } baseBytes || head.Allocated is not { } headBytes || baseBytes <= 0)
+            return false;
+        pct = (headBytes - baseBytes) / baseBytes;
+        return Math.Abs(pct) > AllocThreshold
+            && !@base.Name.Contains(NoisyAllocations, StringComparison.Ordinal);
     }
 
     private static Dictionary<string, BenchmarkStats> LoadAll(string dir)
@@ -126,17 +154,20 @@ internal static class ResultsCompare
                 {
                     allocated = alloc.GetDouble();
                 }
-                result[fullName] = new BenchmarkStats(mean, stdErr, allocated);
+                result[fullName] = new BenchmarkStats(fullName, mean, stdErr, allocated);
             }
         }
         return result;
     }
 
-    private static string RenderMarkdown(List<Row> rows)
+    private static string RenderMarkdown(List<Row> rows, Counts counts)
     {
         var sb = new StringBuilder();
-        _ = sb.AppendLine("| Benchmark | Base (ms) | Head (ms) | Δ | Alloc base | Alloc head |");
-        _ = sb.AppendLine("|---|---:|---:|---:|---:|---:|");
+        // Read by pr-comment.yml for the comment's headline.
+        _ = sb.AppendLine(CultureInfo.InvariantCulture,
+            $"<!-- bench-counts slower={counts.Slower} faster={counts.Faster} alloc-more={counts.AllocMore} alloc-less={counts.AllocLess} -->");
+        _ = sb.AppendLine("| Benchmark | Base (ms) | Head (ms) | Δ time | Alloc base | Alloc head | Δ alloc |");
+        _ = sb.AppendLine("|---|---:|---:|---:|---:|---:|---:|");
         foreach (var row in rows)
         {
             var @base = row.Base;
@@ -148,7 +179,8 @@ internal static class ResultsCompare
             var headAlloc = head?.Allocated is null ? "—" : FormatBytes(head.Allocated.Value);
             // No backticks around the name — comment-progress injects this table into a JS
             // template literal and backticks would close it, producing a syntax error.
-            _ = sb.AppendLine(CultureInfo.InvariantCulture, $"| {Short(row.Key)} | {baseMs} | {headMs} | {delta} | {baseAlloc} | {headAlloc} |");
+            var allocDelta = AllocDeltaCell(@base, head);
+            _ = sb.AppendLine(CultureInfo.InvariantCulture, $"| {Short(row.Key)} | {baseMs} | {headMs} | {delta} | {baseAlloc} | {headAlloc} | {allocDelta} |");
         }
         return sb.ToString();
     }
@@ -157,6 +189,15 @@ internal static class ResultsCompare
     {
         if (@base is null || head is null) return "—";
         var significant = IsSignificant(@base, head, out var pct);
+        var str = (pct * 100).ToString("+0.0;-0.0;0.0", CultureInfo.InvariantCulture) + "%";
+        if (!significant) return str;
+        return (pct > 0 ? "🔴 " : "🟢 ") + str;
+    }
+
+    private static string AllocDeltaCell(BenchmarkStats? @base, BenchmarkStats? head)
+    {
+        if (@base is null || head is null || @base.Allocated is null || head.Allocated is null) return "—";
+        var significant = IsAllocChange(@base, head, out var pct);
         var str = (pct * 100).ToString("+0.0;-0.0;0.0", CultureInfo.InvariantCulture) + "%";
         if (!significant) return str;
         return (pct > 0 ? "🔴 " : "🟢 ") + str;
@@ -175,6 +216,14 @@ internal static class ResultsCompare
     private static string Short(string fullName) =>
         fullName.StartsWith("Benchmarks.", StringComparison.Ordinal) ? fullName[11..] : fullName;
 
-    private sealed record BenchmarkStats(double MeanNs, double StandardErrorNs, double? Allocated);
+    private sealed record BenchmarkStats(string Name, double MeanNs, double StandardErrorNs, double? Allocated);
     private sealed record Row(string Key, BenchmarkStats? Base, BenchmarkStats? Head);
+
+    private sealed class Counts
+    {
+        public int Slower;
+        public int Faster;
+        public int AllocMore;
+        public int AllocLess;
+    }
 }
