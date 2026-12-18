@@ -18,6 +18,8 @@ public class StackedAreaSeriesBench
     private ObservableValue[] _b = null!;
     private SKCartesianChart _chart = null!;
 
+    private int _calls;
+
     [GlobalSetup]
     public void Setup()
     {
@@ -39,6 +41,7 @@ public class StackedAreaSeriesBench
                 new StackedAreaSeries<ObservableValue> { Values = _b }
             ]
         };
+        BenchHarness.KeepLoaded(_chart);
         BenchHarness.Render(_chart);
     }
 
@@ -49,7 +52,7 @@ public class StackedAreaSeriesBench
     public void UpdateOnePoint()
     {
         var idx = PointCount / 2;
-        _a[idx].Value = _a[idx].Value + 0.1;
+        _a[idx].Value = _a[idx].Value + BenchHarness.Nudge(ref _calls);
         BenchHarness.Render(_chart);
     }
 }

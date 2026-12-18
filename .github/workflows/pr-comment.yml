@@ -195,20 +195,37 @@ jobs:
             }
 
             if (delta) {
-              const regressions = (delta.match(/🔴/g) || []).length;
-              const improvements = (delta.match(/🟢/g) || []).length;
-              const summary = regressions > 0
-                ? `❌ ${regressions} regression${regressions === 1 ? '' : 's'}, ${improvements} improvement${improvements === 1 ? '' : 's'}`
-                : improvements > 0
-                  ? `✅ ${improvements} improvement${improvements === 1 ? '' : 's'}, no regressions`
-                  : `➖ No significant changes`;
+              // tests/Benchmarks/ResultsCompare.cs writes the counts on the first line; a head
+              // without that line (older benchmarks code) falls back to counting markers.
+              const counts = delta.match(/<!-- bench-counts slower=(\d+) faster=(\d+) alloc-more=(\d+) alloc-less=(\d+) -->/);
+              let summary;
+              if (counts) {
+                const [slower, faster, allocMore, allocLess] = counts.slice(1).map(Number);
+                const parts = [];
+                if (slower) parts.push(`${slower} slower`);
+                if (faster) parts.push(`${faster} faster`);
+                if (allocMore) parts.push(`${allocMore} allocate more`);
+                if (allocLess) parts.push(`${allocLess} allocate less`);
+                // only a slower benchmark fails the job; more allocations are reported, not failed
+                const icon = slower ? '❌' : allocMore ? '⚠️' : '✅';
+                summary = parts.length ? `${icon} ${parts.join(', ')}` : `➖ No significant changes`;
+              } else {
+                const regressions = (delta.match(/🔴/g) || []).length;
+                const improvements = (delta.match(/🟢/g) || []).length;
+                summary = regressions > 0
+                  ? `❌ ${regressions} regression${regressions === 1 ? '' : 's'}, ${improvements} improvement${improvements === 1 ? '' : 's'}`
+                  : improvements > 0
+                    ? `✅ ${improvements} improvement${improvements === 1 ? '' : 's'}, no regressions`
+                    : `➖ No significant changes`;
+              }
               content = [
                 `#### Benchmark delta — ${summary}`,
                 ``,
                 `<details><summary>Show details</summary>`,
                 ``,
                 `Base: **${baseRef}** — Head: **${headSha}** ([run](${runUrl}))`,
-                `Thresholds: 🔴 > +10% slower, 🟢 > -10% faster. Numbers on GitHub-hosted runners are noisy — treat double-digit deltas on non-trivial benchmarks as signal, single-digit as noise.`,
+                `Time: 🔴/🟢 beyond ±15% and 3× the combined standard error; a 🔴 fails the job. Times on GitHub-hosted runners are noisy.`,
+                `Allocations (bytes per call, exact to a few bytes between runs): 🔴/🟢 beyond ±10%, reported only.`,
                 ``,
                 delta,
                 ``,

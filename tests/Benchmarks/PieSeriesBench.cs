@@ -20,6 +20,8 @@ public class PieSeriesBench
     private ObservableValue[] _values = null!;
     private SKPieChart _chart = null!;
 
+    private int _calls;
+
     [GlobalSetup]
     public void Setup()
     {
@@ -37,6 +39,7 @@ public class PieSeriesBench
             Height = BenchHarness.Height,
             Series = _series
         };
+        BenchHarness.KeepLoaded(_chart);
         BenchHarness.Render(_chart);
     }
 
@@ -46,7 +49,7 @@ public class PieSeriesBench
     [Benchmark]
     public void UpdateOnePoint()
     {
-        _values[SliceCount / 2].Value = _values[SliceCount / 2].Value + 0.1;
+        _values[SliceCount / 2].Value = _values[SliceCount / 2].Value + BenchHarness.Nudge(ref _calls);
         BenchHarness.Render(_chart);
     }
 }

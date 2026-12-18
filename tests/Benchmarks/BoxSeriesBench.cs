@@ -17,6 +17,8 @@ public class BoxSeriesBench
     private BoxValue[] _values = null!;
     private SKCartesianChart _chart = null!;
 
+    private int _calls;
+
     [GlobalSetup]
     public void Setup()
     {
@@ -34,6 +36,7 @@ public class BoxSeriesBench
             Height = BenchHarness.Height,
             Series = [new BoxSeries<BoxValue> { Values = _values }]
         };
+        BenchHarness.KeepLoaded(_chart);
         BenchHarness.Render(_chart);
     }
 
@@ -44,7 +47,7 @@ public class BoxSeriesBench
     public void UpdateOnePoint()
     {
         var idx = PointCount / 2;
-        _values[idx].Median += 0.1;
+        _values[idx].Median += BenchHarness.Nudge(ref _calls);
         BenchHarness.Render(_chart);
     }
 }

@@ -17,6 +17,8 @@ public class PolarLineSeriesBench
     private ObservableValue[] _values = null!;
     private SKPolarChart _chart = null!;
 
+    private int _calls;
+
     [GlobalSetup]
     public void Setup()
     {
@@ -30,6 +32,7 @@ public class PolarLineSeriesBench
             Height = BenchHarness.Height,
             Series = [new PolarLineSeries<ObservableValue> { Values = _values }]
         };
+        BenchHarness.KeepLoaded(_chart);
         BenchHarness.Render(_chart);
     }
 
@@ -39,7 +42,7 @@ public class PolarLineSeriesBench
     [Benchmark]
     public void UpdateOnePoint()
     {
-        _values[PointCount / 2].Value = _values[PointCount / 2].Value + 0.1;
+        _values[PointCount / 2].Value = _values[PointCount / 2].Value + BenchHarness.Nudge(ref _calls);
         BenchHarness.Render(_chart);
     }
 }

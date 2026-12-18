@@ -19,6 +19,8 @@ public class HeatSeriesBench
     private WeightedPoint[] _values = null!;
     private SKCartesianChart _chart = null!;
 
+    private int _calls;
+
     [GlobalSetup]
     public void Setup()
     {
@@ -34,6 +36,7 @@ public class HeatSeriesBench
             Height = BenchHarness.Height,
             Series = [new HeatSeries<WeightedPoint> { Values = _values }]
         };
+        BenchHarness.KeepLoaded(_chart);
         BenchHarness.Render(_chart);
     }
 
@@ -44,7 +47,7 @@ public class HeatSeriesBench
     public void UpdateOnePoint()
     {
         var idx = _values.Length / 2;
-        _values[idx].Weight = (_values[idx].Weight ?? 0) + 0.1;
+        _values[idx].Weight = (_values[idx].Weight ?? 0) + BenchHarness.Nudge(ref _calls);
         BenchHarness.Render(_chart);
     }
 }
