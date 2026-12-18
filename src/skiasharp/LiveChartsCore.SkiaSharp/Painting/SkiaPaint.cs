@@ -22,6 +22,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using LiveChartsCore.Drawing;
 using LiveChartsCore.Generators;
 using LiveChartsCore.Painting;
@@ -269,12 +270,17 @@ public abstract partial class SkiaPaint(float strokeThickness = 1f, float stroke
 
         // a replaced font is not disposed, a label in another thread could still be using it
         kept = new KeptFont(TextSettings.CreateFont(typeface, size), typeface, size);
+        s_sharedFonts.Add(kept.Font, kept);
         _keptFont = kept;
 
         return kept.Font;
     }
 
-    internal bool IsSharedFont(SKFont font) => ReferenceEquals(font, _keptFont?.Font);
+    // Every font a paint kept, also after the paint replaced it: a label in another thread can still be using a
+    // replaced font, so comparing with the font kept now is not enough. Weak, a font leaves when nothing uses it.
+    private static readonly ConditionalWeakTable<SKFont, KeptFont> s_sharedFonts = new();
+
+    internal static bool IsSharedFont(SKFont font) => s_sharedFonts.TryGetValue(font, out _);
 
     // The size of a text measured with the kept font (see DrawingTextExtensions.MeasureText): the same text, in
     // the same typeface and size, measures the same, a new typeface or size keeps a new font with no sizes.

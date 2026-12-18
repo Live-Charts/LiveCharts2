@@ -100,7 +100,7 @@ public class LabelGeometry : BaseLabelGeometry, IDrawnElement<SkiaSharpDrawingCo
     internal SKFont GetOwnFont(SKPaint skPaint, SKFont font)
     {
         var lvcSkiaPaint = PeekPaintCore();
-        return lvcSkiaPaint.IsSharedFont(font)
+        return SkiaPaint.IsSharedFont(font)
             ? lvcSkiaPaint._fontBuilder(skPaint, lvcSkiaPaint.GetSKTypeface(), TextSize)
             : font;
     }
