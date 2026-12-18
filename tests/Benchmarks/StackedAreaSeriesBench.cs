@@ -41,6 +41,7 @@ public class StackedAreaSeriesBench
                 new StackedAreaSeries<ObservableValue> { Values = _b }
             ]
         };
+        BenchHarness.KeepLoaded(_chart);
         BenchHarness.Render(_chart);
     }
 

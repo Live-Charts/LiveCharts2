@@ -36,6 +36,7 @@ public class CandlesticksSeriesBench
             Height = BenchHarness.Height,
             Series = [new CandlesticksSeries<FinancialPointI> { Values = _values }]
         };
+        BenchHarness.KeepLoaded(_chart);
         BenchHarness.Render(_chart);
     }
 

@@ -32,6 +32,7 @@ public class ColumnSeriesBench
             Height = BenchHarness.Height,
             Series = [new ColumnSeries<ObservableValue> { Values = _values }]
         };
+        BenchHarness.KeepLoaded(_chart);
         BenchHarness.Render(_chart);
     }
 

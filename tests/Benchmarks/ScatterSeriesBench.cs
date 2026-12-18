@@ -32,6 +32,7 @@ public class ScatterSeriesBench
             Height = BenchHarness.Height,
             Series = [new ScatterSeries<ObservablePoint> { Values = _values }]
         };
+        BenchHarness.KeepLoaded(_chart);
         BenchHarness.Render(_chart);
     }
 

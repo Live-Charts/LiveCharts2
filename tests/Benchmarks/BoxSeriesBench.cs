@@ -36,6 +36,7 @@ public class BoxSeriesBench
             Height = BenchHarness.Height,
             Series = [new BoxSeries<BoxValue> { Values = _values }]
         };
+        BenchHarness.KeepLoaded(_chart);
         BenchHarness.Render(_chart);
     }
 

@@ -38,6 +38,7 @@ public class LineSeriesBench
             Height = BenchHarness.Height,
             Series = [new LineSeries<ObservableValue> { Values = _values }]
         };
+        BenchHarness.KeepLoaded(_chart);
 
         _primedValues = new ObservableValue[PointCount];
         for (var i = 0; i < PointCount; i++)
@@ -49,6 +50,7 @@ public class LineSeriesBench
             Height = BenchHarness.Height,
             Series = [new LineSeries<ObservableValue> { Values = _primedValues }]
         };
+        BenchHarness.KeepLoaded(_primedChart);
         BenchHarness.Render(_primedChart);
     }
 

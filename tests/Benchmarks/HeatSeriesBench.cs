@@ -36,6 +36,7 @@ public class HeatSeriesBench
             Height = BenchHarness.Height,
             Series = [new HeatSeries<WeightedPoint> { Values = _values }]
         };
+        BenchHarness.KeepLoaded(_chart);
         BenchHarness.Render(_chart);
     }
 

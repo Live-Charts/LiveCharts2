@@ -32,6 +32,7 @@ public class StepLineSeriesBench
             Height = BenchHarness.Height,
             Series = [new StepLineSeries<ObservableValue> { Values = _values }]
         };
+        BenchHarness.KeepLoaded(_chart);
         BenchHarness.Render(_chart);
     }
 

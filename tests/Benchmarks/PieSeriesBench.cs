@@ -39,6 +39,7 @@ public class PieSeriesBench
             Height = BenchHarness.Height,
             Series = _series
         };
+        BenchHarness.KeepLoaded(_chart);
         BenchHarness.Render(_chart);
     }
 

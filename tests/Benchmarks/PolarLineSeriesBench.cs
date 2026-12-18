@@ -32,6 +32,7 @@ public class PolarLineSeriesBench
             Height = BenchHarness.Height,
             Series = [new PolarLineSeries<ObservableValue> { Values = _values }]
         };
+        BenchHarness.KeepLoaded(_chart);
         BenchHarness.Render(_chart);
     }
 

@@ -15,6 +15,10 @@ internal static class BenchHarness
     // the bytes per call would depend on the run.
     public static double Nudge(ref int calls) => (calls++ & 1) == 0 ? 0.1 : -0.1;
 
+    // The chart stays loaded between frames, as a chart in a view does. By default an in-memory chart unloads after
+    // every image and builds its visuals again on the next one, a cost a chart on screen never pays.
+    public static void KeepLoaded(InMemorySkiaSharpChart chart) => chart.ExplicitDisposing = true;
+
     public static void Render(InMemorySkiaSharpChart chart)
     {
         using var surface = SKSurface.Create(new SKImageInfo(chart.Width, chart.Height))
