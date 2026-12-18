@@ -21,6 +21,8 @@
 // SOFTWARE.
 
 using System;
+using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using LiveChartsCore.Drawing;
 using LiveChartsCore.Generators;
 using LiveChartsCore.Painting;
@@ -52,6 +54,7 @@ public abstract partial class SkiaPaint(float strokeThickness = 1f, float stroke
 
     internal FontBuilderDelegate _fontBuilder = LiveChartsSkiaSharp.DefaultTextSettings.FontBuilder;
     internal SKPaint? _skiaPaint;
+    private KeptFont? _keptFont;
 
     // The paint owns the native effect/filter: it builds one from the current (possibly interpolated)
     // value, caches it, and rebuilds + disposes it when the source value changes. The PathEffect /
@@ -249,6 +252,93 @@ public abstract partial class SkiaPaint(float strokeThickness = 1f, float stroke
     }
 
     internal SKTypeface GetSKTypeface() => SKTypeface ?? FallbackTypeface;
+
+    // The font to draw and shape a label with. The built-in builder makes the same font for the same typeface and
+    // size, so the paint keeps it: every drawn label asked for a new native font each frame. A custom builder is
+    // called every time, as before. The kept font is shared, it must not be changed (see IsSharedFont).
+    internal SKFont GetFont(SKPaint paint, float size)
+    {
+        var typeface = GetSKTypeface();
+
+        if (_fontBuilder != TextSettings.s_builtInFontBuilder) return _fontBuilder(paint, typeface, size);
+
+        TextSettings.ConfigureTextPaint(paint, typeface, size);
+
+        // one reference holds the font and its key, a paint shared by charts in other threads reads them together
+        var kept = _keptFont;
+        if (kept is not null && kept.Typeface == typeface && kept.Size == size) return kept.Font;
+
+        // a replaced font is not disposed, a label in another thread could still be using it
+        kept = new KeptFont(TextSettings.CreateFont(typeface, size), typeface, size);
+        s_sharedFonts.Add(kept.Font, kept);
+        _keptFont = kept;
+
+        return kept.Font;
+    }
+
+    // Every font a paint kept, also after the paint replaced it: a label in another thread can still be using a
+    // replaced font, so comparing with the font kept now is not enough. Weak, a font leaves when nothing uses it.
+    private static readonly ConditionalWeakTable<SKFont, KeptFont> s_sharedFonts = new();
+
+    internal static bool IsSharedFont(SKFont font) => s_sharedFonts.TryGetValue(font, out _);
+
+    // The size of a text measured with the kept font (see DrawingTextExtensions.MeasureText): the same text, in
+    // the same typeface and size, measures the same, a new typeface or size keeps a new font with no sizes.
+    internal bool TryGetTextSize(SKFont font, in TextSizeKey key, out LvcSize size)
+    {
+        var kept = _keptFont;
+        if (kept is null || !ReferenceEquals(kept.Font, font)) { size = default; return false; }
+        lock (kept.Sizes) return kept.Sizes.TryGetValue(key, out size);
+    }
+
+    internal void KeepTextSize(SKFont font, in TextSizeKey key, LvcSize size)
+    {
+        var kept = _keptFont;
+        if (kept is null || !ReferenceEquals(kept.Font, font)) return;
+
+        lock (kept.Sizes)
+        {
+            // a bound for labels that never repeat, such as a clock
+            if (kept.Sizes.Count >= MaxKeptTextSizes) kept.Sizes.Clear();
+            kept.Sizes[key] = size;
+        }
+    }
+
+    private const int MaxKeptTextSizes = 2048;
+
+    internal readonly struct TextSizeKey(
+        string text, float maxWidth, float left, float top, float right, float bottom) : IEquatable<TextSizeKey>
+    {
+        private readonly string _text = text;
+        private readonly float _maxWidth = maxWidth, _left = left, _top = top, _right = right, _bottom = bottom;
+
+        public bool Equals(TextSizeKey other) =>
+            _text == other._text && _maxWidth.Equals(other._maxWidth) && _left.Equals(other._left) &&
+            _top.Equals(other._top) && _right.Equals(other._right) && _bottom.Equals(other._bottom);
+
+        public override bool Equals(object? obj) => obj is TextSizeKey other && Equals(other);
+
+        public override int GetHashCode()
+        {
+            unchecked
+            {
+                var h = _text.GetHashCode();
+                h = h * 31 + _maxWidth.GetHashCode();
+                h = h * 31 + _left.GetHashCode();
+                h = h * 31 + _top.GetHashCode();
+                h = h * 31 + _right.GetHashCode();
+                return h * 31 + _bottom.GetHashCode();
+            }
+        }
+    }
+
+    private sealed class KeptFont(SKFont font, SKTypeface typeface, float size)
+    {
+        public SKFont Font { get; } = font;
+        public SKTypeface Typeface { get; } = typeface;
+        public float Size { get; } = size;
+        public Dictionary<TextSizeKey, LvcSize> Sizes { get; } = [];
+    }
 
     internal override void OnPaintFinished(DrawingContext context, IDrawnElement? drawnElement)
     {

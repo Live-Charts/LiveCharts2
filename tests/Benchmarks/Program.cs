@@ -1,3 +1,7 @@
+using BenchmarkDotNet.Configs;
+using BenchmarkDotNet.Environments;
+using BenchmarkDotNet.Jobs;
+using BenchmarkDotNet.Engines;
 using BenchmarkDotNet.Running;
 using LiveChartsCore;
 using LiveChartsCore.Motion;
@@ -19,7 +23,21 @@ public static class Program
         LiveCharts.Configure(config => config.UseDefaults());
         CoreMotionCanvas.IsTesting = true;
 
-        _ = BenchmarkSwitcher.FromAssembly(typeof(Program).Assembly).Run(args);
+        // Only the bytes allocated per call are compared (see ResultsCompare). They are a count,
+        // not a timing, so a short run measures them: the monitoring strategy skips the pilot and
+        // overhead stages that tune a run for timing, and runs a fixed 16 calls per iteration.
+        // Tiered compilation is off: no call runs unoptimized code that allocates where optimized
+        // code does not (an Enum.HasFlag box), and the bytes do not depend on when the background
+        // JIT finishes.
+        var job = Job.Default
+            .WithRuntime(CoreRuntime.Core80)
+            .WithStrategy(RunStrategy.Monitoring)
+            .WithWarmupCount(1)
+            .WithIterationCount(3)
+            .WithInvocationCount(16)
+            .WithEnvironmentVariable("DOTNET_TieredCompilation", "0");
+
+        _ = BenchmarkSwitcher.FromAssembly(typeof(Program).Assembly).Run(args, DefaultConfig.Instance.AddJob(job));
         return 0;
     }
 }

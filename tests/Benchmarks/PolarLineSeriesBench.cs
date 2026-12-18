@@ -1,6 +1,5 @@
 using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Exporters.Json;
-using BenchmarkDotNet.Jobs;
 using LiveChartsCore.Defaults;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.SKCharts;
@@ -9,13 +8,14 @@ namespace Benchmarks;
 
 [MemoryDiagnoser]
 [JsonExporterAttribute.Full]
-[SimpleJob(RuntimeMoniker.Net80, warmupCount: 3, iterationCount: 8)]
 public class PolarLineSeriesBench
 {
     private const int PointCount = 1_000;
 
     private ObservableValue[] _values = null!;
     private SKPolarChart _chart = null!;
+
+    private int _calls;
 
     [GlobalSetup]
     public void Setup()
@@ -30,6 +30,7 @@ public class PolarLineSeriesBench
             Height = BenchHarness.Height,
             Series = [new PolarLineSeries<ObservableValue> { Values = _values }]
         };
+        BenchHarness.KeepLoaded(_chart);
         BenchHarness.Render(_chart);
     }
 
@@ -39,7 +40,7 @@ public class PolarLineSeriesBench
     [Benchmark]
     public void UpdateOnePoint()
     {
-        _values[PointCount / 2].Value = _values[PointCount / 2].Value + 0.1;
+        _values[PointCount / 2].Value = _values[PointCount / 2].Value + BenchHarness.Nudge(ref _calls);
         BenchHarness.Render(_chart);
     }
 }

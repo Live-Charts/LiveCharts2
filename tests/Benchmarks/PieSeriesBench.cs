@@ -1,6 +1,5 @@
 using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Exporters.Json;
-using BenchmarkDotNet.Jobs;
 using LiveChartsCore.Defaults;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.SKCharts;
@@ -9,7 +8,6 @@ namespace Benchmarks;
 
 [MemoryDiagnoser]
 [JsonExporterAttribute.Full]
-[SimpleJob(RuntimeMoniker.Net80, warmupCount: 3, iterationCount: 8)]
 public class PieSeriesBench
 {
     // Pies rarely have thousands of slices — 20 is a realistic upper bound for
@@ -19,6 +17,8 @@ public class PieSeriesBench
     private PieSeries<ObservableValue>[] _series = null!;
     private ObservableValue[] _values = null!;
     private SKPieChart _chart = null!;
+
+    private int _calls;
 
     [GlobalSetup]
     public void Setup()
@@ -37,6 +37,7 @@ public class PieSeriesBench
             Height = BenchHarness.Height,
             Series = _series
         };
+        BenchHarness.KeepLoaded(_chart);
         BenchHarness.Render(_chart);
     }
 
@@ -46,7 +47,7 @@ public class PieSeriesBench
     [Benchmark]
     public void UpdateOnePoint()
     {
-        _values[SliceCount / 2].Value = _values[SliceCount / 2].Value + 0.1;
+        _values[SliceCount / 2].Value = _values[SliceCount / 2].Value + BenchHarness.Nudge(ref _calls);
         BenchHarness.Render(_chart);
     }
 }

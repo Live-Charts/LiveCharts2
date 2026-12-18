@@ -83,7 +83,9 @@ public class LabelGeometry : BaseLabelGeometry, IDrawnElement<SkiaSharpDrawingCo
             ? throw new Exception(
                 $"A paint is required to measure a label, please set the {nameof(Paint)} " +
                 $"property with the paint that is drawing the label.")
-            : BlobArray.Size.GetRotatedSize(RotateTransform);
+            : IsMeasureOnly
+                ? (string.IsNullOrEmpty(Text) ? new LvcSize() : this.MeasureText()).GetRotatedSize(RotateTransform)
+                : BlobArray.Size.GetRotatedSize(RotateTransform);
     }
 
     internal void PeekPaintInfo(out SKPaint skPaint, out SKFont font)
@@ -91,8 +93,16 @@ public class LabelGeometry : BaseLabelGeometry, IDrawnElement<SkiaSharpDrawingCo
         var lvcSkiaPaint = PeekPaintCore();
         skPaint = lvcSkiaPaint.UpdateSkiaPaint(null, null);
 
-        font = lvcSkiaPaint._fontBuilder(
-            skPaint, lvcSkiaPaint.GetSKTypeface(), TextSize);
+        font = lvcSkiaPaint.GetFont(skPaint, TextSize);
+    }
+
+    // a font this label can change: the fallback typeface of a text is set on it
+    internal SKFont GetOwnFont(SKPaint skPaint, SKFont font)
+    {
+        var lvcSkiaPaint = PeekPaintCore();
+        return SkiaPaint.IsSharedFont(font)
+            ? lvcSkiaPaint._fontBuilder(skPaint, lvcSkiaPaint.GetSKTypeface(), TextSize)
+            : font;
     }
 
     private SkiaPaint PeekPaintCore() =>

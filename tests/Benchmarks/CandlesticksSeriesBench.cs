@@ -1,6 +1,5 @@
 using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Exporters.Json;
-using BenchmarkDotNet.Jobs;
 using LiveChartsCore.Defaults;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.SKCharts;
@@ -9,13 +8,14 @@ namespace Benchmarks;
 
 [MemoryDiagnoser]
 [JsonExporterAttribute.Full]
-[SimpleJob(RuntimeMoniker.Net80, warmupCount: 3, iterationCount: 8)]
 public class CandlesticksSeriesBench
 {
     private const int PointCount = 1_000;
 
     private FinancialPointI[] _values = null!;
     private SKCartesianChart _chart = null!;
+
+    private int _calls;
 
     [GlobalSetup]
     public void Setup()
@@ -34,6 +34,7 @@ public class CandlesticksSeriesBench
             Height = BenchHarness.Height,
             Series = [new CandlesticksSeries<FinancialPointI> { Values = _values }]
         };
+        BenchHarness.KeepLoaded(_chart);
         BenchHarness.Render(_chart);
     }
 
@@ -44,7 +45,7 @@ public class CandlesticksSeriesBench
     public void UpdateOnePoint()
     {
         var idx = PointCount / 2;
-        _values[idx].Close += 0.1;
+        _values[idx].Close += BenchHarness.Nudge(ref _calls);
         BenchHarness.Render(_chart);
     }
 }

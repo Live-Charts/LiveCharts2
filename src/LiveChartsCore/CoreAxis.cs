@@ -65,6 +65,8 @@ public abstract class CoreAxis<TTextGeometry, TLineGeometry>
     private double _minStep = 0;
     private LvcRectangle _labelsDesiredSize = new(), _nameDesiredSize = new();
     private LvcSize? _possibleMaxLabelsSize;
+    private TTextGeometry? _measureLabel;
+    private readonly Dictionary<string, LvcSize> _labelSizes = [];
     private double _possibleMaxLabelsMin, _possibleMaxLabelsMax;
     private TTextGeometry? _nameGeometry;
     private double? _minLimit = null;
@@ -983,18 +985,12 @@ public abstract class CoreAxis<TTextGeometry, TLineGeometry>
     {
         if (NamePaint is null || string.IsNullOrWhiteSpace(Name)) return new LvcSize(0, 0);
 
-        var textGeometry = new TTextGeometry
-        {
-            Text = Name ?? string.Empty,
-            TextSize = (float)NameTextSize,
-            RotateTransform = Orientation == AxisOrientation.X
-                ? 0
-                : InLineNamePlacement ? 0 : -90,
-            Padding = NamePadding,
-            Paint = NamePaint
-        };
-
-        return textGeometry.Measure();
+        return MeasureLabel(
+            Name ?? string.Empty,
+            (float)NameTextSize,
+            Orientation == AxisOrientation.X ? 0 : InLineNamePlacement ? 0 : -90,
+            NamePadding,
+            NamePaint);
     }
 
     /// <inheritdoc cref="IPlane.GetPossibleSize(Chart)"/>
@@ -1027,15 +1023,7 @@ public abstract class CoreAxis<TTextGeometry, TLineGeometry>
 
         foreach (var i in EnumerateSeparators(start, max, s))
         {
-            var textGeometry = new TTextGeometry
-            {
-                Text = TryGetLabelOrLogError(labeler, i),
-                TextSize = ts,
-                RotateTransform = r,
-                Padding = Padding,
-                Paint = LabelsPaint
-            };
-            var m = textGeometry.Measure();
+            var m = MeasureAxisLabel(TryGetLabelOrLogError(labeler, i));
             if (m.Width > w) w = m.Width;
             if (m.Height > h) h = m.Height;
         }
@@ -1147,6 +1135,7 @@ public abstract class CoreAxis<TTextGeometry, TLineGeometry>
         _dataBounds = new Bounds();
         _visibleDataBounds = new Bounds();
         _possibleMaxLabelsSize = null;
+        _labelSizes.Clear();
         MeasureStarted?.Invoke(chart, this);
     }
 
@@ -1282,16 +1271,7 @@ public abstract class CoreAxis<TTextGeometry, TLineGeometry>
 
         foreach (var i in EnumerateSeparators(start, max, s))
         {
-            var textGeometry = new TTextGeometry
-            {
-                Text = labeler(i),
-                TextSize = (float)TextSize,
-                RotateTransform = (float)LabelsRotation,
-                Padding = Padding,
-                Paint = LabelsPaint
-            };
-
-            var m = textGeometry.Measure();
+            var m = MeasureAxisLabel(labeler(i));
 
             maxLabelSize = new LvcSize(
                 maxLabelSize.Width > m.Width ? maxLabelSize.Width : m.Width,
@@ -1299,6 +1279,30 @@ public abstract class CoreAxis<TTextGeometry, TLineGeometry>
         }
 
         return maxLabelSize;
+    }
+
+    // An axis label measured, not drawn. The size estimates measure the same labels several times per measure (the
+    // series ask for a step while they add their bounds, then the axis sizes itself), so each text is measured once
+    // per measure: the sizes are forgotten when the next measure starts, after any change to the labels' style.
+    private LvcSize MeasureAxisLabel(string text)
+    {
+        if (_labelSizes.TryGetValue(text, out var size)) return size;
+        size = MeasureLabel(text, (float)TextSize, (float)LabelsRotation, Padding, LabelsPaint);
+        _labelSizes[text] = size;
+        return size;
+    }
+
+    // A label measured, not drawn: one geometry per axis is reused for every measure (the size estimates measure
+    // dozens of labels per frame), it is never added to a paint or a canvas.
+    private LvcSize MeasureLabel(string text, float textSize, float rotation, Padding padding, Paint? paint)
+    {
+        var label = _measureLabel ??= new TTextGeometry { IsMeasureOnly = true };
+        label.Text = text;
+        label.TextSize = textSize;
+        label.RotateTransform = rotation;
+        label.Padding = padding;
+        label.Paint = paint;
+        return label.Measure();
     }
 
     private void DrawName(

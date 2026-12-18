@@ -1,6 +1,5 @@
 using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Exporters.Json;
-using BenchmarkDotNet.Jobs;
 using LiveChartsCore.Defaults;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.SKCharts;
@@ -9,7 +8,6 @@ namespace Benchmarks;
 
 [MemoryDiagnoser]
 [JsonExporterAttribute.Full]
-[SimpleJob(RuntimeMoniker.Net80, warmupCount: 3, iterationCount: 8)]
 public class HeatSeriesBench
 {
     // Heat maps are typically denser per point; a 32x32 grid is 1024, roughly matching
@@ -18,6 +16,8 @@ public class HeatSeriesBench
 
     private WeightedPoint[] _values = null!;
     private SKCartesianChart _chart = null!;
+
+    private int _calls;
 
     [GlobalSetup]
     public void Setup()
@@ -34,6 +34,7 @@ public class HeatSeriesBench
             Height = BenchHarness.Height,
             Series = [new HeatSeries<WeightedPoint> { Values = _values }]
         };
+        BenchHarness.KeepLoaded(_chart);
         BenchHarness.Render(_chart);
     }
 
@@ -44,7 +45,7 @@ public class HeatSeriesBench
     public void UpdateOnePoint()
     {
         var idx = _values.Length / 2;
-        _values[idx].Weight = (_values[idx].Weight ?? 0) + 0.1;
+        _values[idx].Weight = (_values[idx].Weight ?? 0) + BenchHarness.Nudge(ref _calls);
         BenchHarness.Render(_chart);
     }
 }

@@ -24,6 +24,7 @@ using System.Diagnostics;
 using System.Text;
 using LiveChartsCore.Drawing;
 using LiveChartsCore.SkiaSharpView.Drawing.Geometries;
+using LiveChartsCore.SkiaSharpView.Painting;
 using SkiaSharp;
 using SkiaSharp.HarfBuzz;
 
@@ -34,6 +35,8 @@ internal static class DrawingTextExtensions
     internal static readonly PositionedBlob s_newLine = new(SKTextBlob.Create(string.Empty, new()), -1);
     private static readonly Dictionary<string, SKShaper> s_knownShapers = [];
     private static readonly object s_lock = new();
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<SKTypeface, SKShaper> s_shaperByTypeface = new();
+    [ThreadStatic] private static List<string>? t_tokens;
 
     internal static void DrawLabel(this SKCanvas canvas, LabelGeometry label, float opacity = 1)
     {
@@ -128,6 +131,7 @@ internal static class DrawingTextExtensions
             // by defining its own typeface globally or per paint instance.
 
             LiveChartsSkiaSharp.DefaultTextSettings.DefaultTypeface ??= tokenResult.SuggestedTypeface;
+            skFont = label.GetOwnFont(skPaint, skFont);
             skFont.Typeface = tokenResult.SuggestedTypeface;
             skPaint.Typeface = tokenResult.SuggestedTypeface;
         }
@@ -136,7 +140,147 @@ internal static class DrawingTextExtensions
         return BlobArray.Create(tokenResult, skPaint, skFont, label.MaxWidth - horizontalPadding, label.Padding);
     }
 
+    // The size AsBlobArray(label).Size would have, without building the blobs: each token is shaped for its width
+    // only, and the lines are laid out as BlobArray.Measure lays them out.
+    internal static LvcSize MeasureText(this LabelGeometry label)
+    {
+        label.PeekPaintInfo(out var skPaint, out var skFont);
+
+        // a text measured with the paint's kept font is measured once (the fallback typeface is never kept)
+        var lvcPaint = (SkiaPaint)label.Paint!;
+        var padding = label.Padding;
+        var key = new SkiaPaint.TextSizeKey(
+            label.Text, label.MaxWidth, padding.Left, padding.Top, padding.Right, padding.Bottom);
+        if (lvcPaint.TryGetTextSize(skFont, key, out var keptSize)) return keptSize;
+        var keptFont = skFont;
+
+        var tokenResult = Tokenize(label.Text, skFont);
+
+        if (tokenResult.SuggestedTypeface is not null)
+        {
+            // the same fallback as AsBlobArray
+            LiveChartsSkiaSharp.DefaultTextSettings.DefaultTypeface ??= tokenResult.SuggestedTypeface;
+            skFont = label.GetOwnFont(skPaint, skFont);
+            skFont.Typeface = tokenResult.SuggestedTypeface;
+            skPaint.Typeface = tokenResult.SuggestedTypeface;
+        }
+
+        var maxWidth = label.MaxWidth - (padding.Left + padding.Right);
+        var metrics = skFont.Metrics;
+        var lineHeight = metrics.Descent - metrics.Ascent + metrics.Leading;
+        var tokens = tokenResult.Tokens;
+
+        var x = 0f;
+        var y = 0f;
+        var knownWidth = 0f;
+        var knownHeight = 0f;
+
+        for (var j = 0; j < tokens.Length; j++)
+        {
+            var token = tokens[tokenResult.IsRTL ? tokens.Length - 1 - j : j];
+            var isNewLine = token == "\n";
+            var w = isNewLine ? s_newLine.Width : GetShaper(skFont).Shape(token, skPaint).Width;
+
+            if (x + w > maxWidth || isNewLine)
+            {
+                x = 0;
+                y += lineHeight;
+                knownHeight = y;
+            }
+
+            x += w;
+            if (x > knownWidth) knownWidth = x;
+        }
+
+        knownHeight += lineHeight;
+
+        var size = new LvcSize(
+            width: knownWidth + padding.Left + padding.Right,
+            height: knownHeight + padding.Top + padding.Bottom);
+
+        if (tokenResult.SuggestedTypeface is null) lvcPaint.KeepTextSize(keptFont, key, size);
+
+        return size;
+    }
+
+    private static SKShaper GetShaper(SKFont font)
+    {
+        var typeface = font.Typeface ??
+            throw new Exception("A Typeface is required at this point.");
+
+        // the shaper of a family is the one built for its first typeface; a typeface remembers it, reading its family
+        // name allocates.
+        if (s_shaperByTypeface.TryGetValue(typeface, out var known)) return known;
+
+        lock (s_lock)
+        {
+            if (s_shaperByTypeface.TryGetValue(typeface, out known)) return known;
+
+            if (!s_knownShapers.TryGetValue(typeface.FamilyName, out var shaper))
+            {
+                shaper = new SKShaper(typeface);
+                s_knownShapers[typeface.FamilyName] = shaper;
+            }
+
+            s_shaperByTypeface.Add(typeface, shaper);
+            return shaper;
+        }
+    }
+
     private static TokenResult Tokenize(string text, SKFont currentFont)
+    {
+        // a text with carriage returns or surrogates takes the general path below; any other text is split by index
+        // into the same tokens, and a single token is the text itself.
+        for (var i = 0; i < text.Length; i++)
+            if (text[i] == '\r' || char.IsSurrogate(text[i])) return TokenizeByCodepoint(text, currentFont);
+
+        var tokens = t_tokens ??= [];
+        tokens.Clear();
+        var isRTL = false;
+        SKTypeface? suggestedTypeface = null;
+        var start = 0;
+
+        for (var i = 0; i < text.Length; i++)
+        {
+            var c = text[i];
+
+            if (c == '\n')
+            {
+                if (i > start) tokens.Add(text.Substring(start, i - start));
+                tokens.Add("\n");
+                start = i + 1;
+                continue;
+            }
+
+            if (IsRTL(c)) isRTL = true;
+
+            if (suggestedTypeface is null && !currentFont.Typeface.ContainsGlyph((int)c))
+            {
+                suggestedTypeface = SKFontManager.Default.MatchCharacter((int)c);
+#if DEBUG
+                if (suggestedTypeface is not null)
+                {
+                    Trace.WriteLine(
+                        $"[LiveCharts] Missing glyph for U+{(int)c:X}, " +
+                        $"{suggestedTypeface.FamilyName} will be used as a fallback," +
+                        $"You could instead configure LiveCharts with your own typeface.");
+                }
+#endif
+            }
+
+            if (char.IsWhiteSpace(c))
+            {
+                tokens.Add(start == 0 && i == text.Length - 1 ? text : text.Substring(start, i + 1 - start));
+                start = i + 1;
+            }
+        }
+
+        if (start < text.Length) tokens.Add(start == 0 ? text : text.Substring(start));
+
+        return new([.. tokens], isRTL, suggestedTypeface);
+    }
+
+    private static TokenResult TokenizeByCodepoint(string text, SKFont currentFont)
     {
         var tokens = new List<string>(text.Length);
         var sb = new StringBuilder();
@@ -288,9 +432,9 @@ internal static class DrawingTextExtensions
         public static BlobArray Create(
             TokenResult tokenResult, SKPaint paint, SKFont font, float maxWidth, Padding padding)
         {
-            var blobs = tokenResult.Tokens
-                .Select(token => ShapeAndPlace(token, font, paint))
-                .ToArray();
+            var tokens = tokenResult.Tokens;
+            var blobs = new PositionedBlob[tokens.Length];
+            for (var i = 0; i < tokens.Length; i++) blobs[i] = ShapeAndPlace(tokens[i], font, paint);
 
             var (size, lineWidths) = Measure(blobs, font, maxWidth, padding, tokenResult.IsRTL);
 
@@ -308,21 +452,7 @@ internal static class DrawingTextExtensions
             if (text == "\n")
                 return s_newLine;
 
-            var typeface = font.Typeface ??
-                throw new Exception("A Typeface is required at this point.");
-
-            SKShaper? shaper = null;
-
-            lock (s_lock)
-            {
-                if (!s_knownShapers.TryGetValue(typeface.FamilyName, out shaper))
-                {
-                    shaper = new SKShaper(typeface);
-                    s_knownShapers[typeface.FamilyName] = shaper;
-                }
-            }
-
-            var result = shaper.Shape(text, paint);
+            var result = GetShaper(font).Shape(text, paint);
             var glyphs = Array.ConvertAll(result.Codepoints, cp => (ushort)cp);
 
             var builder = new SKTextBlobBuilder();
