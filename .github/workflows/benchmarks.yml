@@ -40,7 +40,12 @@ jobs:
         id: base-run
         continue-on-error: true
         run: |
-          git worktree add -d .base-tree "origin/${{ github.base_ref }}"
+          # The checkout is the PR merged into the base branch; its first parent is the exact base
+          # commit the head was measured with. origin/<base> could have moved since the run was
+          # queued (or on a re-run), and the two sides would then measure different code.
+          base=$(git rev-parse -q --verify 'HEAD^2' >/dev/null && git rev-parse 'HEAD^1' || echo "origin/${{ github.base_ref }}")
+          echo "Base commit: $(git rev-parse --short "$base")"
+          git worktree add -d .base-tree "$base"
           if [ ! -f .base-tree/tests/Benchmarks/Benchmarks.csproj ]; then
             echo "Base ref has no benchmarks project — skipping baseline."
             echo "has_base=false" >> "$GITHUB_OUTPUT"
