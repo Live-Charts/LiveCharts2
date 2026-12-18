@@ -197,17 +197,15 @@ jobs:
             if (delta) {
               // tests/Benchmarks/ResultsCompare.cs writes the counts on the first line; a head
               // without that line (older benchmarks code) falls back to counting markers.
-              const counts = delta.match(/<!-- bench-counts slower=(\d+) faster=(\d+) alloc-more=(\d+) alloc-less=(\d+) -->/);
+              const counts = delta.match(/<!-- bench-counts alloc-more=(\d+) alloc-less=(\d+) -->/);
               let summary;
               if (counts) {
-                const [slower, faster, allocMore, allocLess] = counts.slice(1).map(Number);
+                const [allocMore, allocLess] = counts.slice(1).map(Number);
                 const parts = [];
-                if (slower) parts.push(`${slower} slower`);
-                if (faster) parts.push(`${faster} faster`);
                 if (allocMore) parts.push(`${allocMore} allocate more`);
                 if (allocLess) parts.push(`${allocLess} allocate less`);
-                // only a slower benchmark fails the job; more allocations are reported, not failed
-                const icon = slower ? '❌' : allocMore ? '⚠️' : '✅';
+                // informative only: more allocations are reported, they never fail the job
+                const icon = allocMore ? '⚠️' : '✅';
                 summary = parts.length ? `${icon} ${parts.join(', ')}` : `➖ No significant changes`;
               } else {
                 const regressions = (delta.match(/🔴/g) || []).length;
@@ -224,8 +222,7 @@ jobs:
                 `<details><summary>Show details</summary>`,
                 ``,
                 `Base: **${baseRef}** — Head: **${headSha}** ([run](${runUrl}))`,
-                `Time: 🔴/🟢 beyond ±15% and 3× the combined standard error; a 🔴 fails the job. Times on GitHub-hosted runners are noisy.`,
-                `Allocations (bytes per call, exact to a few bytes between runs): 🔴/🟢 beyond ±10%, reported only.`,
+                `Bytes allocated per call (exact to a few bytes between runs): 🔴/🟢 beyond ±10%, informative only. Times are not compared: on GitHub-hosted runners they are too noisy.`,
                 ``,
                 delta,
                 ``,
