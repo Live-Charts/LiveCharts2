@@ -55,7 +55,11 @@ public class SeriesContext(IEnumerable<ISeries> series, Chart chart)
     private readonly Dictionary<int, int> _stackRowsPositions = [];
     private readonly Dictionary<int, Bounds> _weightBounds = [];
 
-    private readonly Dictionary<string, Stacker> _stackers = [];
+    // a context is created once per measure: it reuses the stackers the previous measure used, and the chart keeps
+    // the ones this measure uses for the next one, so a stacker no measure asks for anymore (and the series it
+    // stacked) is released (the placeholder context a chart starts with has no chart)
+    private readonly Dictionary<(SeriesProperties, int), Stacker> _previousStackers = chart?._stackers ?? [];
+    private readonly Dictionary<(SeriesProperties, int), Stacker> _stackers = chart is null ? [] : chart._stackers = [];
 
     #region columns and rows
 
@@ -269,11 +273,14 @@ public class SeriesContext(IEnumerable<ISeries> series, Chart chart)
 
     private Stacker GetStacker(ISeries series, int stackGroup)
     {
-        var key = $"{series.SeriesProperties}.{stackGroup}";
+        var key = (series.SeriesProperties, stackGroup);
 
         if (!_stackers.TryGetValue(key, out var stacker))
         {
-            stacker = new Stacker();
+            // a stacker the previous measure used is cleared the first time this measure asks for it
+            if (_previousStackers.TryGetValue(key, out stacker)) stacker.Reset();
+            else stacker = new Stacker();
+
             _stackers.Add(key, stacker);
         }
 

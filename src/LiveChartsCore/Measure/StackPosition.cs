@@ -35,7 +35,12 @@ public class StackPosition
     /// <value>
     /// The stacker.
     /// </value>
-    public Stacker Stacker { get; set; } = new();
+    public Stacker Stacker
+    {
+        // created when it is read before it is set: the charts always set it, a default built eagerly was thrown away
+        get => field ??= new();
+        set;
+    }
 
     /// <summary>
     /// Gets or sets the position.
@@ -60,7 +65,9 @@ public class StackPosition
     /// <returns></returns>
     public StackedValue GetStack(ChartPoint point)
     {
-        var stack = Stacker.GetStack(point, Position);
+        // the point keeps its stacked value between frames, it is refilled, not replaced
+        var stack = point.StackedValue ?? new StackedValue();
+        Stacker.FillStack(point, Position, stack);
         stack.IsNegative = point.Coordinate.PrimaryValue < 0;
         point.StackedValue = stack;
 

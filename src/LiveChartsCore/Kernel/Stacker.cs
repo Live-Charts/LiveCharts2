@@ -34,6 +34,8 @@ public class Stacker
     private readonly List<Dictionary<double, StackedValue>> _stack = [];
     private readonly Dictionary<double, StackedTotal> _totals = [];
     private int _stackCount = 0;
+    private readonly Stack<StackedValue> _freeValues = new();
+    private readonly Stack<StackedTotal> _freeTotals = new();
     private int _knownMaxLenght = 0;
 
     /// <summary>
@@ -72,8 +74,8 @@ public class Stacker
 
         if (!_stackPositions.TryGetValue(series, out var i))
         {
-            var n = new Dictionary<double, StackedValue>(_knownMaxLenght);
-            _stack.Add(n);
+            // the dictionaries of a reset stacker are reused, they are empty
+            if (_stackCount == _stack.Count) _stack.Add(new Dictionary<double, StackedValue>(_knownMaxLenght));
             i = _stackCount++;
             _stackPositions[series] = i;
         }
@@ -124,17 +126,25 @@ public class Stacker
 
         if (!si.TryGetValue(coordinate.SecondaryValue, out var currentStack))
         {
-            currentStack = new StackedValue
-            {
-                Start = positiveStart,
-                End = positiveStart,
-                NegativeStart = negativeStart,
-                NegativeEnd = negativeStart,
-                CumulativeStart = cumulativeStart,
-                CumulativeEnd = cumulativeStart
-            };
+            currentStack = _freeValues.Count > 0 ? _freeValues.Pop() : new StackedValue();
+            currentStack.Start = positiveStart;
+            currentStack.End = positiveStart;
+            currentStack.Total = 0;
+            currentStack.NegativeStart = negativeStart;
+            currentStack.NegativeEnd = negativeStart;
+            currentStack.NegativeTotal = 0;
+            currentStack.CumulativeStart = cumulativeStart;
+            currentStack.CumulativeEnd = cumulativeStart;
+            currentStack.IsNegative = false;
             si.Add(index, currentStack);
-            if (!_totals.TryGetValue(index, out var _)) _totals.Add(index, new());
+
+            if (!_totals.ContainsKey(index))
+            {
+                var total = _freeTotals.Count > 0 ? _freeTotals.Pop() : new StackedTotal();
+                total.Positive = 0;
+                total.Negative = 0;
+                _totals.Add(index, total);
+            }
             _knownMaxLenght++;
         }
 
@@ -163,6 +173,24 @@ public class Stacker
         }
     }
 
+    // empties the stacker for a new measure, its dictionaries and values are kept to be reused
+    internal void Reset()
+    {
+        for (var i = 0; i < _stackCount; i++)
+        {
+            foreach (var value in _stack[i].Values) _freeValues.Push(value);
+            _stack[i].Clear();
+        }
+
+        foreach (var total in _totals.Values) _freeTotals.Push(total);
+        _totals.Clear();
+
+        _stackPositions.Clear();
+        _stackCount = 0;
+        _knownMaxLenght = 0;
+        MaxSeriesId = -1;
+    }
+
     /// <summary>
     /// Gets the stack.
     /// </summary>
@@ -171,36 +199,27 @@ public class Stacker
     /// <returns></returns>
     public StackedValue GetStack(ChartPoint point, int seriesStackPosition)
     {
+        var stack = new StackedValue();
+        FillStack(point, seriesStackPosition, stack);
+        return stack;
+    }
+
+    // writes the point's stack into an existing value, StackPosition.GetStack refills the value the point
+    // already holds instead of allocating one per point and frame.
+    internal void FillStack(ChartPoint point, int seriesStackPosition, StackedValue stack)
+    {
         var index = point.Coordinate.SecondaryValue;
 
-        if (!_stack[seriesStackPosition].TryGetValue(index, out var p))
-        {
-            p = new StackedValue
-            {
-                Start = 0,
-                End = 0,
-                NegativeStart = 0,
-                NegativeEnd = 0,
-                CumulativeStart = 0,
-                CumulativeEnd = 0,
-            };
-        }
+        var found = _stack[seriesStackPosition].TryGetValue(index, out var p);
+        var hasTotal = _totals.TryGetValue(index, out var total);
 
-        if (!_totals.TryGetValue(index, out var total))
-        {
-            total = new StackedTotal();
-        }
-
-        return new StackedValue
-        {
-            Start = p.Start,
-            End = p.End,
-            Total = total.Positive,
-            NegativeStart = p.NegativeStart,
-            NegativeEnd = p.NegativeEnd,
-            NegativeTotal = total.Negative,
-            CumulativeStart = p.CumulativeStart,
-            CumulativeEnd = p.CumulativeEnd
-        };
+        stack.Start = found ? p!.Start : 0;
+        stack.End = found ? p!.End : 0;
+        stack.Total = hasTotal ? total!.Positive : 0;
+        stack.NegativeStart = found ? p!.NegativeStart : 0;
+        stack.NegativeEnd = found ? p!.NegativeEnd : 0;
+        stack.NegativeTotal = hasTotal ? total!.Negative : 0;
+        stack.CumulativeStart = found ? p!.CumulativeStart : 0;
+        stack.CumulativeEnd = found ? p!.CumulativeEnd : 0;
     }
 }
