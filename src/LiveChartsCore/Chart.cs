@@ -54,8 +54,8 @@ public abstract class Chart
     internal bool _preserveFirstDraw = false;
     internal HashSet<int> _drawnSeries = [];
     internal bool _isFirstDraw = true;
-    // the stackers of the series contexts, kept between measures so their dictionaries and values are reused
-    internal readonly Dictionary<(SeriesProperties, int), Stacker> _stackers = [];
+    // the stackers the last measure used, kept so the next measure reuses their dictionaries and values
+    internal Dictionary<(SeriesProperties, int), Stacker> _stackers = [];
     private bool _keepsHoverOnUnload;
     private readonly ActionThrottler _updateThrottler;
     private readonly ActionThrottler _tooltipThrottler;
