@@ -58,6 +58,8 @@ public abstract class CorePolarAxis<TTextGeometry, TLineGeometry, TCircleGeometr
     private Bounds? _dataBounds = null;
     private Bounds? _visibleDataBounds = null;
     private LvcSize? _possibleMaxLabelSize = null;
+    private TTextGeometry? _measureLabel;
+    private readonly Dictionary<(string, float, float), LvcSize> _labelSizes = [];
     private LvcColor _labelsBackground = new(255, 255, 255);
 
     // Shared Animation reference; mutated in-place so AnimationsSpeed/EasingFunction changes
@@ -410,15 +412,7 @@ public abstract class CorePolarAxis<TTextGeometry, TLineGeometry, TCircleGeometr
     {
         if (NamePaint is null || string.IsNullOrWhiteSpace(Name)) return new LvcSize(0, 0);
 
-        var textGeometry = new TTextGeometry
-        {
-            Text = Name ?? string.Empty,
-            TextSize = (float)NameTextSize,
-            Padding = LabelsPadding,
-            Paint = NamePaint
-        };
-
-        return textGeometry.Measure();
+        return MeasureLabel(Name ?? string.Empty, (float)NameTextSize, 0, LabelsPadding, NamePaint);
     }
 
     /// <inheritdoc cref="IPlane.GetPossibleSize(Chart)"/>
@@ -467,15 +461,8 @@ public abstract class CorePolarAxis<TTextGeometry, TLineGeometry, TCircleGeometr
 
         foreach (var i in GetDrawnSeparators(EnumerateSeparators(start, s, max), min, max, polarChart))
         {
-            var textGeometry = new TTextGeometry
-            {
-                Text = labeler(i),
-                TextSize = ts,
-                RotateTransform = r + (_orientation == PolarAxisOrientation.Angle ? scaler.GetAngle(i) - 90 : 0),
-                Padding = LabelsPadding,
-                Paint = LabelsPaint
-            };
-            var m = textGeometry.Measure();
+            var m = MeasureAxisLabel(
+                labeler(i), ts, r + (_orientation == PolarAxisOrientation.Angle ? scaler.GetAngle(i) - 90 : 0));
 
             var h = (float)Math.Sqrt(Math.Pow(m.Width * 0.5, 2) + Math.Pow(m.Height * 0.5, 2));
             if (h > totalH) totalH = h;
@@ -491,6 +478,7 @@ public abstract class CorePolarAxis<TTextGeometry, TLineGeometry, TCircleGeometr
         _dataBounds = new Bounds();
         _visibleDataBounds = new Bounds();
         _possibleMaxLabelSize = null;
+        _labelSizes.Clear();
         Initialized?.Invoke(this);
     }
 
@@ -536,16 +524,7 @@ public abstract class CorePolarAxis<TTextGeometry, TLineGeometry, TCircleGeometr
 
         for (var i = Math.Ceiling(min / s) * s; i <= max; i += s)
         {
-            var textGeometry = new TTextGeometry
-            {
-                Text = labeler(i),
-                TextSize = (float)TextSize,
-                RotateTransform = (float)LabelsRotation,
-                Padding = LabelsPadding,
-                Paint = LabelsPaint
-            };
-
-            var m = textGeometry.Measure();
+            var m = MeasureAxisLabel(labeler(i), (float)TextSize, (float)LabelsRotation);
             if (m.Width > width) width = m.Width;
             if (m.Height > height) height = m.Height;
         }
@@ -628,6 +607,28 @@ public abstract class CorePolarAxis<TTextGeometry, TLineGeometry, TCircleGeometr
             separator.Label.Opacity = 0;
             separator.Label.RemoveOnCompleted = true;
         }
+    }
+
+    // An axis label measured, not drawn: each (text, size, rotation) once per measure, the sizes are forgotten when
+    // the next measure starts (see CoreAxis.MeasureAxisLabel).
+    private LvcSize MeasureAxisLabel(string text, float textSize, float rotation)
+    {
+        if (_labelSizes.TryGetValue((text, textSize, rotation), out var size)) return size;
+        size = MeasureLabel(text, textSize, rotation, LabelsPadding, LabelsPaint);
+        _labelSizes[(text, textSize, rotation)] = size;
+        return size;
+    }
+
+    // A label measured, not drawn: one geometry per axis measures them all, it is never added to a paint or a canvas.
+    private LvcSize MeasureLabel(string text, float textSize, float rotation, Padding padding, Paint? paint)
+    {
+        var label = _measureLabel ??= new TTextGeometry { IsMeasureOnly = true };
+        label.Text = text;
+        label.TextSize = textSize;
+        label.RotateTransform = rotation;
+        label.Padding = padding;
+        label.Paint = paint;
+        return label.Measure();
     }
 
     /// <summary>

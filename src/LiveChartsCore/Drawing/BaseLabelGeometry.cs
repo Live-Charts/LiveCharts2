@@ -224,6 +224,12 @@ public abstract partial class BaseLabelGeometry : Animatable, IDrawnElement
     /// <inheritdoc cref="IDrawnElement.Measure()"/>
     public abstract LvcSize Measure();
 
+    /// <summary>
+    /// Gets or sets whether the label is only measured, never drawn: a backend may then measure its text without
+    /// building what drawing it needs. The axes measure their possible labels with such a label.
+    /// </summary>
+    internal bool IsMeasureOnly { get; set; }
+
     void IDrawnElement.DisposePaints()
     {
         ((IDrawnElement)this).Stroke?.DisposeTask();

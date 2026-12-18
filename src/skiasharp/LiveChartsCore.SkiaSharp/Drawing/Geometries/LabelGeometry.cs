@@ -83,7 +83,9 @@ public class LabelGeometry : BaseLabelGeometry, IDrawnElement<SkiaSharpDrawingCo
             ? throw new Exception(
                 $"A paint is required to measure a label, please set the {nameof(Paint)} " +
                 $"property with the paint that is drawing the label.")
-            : BlobArray.Size.GetRotatedSize(RotateTransform);
+            : IsMeasureOnly
+                ? (string.IsNullOrEmpty(Text) ? new LvcSize() : this.MeasureText()).GetRotatedSize(RotateTransform)
+                : BlobArray.Size.GetRotatedSize(RotateTransform);
     }
 
     internal void PeekPaintInfo(out SKPaint skPaint, out SKFont font)
