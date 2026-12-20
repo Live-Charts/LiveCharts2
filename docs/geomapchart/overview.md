@@ -314,6 +314,23 @@ the map with the [map bounds](#map-bounds):
 
 {{ render_sample "maps/customMap" }}
 
+### Leave the world map out of trimmed apps
+
+The world map is a file embedded in `LiveChartsCore`, and every map control reads it when it is created. A trimmed or
+AOT app (NativeAOT, WebAssembly) that always loads its own maps can leave the file, and the code that reads it, out of
+the build with a feature switch in the app's project file:
+
+```xml
+<ItemGroup>
+  <RuntimeHostConfigurationOption Include="LiveChartsCore.Geo.Maps.IsEmbeddedWorldMapSupported"
+                                  Value="false"
+                                  Trim="true" />
+</ItemGroup>
+```
+
+With the switch off, a map control starts with an empty map, drawing nothing until the app sets `ActiveMap`, and
+`Maps.GetWorldMap()` throws a `NotSupportedException`. Without the switch nothing changes.
+
 ## Markers on the map
 
 The map draws its `VisualElements` on top of the lands, as the other charts do. Wrap a
