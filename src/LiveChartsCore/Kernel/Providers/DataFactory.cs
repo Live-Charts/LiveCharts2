@@ -427,9 +427,12 @@ public class DataFactory<TModel>
         }
         var IndexEntityMap = d;
 
+        // checked once: on a value type, `item is null` boxes the item when the JIT does not optimize (debug builds)
+        var canBeNull = default(TValues) is null;
+
         foreach (var item in typedValues)
         {
-            if (item is null)
+            if (canBeNull && item is null)
             {
                 yield return new MappedChartEntity();
                 index++;
@@ -445,7 +448,7 @@ public class DataFactory<TModel>
                 entity.MetaData.ChartPoints[chart.View] = point;
             }
 
-            point.Context.DataSource = item;
+            point.Context.SetValue(item);
             entity.MetaData.EntityIndex = index;
             entity.Coordinate = mapper(item, index);
             index++;

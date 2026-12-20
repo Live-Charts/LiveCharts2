@@ -92,7 +92,50 @@ public class ChartPointContext
     /// <summary>
     /// Gets the DataSource.
     /// </summary>
-    public object? DataSource { get; internal set; }
+    public object? DataSource
+    {
+        // a value type item (a double in a double[]...) is kept unboxed and boxed when it is read: the data factory
+        // sets it on every fetch, boxing it there allocated once per point per fetch.
+        get
+        {
+            var value = _value; // read once, another thread may clear it
+            return value is not null ? value.Get() : _dataSource;
+        }
+        internal set
+        {
+            _dataSource = value;
+            _value = null;
+        }
+    }
+
+    private object? _dataSource;
+    private ValueSource? _value;
+
+    /// <summary>Sets an item of a value type as the data source without boxing it.</summary>
+    internal void SetValue<T>(T item)
+    {
+        if (_value is ValueSource<T> typed)
+        {
+            typed.Value = item;
+            return;
+        }
+
+        // the holder is set before the old reference is cleared: a reader never sees both empty
+        _value = new ValueSource<T> { Value = item };
+        _dataSource = null;
+    }
+
+    private abstract class ValueSource
+    {
+        public abstract object? Get();
+    }
+
+    private sealed class ValueSource<T> : ValueSource
+    {
+        public T Value = default!;
+
+        public override object? Get() => Value;
+    }
 
     /// <summary>
     /// Gets the visual.
