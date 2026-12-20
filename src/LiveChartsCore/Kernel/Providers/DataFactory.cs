@@ -24,6 +24,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using LiveChartsCore.Defaults;
 using LiveChartsCore.Drawing;
 using LiveChartsCore.Kernel.Sketches;
@@ -38,6 +39,15 @@ public class DataFactory<TModel>
 {
     private readonly Dictionary<object, Dictionary<int, MappedChartEntity>> _chartIndexEntityMap = [];
     private ISeries? _series;
+
+    // A measure fetches a series' points twice: in the bounds pass (GetCartesianBounds) and again in the series'
+    // Invalidate. Both run while the chart's lock is held, so the values cannot change in between: the bounds pass
+    // records the points it fetched, and the next fetch of the same measure, view and values reads them instead of
+    // mapping every value again. A record belongs to one bounds pass and one reader at a time, so two charts that
+    // measure the same series on different threads never share one.
+    private FetchRecord? _record;
+    private FetchRecord? _spareRecord;
+    [ThreadStatic] private static FetchRecord? t_recordInto;
 
     /// <summary>
     /// Gets or sets the previous known bounds.
@@ -63,19 +73,55 @@ public class DataFactory<TModel>
     /// <returns></returns>
     public virtual IEnumerable<ChartPoint> Fetch(ISeries series, Chart chart)
     {
+        var record = Interlocked.Exchange(ref _record, null);
+        if (record is not null)
+        {
+            if (record.IsFor(series, chart)) return Replay(record);
+            Recycle(record);
+        }
+
+        // the bounds pass of this thread asked to record this fetch
+        var recordInto = t_recordInto;
+        if (recordInto is not null && recordInto.Owner == this) t_recordInto = null;
+        else recordInto = null;
+
+        return FetchCore(series, chart, recordInto);
+    }
+
+    private IEnumerable<ChartPoint> FetchCore(ISeries series, Chart chart, FetchRecord? recordInto)
+    {
         if (series.Values is null) yield break;
         _series = series;
 
         foreach (var value in GetEntities(series, chart))
         {
-            if (value is null)
-            {
-                yield return ChartPoint.Empty;
-                continue;
-            }
+            var point = value is null
+                ? ChartPoint.Empty
+                : value.MetaData?.ChartPoints?.GetPointForView(chart.View) ?? ChartPoint.Empty;
 
-            yield return value.MetaData?.ChartPoints?.GetPointForView(chart.View) ?? ChartPoint.Empty;
+            recordInto?.Points.Add(point);
+            yield return point;
         }
+
+        if (recordInto is not null) recordInto.IsComplete = true;
+    }
+
+    private IEnumerable<ChartPoint> Replay(FetchRecord record)
+    {
+        try
+        {
+            foreach (var point in record.Points) yield return point;
+        }
+        finally
+        {
+            Recycle(record);
+        }
+    }
+
+    private void Recycle(FetchRecord record)
+    {
+        record.Clear();
+        Volatile.Write(ref _spareRecord, record);
     }
 
     /// <summary>
@@ -103,10 +149,12 @@ public class DataFactory<TModel>
         if (_series?.Values is IEnumerable<IChartEntity>)
         {
             _series = null;
+            _record = null;
             return;
         }
 
         _series = null;
+        _record = null;
 
         var canvas = chart.Canvas;
         _ = _chartIndexEntityMap.Remove(canvas.Sync);
@@ -137,7 +185,16 @@ public class DataFactory<TModel>
 
         ChartPoint? previous = null;
 
-        foreach (var point in series.Fetch(chart))
+        // record the points for the series' Invalidate, unless a render override draws the series instead
+        var record = LiveCharts.DefaultSettings.GetProvider().GetRenderOverride(series) is null
+            ? Interlocked.Exchange(ref _spareRecord, null) ?? new FetchRecord(this)
+            : null;
+        // Fetch takes the record when it is called; a Fetch override that does not reach this one leaves it unused
+        t_recordInto = record;
+        var points = series.Fetch(chart);
+        t_recordInto = null;
+
+        foreach (var point in points)
         {
             if (point.IsEmpty) continue;
 
@@ -189,6 +246,21 @@ public class DataFactory<TModel>
             }
 
             previous = point;
+        }
+
+        if (record is not null)
+        {
+            if (record.IsComplete)
+            {
+                record.Measure = chart.SeriesContext;
+                record.View = chart.View;
+                record.Values = series.Values;
+                Volatile.Write(ref _record, record);
+            }
+            else
+            {
+                Recycle(record);
+            }
         }
 
         return new SeriesBounds(bounds, false);
@@ -459,5 +531,40 @@ public class DataFactory<TModel>
         return ValuesTransform is null
             ? values
             : ValuesTransform(chart, values);
+    }
+
+    private sealed class FetchRecord(DataFactory<TModel> owner)
+    {
+        public DataFactory<TModel> Owner { get; } = owner;
+        public List<ChartPoint> Points { get; } = [];
+        public bool IsComplete { get; set; }
+        public object? Measure { get; set; }
+        public IChartView? View { get; set; }
+        public object? Values { get; set; }
+
+        // the same measure, view and values, and no point was taken by another series since (an IChartEntity used
+        // by two series moves its point to the series that fetched it last)
+        public bool IsFor(ISeries series, Chart chart)
+        {
+            if (!IsComplete || series.Values is null ||
+                !ReferenceEquals(Measure, chart.SeriesContext) ||
+                !ReferenceEquals(View, chart.View) ||
+                !ReferenceEquals(Values, series.Values))
+                return false;
+
+            foreach (var point in Points)
+                if (point.Context.Series is not null && !ReferenceEquals(point.Context.Series, series)) return false;
+
+            return true;
+        }
+
+        public void Clear()
+        {
+            Points.Clear();
+            IsComplete = false;
+            Measure = null;
+            View = null;
+            Values = null;
+        }
     }
 }
