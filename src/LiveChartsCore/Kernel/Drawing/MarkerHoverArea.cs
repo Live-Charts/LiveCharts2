@@ -52,7 +52,7 @@ internal sealed class MarkerHoverArea : RectangleHoverArea
     /// <summary>
     /// Sets the marker the tooltip points at.
     /// </summary>
-    /// <param name="series">The series, its "Hover" state may scale the marker.</param>
+    /// <param name="scale">The scale of the hovered marker, see <see cref="GetHoverScale(ISeries)"/>.</param>
     /// <param name="x">The center x.</param>
     /// <param name="y">The center y.</param>
     /// <param name="width">The width of the marker.</param>
@@ -60,10 +60,8 @@ internal sealed class MarkerHoverArea : RectangleHoverArea
     /// <param name="strokeThickness">The thickness of the marker's stroke, half of it is drawn outside.</param>
     /// <returns>The current instance.</returns>
     public MarkerHoverArea SetMarker(
-        ISeries series, float x, float y, float width, float height, float strokeThickness)
+        LvcPoint scale, float x, float y, float width, float height, float strokeThickness)
     {
-        var scale = GetHoverScale(series);
-
         // a marker without size is not drawn, the tooltip points at the point itself.
         Center = new LvcPoint(x, y);
         RadiusX = width == 0 ? 0 : (Math.Abs(width) + strokeThickness) * 0.5f * scale.X;
@@ -106,7 +104,11 @@ internal sealed class MarkerHoverArea : RectangleHoverArea
         }
     }
 
-    private static LvcPoint GetHoverScale(ISeries series)
+    /// <summary>
+    /// Gets the scale the series' "Hover" state gives its markers, (1, 1) when it has none: two dictionary lookups,
+    /// a series reads it once per measure instead of once per point.
+    /// </summary>
+    internal static LvcPoint GetHoverScale(ISeries series)
     {
         if (!series.VisualStates.TryGetValue("Hover", out var hover) ||
             !hover.TryGetValue("ScaleTransform", out var setter) ||

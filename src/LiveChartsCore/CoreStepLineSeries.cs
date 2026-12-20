@@ -370,6 +370,7 @@ public abstract class CoreStepLineSeries<TModel, TVisual, TLabel, TPathGeometry,
 
         var ctx = BeginMeasure(cartesianChart);
         var pointsCleanup = ChartPointCleanupContext.For(everFetched);
+        var hoverScale = MarkerHoverArea.GetHoverScale(this);
 
         // Lifted out of the ref-struct context so the lambda below can close over
         // the scales — ref locals can't be captured by an anonymous method.
@@ -482,7 +483,7 @@ public abstract class CoreStepLineSeries<TModel, TVisual, TLabel, TPathGeometry,
                 if (point.Context.HoverArea is not MarkerHoverArea ha)
                     point.Context.HoverArea = ha = new MarkerHoverArea();
 
-                _ = ha.SetMarker(this, x, y, ctx.GeometrySize, ctx.GeometrySize, GeometryStroke?.StrokeThickness ?? 0);
+                _ = ha.SetMarker(hoverScale, x, y, ctx.GeometrySize, ctx.GeometrySize, GeometryStroke?.StrokeThickness ?? 0);
                 _ = ha
                     .SetDimensions(x - ctx.UnitWidthX * 0.5f, y - ctx.HalfGeometrySize, ctx.UnitWidthX, ctx.GeometrySize)
                     .CenterXToolTip();

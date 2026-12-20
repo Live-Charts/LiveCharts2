@@ -394,6 +394,7 @@ public abstract class CoreScatterSeries<TModel, TVisual, TLabel, TErrorGeometry>
 
         var ctx = BeginMeasure(cartesianChart);
         var pointsCleanup = ChartPointCleanupContext.For(everFetched);
+        var hoverScale = MarkerHoverArea.GetHoverScale(this);
 
         InitializePaints(cartesianChart);
 
@@ -434,7 +435,7 @@ public abstract class CoreScatterSeries<TModel, TVisual, TLabel, TErrorGeometry>
             if (point.Context.HoverArea is not MarkerHoverArea ha)
                 point.Context.HoverArea = ha = new MarkerHoverArea();
             _ = ha.SetMarker(
-                this, layout.X + layout.Width * 0.5f, layout.Y + layout.Height * 0.5f,
+                hoverScale, layout.X + layout.Width * 0.5f, layout.Y + layout.Height * 0.5f,
                 layout.Width, layout.Height, Stroke?.StrokeThickness ?? 0);
             _ = ha.SetDimensions(layout.X, layout.Y, layout.Width, layout.Height).CenterXToolTip().CenterYToolTip();
 

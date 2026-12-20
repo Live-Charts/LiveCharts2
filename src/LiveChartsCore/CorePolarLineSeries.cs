@@ -434,6 +434,7 @@ public abstract class CorePolarLineSeries<TModel, TVisual, TLabel, TPathGeometry
         var ctx = BeginMeasure(polarChart);
         var scaler = ctx.Scaler;
         var pointsCleanup = ChartPointCleanupContext.For(everFetched);
+        var hoverScale = MarkerHoverArea.GetHoverScale(this);
 
         var fetched = Fetch(polarChart);
         if (fetched is not ChartPoint[] points) points = [.. fetched];
@@ -531,7 +532,7 @@ public abstract class CorePolarLineSeries<TModel, TVisual, TLabel, TPathGeometry
                 var hags = ctx.GeometrySize < 16 ? 16 : ctx.GeometrySize;
                 if (data.TargetPoint.Context.HoverArea is not MarkerHoverArea ha)
                     data.TargetPoint.Context.HoverArea = ha = new MarkerHoverArea();
-                _ = ha.SetMarker(this, x, y, ctx.GeometrySize, ctx.GeometrySize, GeometryStroke?.StrokeThickness ?? 0);
+                _ = ha.SetMarker(hoverScale, x, y, ctx.GeometrySize, ctx.GeometrySize, GeometryStroke?.StrokeThickness ?? 0);
                 _ = ha.SetDimensions(x - hags * 0.5f, y - hags * 0.5f, hags, hags).CenterXToolTip().CenterYToolTip();
 
                 pointsCleanup.Clean(data.TargetPoint);
