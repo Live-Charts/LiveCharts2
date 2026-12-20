@@ -36,7 +36,8 @@ namespace LiveChartsCore.Kernel.Providers;
 /// </summary>
 public class DataFactory<TModel>
 {
-    private readonly Dictionary<object, Dictionary<int, MappedChartEntity>> _chartIndexEntityMap = [];
+    // The points of a series whose items are not chart entities, by view, then by index.
+    private readonly Dictionary<IChartView, List<ChartPoint?>> _indexedPoints = [];
     private ISeries? _series;
 
     /// <summary>
@@ -63,10 +64,17 @@ public class DataFactory<TModel>
     /// <returns></returns>
     public virtual IEnumerable<ChartPoint> Fetch(ISeries series, Chart chart)
     {
-        if (series.Values is null) yield break;
+        if (series.Values is null) return [];
         _series = series;
 
-        foreach (var value in GetEntities(series, chart))
+        return series.Values is IEnumerable<IChartEntity>
+            ? FetchEntities(series, chart)
+            : FetchIndexed(series, chart);
+    }
+
+    private IEnumerable<ChartPoint> FetchEntities(ISeries series, Chart chart)
+    {
+        foreach (var value in EnumerateChartEntities(series, chart))
         {
             if (value is null)
             {
@@ -87,11 +95,9 @@ public class DataFactory<TModel>
     {
         if (point.Context.DataSource is IChartEntity) return;
 
-        var canvas = point.Context.Chart.CoreChart.Canvas;
-        _ = _chartIndexEntityMap.TryGetValue(canvas.Sync, out var d);
-        var map = d;
-        if (map is null) return;
-        _ = map.Remove(point.Context.Entity.MetaData?.EntityIndex ?? 0);
+        if (!_indexedPoints.TryGetValue(point.Context.Chart, out var points)) return;
+        var index = point.Context.Entity.MetaData?.EntityIndex ?? 0;
+        if (index < points.Count) points[index] = null;
     }
 
     /// <summary>
@@ -108,8 +114,7 @@ public class DataFactory<TModel>
 
         _series = null;
 
-        var canvas = chart.Canvas;
-        _ = _chartIndexEntityMap.Remove(canvas.Sync);
+        _ = _indexedPoints.Remove(chart.View);
     }
 
     /// <summary>
@@ -325,25 +330,15 @@ public class DataFactory<TModel>
             }
         }
 
-        foreach (var item in _chartIndexEntityMap.Values)
+        foreach (var points in _indexedPoints.Values)
         {
-            foreach (var index in item.Values)
+            foreach (var chartPoint in points)
             {
-                foreach (var chartPoint in index.MetaData?.ChartPoints?.Values ?? Enumerable.Empty<ChartPoint>())
-                {
-                    if (chartPoint.Context.Visual is not Animatable visual) continue;
-                    visual.RemoveTransition(null);
-                }
+                if (chartPoint?.Context.Visual is not Animatable visual) continue;
+                visual.RemoveTransition(null);
             }
         }
-        _chartIndexEntityMap.Clear();
-    }
-
-    private IEnumerable<IChartEntity?> GetEntities(ISeries series, Chart chart)
-    {
-        return series.Values is IEnumerable<IChartEntity>
-            ? EnumerateChartEntities(series, chart)
-            : EnumerateIndexedEntities(series, chart);
+        _indexedPoints.Clear();
     }
 
     private IEnumerable<IChartEntity> EnumerateChartEntities(ISeries series, Chart chart)
@@ -382,75 +377,79 @@ public class DataFactory<TModel>
         }
     }
 
-    private IEnumerable<IChartEntity?> EnumerateIndexedEntities(ISeries series, Chart chart)
+    private IEnumerable<ChartPoint> FetchIndexed(ISeries series, Chart chart)
     {
         if (typeof(TModel) == typeof(object))
         {
             // exception for for object, this is normally used by xaml generated series... kind of a hack
-            if (series.Values is IEnumerable<short>) return EnumerateIndexedEntities<short>(series, chart);
-            if (series.Values is IEnumerable<int>) return EnumerateIndexedEntities<int>(series, chart);
-            if (series.Values is IEnumerable<long>) return EnumerateIndexedEntities<long>(series, chart);
-            if (series.Values is IEnumerable<float>) return EnumerateIndexedEntities<float>(series, chart);
-            if (series.Values is IEnumerable<double>) return EnumerateIndexedEntities<double>(series, chart);
-            if (series.Values is IEnumerable<decimal>) return EnumerateIndexedEntities<decimal>(series, chart);
-            if (series.Values is IEnumerable<short?>) return EnumerateIndexedEntities<short?>(series, chart);
-            if (series.Values is IEnumerable<int?>) return EnumerateIndexedEntities<int?>(series, chart);
-            if (series.Values is IEnumerable<long?>) return EnumerateIndexedEntities<long?>(series, chart);
-            if (series.Values is IEnumerable<float?>) return EnumerateIndexedEntities<float?>(series, chart);
-            if (series.Values is IEnumerable<double?>) return EnumerateIndexedEntities<double?>(series, chart);
-            if (series.Values is IEnumerable<decimal?>) return EnumerateIndexedEntities<decimal?>(series, chart);
+            if (series.Values is IEnumerable<short>) return FetchIndexed<short>(series, chart);
+            if (series.Values is IEnumerable<int>) return FetchIndexed<int>(series, chart);
+            if (series.Values is IEnumerable<long>) return FetchIndexed<long>(series, chart);
+            if (series.Values is IEnumerable<float>) return FetchIndexed<float>(series, chart);
+            if (series.Values is IEnumerable<double>) return FetchIndexed<double>(series, chart);
+            if (series.Values is IEnumerable<decimal>) return FetchIndexed<decimal>(series, chart);
+            if (series.Values is IEnumerable<short?>) return FetchIndexed<short?>(series, chart);
+            if (series.Values is IEnumerable<int?>) return FetchIndexed<int?>(series, chart);
+            if (series.Values is IEnumerable<long?>) return FetchIndexed<long?>(series, chart);
+            if (series.Values is IEnumerable<float?>) return FetchIndexed<float?>(series, chart);
+            if (series.Values is IEnumerable<double?>) return FetchIndexed<double?>(series, chart);
+            if (series.Values is IEnumerable<decimal?>) return FetchIndexed<decimal?>(series, chart);
         }
 
-        return EnumerateIndexedEntities<TModel>(series, chart);
+        return FetchIndexed<TModel>(series, chart);
     }
 
-    private IEnumerable<IChartEntity?> EnumerateIndexedEntities<TValues>(ISeries series, Chart chart)
+    // The points of a series whose items are not chart entities (a double[], models with a mapping...). They are
+    // kept in a list per view, by index: one lookup per fetch instead of two dictionary lookups per point (the
+    // index and the entity's view). A fetch runs under the chart's lock, and each view only touches its own list.
+    private IEnumerable<ChartPoint> FetchIndexed<TValues>(ISeries series, Chart chart)
     {
         if (series.Values is null) yield break;
 
         if (GetValues(series.Values, chart) is not IEnumerable<TValues> typedValues)
             yield break;
 
-        var canvas = chart.Canvas;
+        var view = chart.View;
 
         var mapper =
             (series is ISeries<TValues> typedSeries ? typedSeries.Mapping : null)
             ?? LiveCharts.DefaultSettings.GetMap<TValues>();
 
-        var index = 0;
-
-        _ = _chartIndexEntityMap.TryGetValue(canvas.Sync, out var d);
-        if (d is null)
+        if (!_indexedPoints.TryGetValue(view, out var points))
         {
-            d = [];
-            _chartIndexEntityMap[canvas.Sync] = d;
+            points = [];
+            _indexedPoints[view] = points;
         }
-        var IndexEntityMap = d;
+
+        var index = 0;
 
         foreach (var item in typedValues)
         {
             if (item is null)
             {
-                yield return new MappedChartEntity();
                 index++;
+                yield return ChartPoint.Empty;
                 continue;
             }
 
-            if (!IndexEntityMap.TryGetValue(index, out var entity))
-                IndexEntityMap[index] = entity = new MappedChartEntity { MetaData = new ChartEntityMetaData() };
+            while (points.Count <= index) points.Add(null);
 
-            if (!entity.MetaData!.ChartPoints!.TryGetValue(chart.View, out var point))
+            var point = points[index];
+            if (point is null)
             {
-                point = new ChartPoint(chart.View, series, entity);
-                entity.MetaData.ChartPoints[chart.View] = point;
+                var created = new MappedChartEntity { MetaData = new ChartEntityMetaData() };
+                point = new ChartPoint(view, series, created);
+                created.MetaData.ChartPoints![view] = point;
+                points[index] = point;
             }
 
+            var entity = (MappedChartEntity)point.Context.Entity;
             point.Context.DataSource = item;
-            entity.MetaData.EntityIndex = index;
+            entity.MetaData!.EntityIndex = index;
             entity.Coordinate = mapper(item, index);
             index++;
 
-            yield return entity;
+            yield return point;
         }
     }
 
