@@ -14,6 +14,7 @@ namespace CoreTests.OtherTests;
 [TestClass]
 public class DataSourceBoxingTests
 {
+#if NET5_0_OR_GREATER // GC.GetAllocatedBytesForCurrentThread is not in .NET Framework
     // The data factory sets every point's DataSource on every fetch; for value type items (a double[]) that boxed
     // each value, once per point per fetch. A measure of 10,000 doubles must not allocate a box per point.
     [TestMethod]
@@ -38,6 +39,7 @@ public class DataSourceBoxingTests
         Assert.IsTrue(allocated < count * 24 / 4,
             $"a measure of {count} doubles allocated {allocated:N0} bytes");
     }
+#endif
 
     [TestMethod]
     public void DataSourceReturnsAValueTypeItem()
