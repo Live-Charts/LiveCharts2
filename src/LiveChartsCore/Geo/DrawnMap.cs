@@ -128,9 +128,7 @@ public class DrawnMap : IDisposable
             Layers.Add(layerName, layer);
         }
 
-        var geoJson = System.Text.Json.JsonSerializer.Deserialize(
-            streamReader.ReadToEnd(),
-            GeoJsonFileSourceGenerationContext.Default.GeoJsonFile) ?? throw new Exception("Map not found");
+        var geoJson = GeoJsonReader.Read(streamReader.ReadToEnd()) ?? throw new Exception("Map not found");
 
         layer.AddFile(geoJson);
         return layer;
