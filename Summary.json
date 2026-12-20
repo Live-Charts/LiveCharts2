@@ -1,29 +1,29 @@
 {
   "summary": {
-    "generatedon": "2026-12-18T20:28:53Z",
+    "generatedon": "2026-12-20T19:28:50Z",
     "parser": "DynamicCodeCoverage",
     "assemblies": 2,
     "classes": 367,
-    "files": 587,
-    "coveredlines": 23860,
-    "uncoveredlines": 3827,
-    "coverablelines": 27687,
-    "totallines": 79243,
-    "linecoverage": 86.1,
+    "files": 576,
+    "coveredlines": 23616,
+    "uncoveredlines": 3706,
+    "coverablelines": 27322,
+    "totallines": 78575,
+    "linecoverage": 86.4,
     "coveredbranches": 0,
     "totalbranches": 0,
-    "coveredmethods": 2828,
-    "fullcoveredmethods": 2442,
-    "totalmethods": 3433,
-    "methodcoverage": 82.3,
-    "fullmethodcoverage": 71.1
+    "coveredmethods": 2813,
+    "fullcoveredmethods": 2435,
+    "totalmethods": 3403,
+    "methodcoverage": 82.6,
+    "fullmethodcoverage": 71.5
  },
   "metrics": [
-    { "name": "Blocks covered", "value": 40062 },
-    { "name": "Blocks not covered", "value": 6229 } ],
+    { "name": "Blocks covered", "value": 39825 },
+    { "name": "Blocks not covered", "value": 6087 } ],
   "coverage": {
     "assemblies": [
-      { "name": "LiveChartsCore.dll", "classes": 242, "coverage": 86.8, "coveredlines": 18189, "coverablelines": 20944, "totallines": 56182, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 85.4, "fullmethodcoverage": 75.2, "coveredmethods": 2155, "fullcoveredmethods": 1897, "totalmethods": 2522, "classesinassembly": [
+      { "name": "LiveChartsCore.dll", "classes": 242, "coverage": 87.2, "coveredlines": 17945, "coverablelines": 20579, "totallines": 55514, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 85.8, "fullmethodcoverage": 75.8, "coveredmethods": 2140, "fullcoveredmethods": 1890, "totalmethods": 2492, "classesinassembly": [
         { "name": "LiveChartsCore.AxisMeasureContext", "coverage": 100, "coveredlines": 20, "coverablelines": 20, "totallines": 130, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 100, "fullmethodcoverage": 100, "coveredmethods": 1, "fullcoveredmethods": 1, "totalmethods": 1 },
         { "name": "LiveChartsCore.BarLayout", "coverage": 100, "coveredlines": 10, "coverablelines": 10, "totallines": 76, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 100, "fullmethodcoverage": 100, "coveredmethods": 1, "fullcoveredmethods": 1, "totalmethods": 1 },
         { "name": "LiveChartsCore.BarMeasureContext", "coverage": 100, "coveredlines": 19, "coverablelines": 19, "totallines": 112, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 100, "fullmethodcoverage": 100, "coveredmethods": 1, "fullcoveredmethods": 1, "totalmethods": 1 },
@@ -132,8 +132,8 @@
         { "name": "LiveChartsCore.Generators.XamlClassAttribute", "coverage": 0, "coveredlines": 0, "coverablelines": 4, "totallines": 100, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 0, "fullmethodcoverage": 0, "coveredmethods": 0, "fullcoveredmethods": 0, "totalmethods": 1 },
         { "name": "LiveChartsCore.Generators.XamlGeneration", "coverage": 0, "coveredlines": 0, "coverablelines": 71, "totallines": 137, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 0, "fullmethodcoverage": 0, "coveredmethods": 0, "fullcoveredmethods": 0, "totalmethods": 7 },
         { "name": "LiveChartsCore.Geo.ControlCoordinatesProjector", "coverage": 81.9, "coveredlines": 50, "coverablelines": 61, "totallines": 171, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 75, "fullmethodcoverage": 62.5, "coveredmethods": 6, "fullcoveredmethods": 5, "totalmethods": 8 },
-        { "name": "LiveChartsCore.Geo.DrawnMap", "coverage": 38, "coveredlines": 24, "coverablelines": 63, "totallines": 233, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 31.5, "fullmethodcoverage": 21, "coveredmethods": 6, "fullcoveredmethods": 4, "totalmethods": 19 },
-        { "name": "LiveChartsCore.Geo.GeoJsonFileSourceGenerationContext", "coverage": 71.6, "coveredlines": 308, "coverablelines": 430, "totallines": 810, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 61.5, "fullmethodcoverage": 38.4, "coveredmethods": 24, "fullcoveredmethods": 15, "totalmethods": 39 },
+        { "name": "LiveChartsCore.Geo.DrawnMap", "coverage": 36, "coveredlines": 22, "coverablelines": 61, "totallines": 231, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 31.5, "fullmethodcoverage": 21, "coveredmethods": 6, "fullcoveredmethods": 4, "totalmethods": 19 },
+        { "name": "LiveChartsCore.Geo.GeoJsonReader", "coverage": 98.5, "coveredlines": 66, "coverablelines": 67, "totallines": 144, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 100, "fullmethodcoverage": 88.8, "coveredmethods": 9, "fullcoveredmethods": 8, "totalmethods": 9 },
         { "name": "LiveChartsCore.Geo.GeoTooltipPoint", "coverage": 50, "coveredlines": 2, "coverablelines": 4, "totallines": 80, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 33.3, "fullmethodcoverage": 33.3, "coveredmethods": 1, "fullcoveredmethods": 1, "totalmethods": 3 },
         { "name": "LiveChartsCore.Geo.GeoTooltipValue", "coverage": 100, "coveredlines": 1, "coverablelines": 1, "totallines": 80, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 100, "fullmethodcoverage": 100, "coveredmethods": 1, "fullcoveredmethods": 1, "totalmethods": 1 },
         { "name": "LiveChartsCore.Geo.GeoVisualElement", "coverage": 82.8, "coveredlines": 29, "coverablelines": 35, "totallines": 140, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 88.8, "fullmethodcoverage": 77.7, "coveredmethods": 8, "fullcoveredmethods": 7, "totalmethods": 9 },
