@@ -199,8 +199,11 @@ public partial class MotionCanvas : IDisposable, IRenderMode
     {
         _ticker?.DisposeTicker();
         _ticker = null!;
-        _glView?.Dispose();
-        _canvasView?.Dispose();
+        // Do not dispose _glView/_canvasView here: the Blazor renderer owns the
+        // child components and disposes them itself. Disposing them manually as
+        // well runs their JS cleanup twice, and the second
+        // ResizeObserver.unobserve call throws because the element is already
+        // gone (see #2498).
         _ = (_dom?.StopFrameTicker(_dotNetRef!));
         _dotNetRef?.Dispose();
         _dotNetRef = null;
