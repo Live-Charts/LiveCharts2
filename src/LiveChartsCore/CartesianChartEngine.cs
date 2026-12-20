@@ -322,6 +322,9 @@ public class CartesianChartEngine(
     /// <returns></returns>
     protected internal override void Measure()
     {
+        // the transitions this measure starts share one instant; see CoreMotionCanvas.FreezeClock
+        using var clock = CoreMotionCanvas.FreezeClock();
+
 #if DEBUG
         if (LiveCharts.EnableLogging)
         {

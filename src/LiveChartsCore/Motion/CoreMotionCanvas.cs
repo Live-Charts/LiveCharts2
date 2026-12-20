@@ -97,6 +97,31 @@ public class CoreMotionCanvas : IDisposable
             ? DebugElapsedMilliseconds
             : t_isDrawingFrame ? t_frameMilliseconds : s_clock.ElapsedMilliseconds;
 
+    /// <summary>
+    /// Freezes the clock until the returned scope is disposed: the animated properties a measure sets read one
+    /// instant, as they do in a frame, instead of reading the clock once or twice per property set. Inside a frame
+    /// (or a measure that is already frozen) the outer instant is kept.
+    /// </summary>
+    internal static ClockScope FreezeClock()
+    {
+        var scope = new ClockScope(t_isDrawingFrame, t_frameMilliseconds);
+        if (!t_isDrawingFrame)
+        {
+            t_frameMilliseconds = s_clock.ElapsedMilliseconds;
+            t_isDrawingFrame = true;
+        }
+        return scope;
+    }
+
+    internal readonly struct ClockScope(bool wasFrozen, long previous) : IDisposable
+    {
+        public void Dispose()
+        {
+            t_isDrawingFrame = wasFrozen;
+            t_frameMilliseconds = previous;
+        }
+    }
+
     internal static long DebugElapsedMilliseconds { get; set; } = -1;
     internal static bool IsTesting { get; set; }
 

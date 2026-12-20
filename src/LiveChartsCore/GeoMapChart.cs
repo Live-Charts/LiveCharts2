@@ -476,6 +476,9 @@ public class GeoMapChart : Chart
     /// <inheritdoc/>
     protected internal override void Measure()
     {
+        // the transitions this measure starts share one instant; see CoreMotionCanvas.FreezeClock
+        using var clock = CoreMotionCanvas.FreezeClock();
+
         _ = Interlocked.Exchange(ref _isRotationMeasureQueued, 0);
 
         // Snapshot last frame's measured elements into _toDeleteElements; each
