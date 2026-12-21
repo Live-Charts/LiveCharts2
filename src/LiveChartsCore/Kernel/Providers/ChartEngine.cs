@@ -52,6 +52,33 @@ public abstract class ChartEngine
     public virtual ISeriesRenderOverride? GetRenderOverride(ISeries series) => null;
 
     /// <summary>
+    /// Optionally returns an override for a <paramref name="series"/> whose model type is
+    /// <typeparamref name="TModel"/>. The chart calls this overload for every series that derives
+    /// from <see cref="Series{TModel, TVisual, TLabel}"/>, so a provider can build a generic
+    /// override with <c>new MyOverride&lt;TModel&gt;()</c> instead of constructing the type through
+    /// reflection, which trimmed and NativeAOT apps cannot do for types they never saw at compile time.
+    /// The default implementation calls <see cref="GetRenderOverride(ISeries)"/>, so providers that
+    /// only override that method keep working; series that do not derive from that base class
+    /// are still resolved through <see cref="GetRenderOverride(ISeries)"/>.
+    /// <para>The same caching advice applies: this is called on every measure pass and pointer move.</para>
+    /// </summary>
+    /// <typeparam name="TModel">The model type of the series.</typeparam>
+    /// <param name="series">The series.</param>
+    public virtual ISeriesRenderOverride? GetRenderOverride<TModel>(ISeries series) => GetRenderOverride(series);
+
+    /// <summary>
+    /// Gets the render override of the current provider for <paramref name="series"/>, passing
+    /// its model type when the series knows it.
+    /// </summary>
+    internal static ISeriesRenderOverride? GetRenderOverrideFor(ISeries series)
+    {
+        var provider = LiveCharts.DefaultSettings.GetProvider();
+        return series is IRenderOverrideSource source
+            ? source.GetRenderOverride(provider)
+            : provider.GetRenderOverride(series);
+    }
+
+    /// <summary>
     /// Gets a new instance of the default map factory.
     /// </summary>
     /// <returns></returns>

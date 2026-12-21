@@ -48,7 +48,7 @@ namespace LiveChartsCore;
 /// <seealso cref="IDisposable" />
 /// <seealso cref="INotifyPropertyChanged" />
 public abstract class Series<TModel, TVisual, TLabel>
-    : ChartElement, ISeries, ISeries<TModel>, IInternalSeries, INotifyPropertyChanged
+    : ChartElement, ISeries, ISeries<TModel>, IInternalSeries, IRenderOverrideSource, INotifyPropertyChanged
         where TVisual : DrawnGeometry, new()
         where TLabel : BaseLabelGeometry, new()
 {
@@ -126,6 +126,9 @@ public abstract class Series<TModel, TVisual, TLabel>
 
     /// <inheritdoc cref="ISeries.SeriesProperties"/>
     public SeriesProperties SeriesProperties { get; internal set; }
+
+    ISeriesRenderOverride? IRenderOverrideSource.GetRenderOverride(ChartEngine provider) =>
+        provider.GetRenderOverride<TModel>(this);
 
     SeriesProperties IInternalSeries.SeriesProperties
     {
