@@ -24,6 +24,8 @@
     <EmbeddedResource Include="Geo/world.geojson">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </EmbeddedResource>
+    <!-- the feature switch that leaves the world map out of trimmed and AOT apps (Geo/Maps.cs) -->
+    <EmbeddedResource Include="ILLink.Substitutions.xml" LogicalName="ILLink.Substitutions.xml" />
   </ItemGroup>
 
   <PropertyGroup Condition="'$(TargetFramework)' == 'net462'">

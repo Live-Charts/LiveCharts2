@@ -1,0 +1,13 @@
+<!--
+  Trimming and AOT: an app that sets the feature switch LiveChartsCore.Geo.Maps.IsEmbeddedWorldMapSupported to false
+  (RuntimeHostConfigurationOption with Trim="true") gets IsEmbeddedWorldMapSupported folded to false, so the code that
+  reads the embedded world map is never reached, and the map file itself removed from the assembly.
+-->
+<linker>
+  <assembly fullname="LiveChartsCore" feature="LiveChartsCore.Geo.Maps.IsEmbeddedWorldMapSupported" featurevalue="false">
+    <resource name="LiveChartsCore.Geo.world.geojson" action="remove" />
+    <type fullname="LiveChartsCore.Geo.Maps">
+      <method signature="System.Boolean get_IsEmbeddedWorldMapSupported()" body="stub" value="false" />
+    </type>
+  </assembly>
+</linker>

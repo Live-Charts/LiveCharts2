@@ -79,7 +79,8 @@ public partial class SourceGenMapChart : IGeoMapView
         CoreChart.UpdateStarted += OnCoreUpdateStarted;
         CoreChart.UpdateFinished += OnCoreUpdateFinished;
 
-        ActiveMap = Maps.GetWorldMap();
+        // without the embedded world map (a feature switch) the control starts with an empty map until the app sets one
+        ActiveMap = Maps.IsEmbeddedWorldMapSupported ? Maps.GetWorldMap() : new DrawnMap();
         SyncContext = new object();
         Tooltip = new SKDefaultGeoTooltip();
     }

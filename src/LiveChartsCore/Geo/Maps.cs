@@ -31,13 +31,33 @@ namespace LiveChartsCore.Geo;
 /// </summary>
 public static class Maps
 {
+    private const string EmbeddedWorldMapSwitch = "LiveChartsCore.Geo.Maps.IsEmbeddedWorldMapSupported";
+
+    /// <summary>
+    /// Gets whether the world map embedded in LiveChartsCore can be read: true unless the app sets the feature switch
+    /// <c>LiveChartsCore.Geo.Maps.IsEmbeddedWorldMapSupported</c> to false. A trimmed or AOT app that sets it with
+    /// <c>Trim="true"</c> leaves the map file and the code that reads it out (ILLink.Substitutions.xml), and its map
+    /// controls start with an empty map until the app sets one.
+    /// </summary>
+    internal static bool IsEmbeddedWorldMapSupported =>
+        !AppContext.TryGetSwitch(EmbeddedWorldMapSwitch, out var isSupported) || isSupported;
+
     /// <summary>
     /// Gets the world map.
     /// </summary>
     /// <returns>The map.</returns>
     /// <exception cref="Exception">Map not found</exception>
+    /// <exception cref="NotSupportedException">
+    /// The app turned the embedded world map off with the feature switch
+    /// <c>LiveChartsCore.Geo.Maps.IsEmbeddedWorldMapSupported</c>.
+    /// </exception>
     public static DrawnMap GetWorldMap()
     {
+        if (!IsEmbeddedWorldMapSupported)
+            throw new NotSupportedException(
+                $"The embedded world map is turned off ({EmbeddedWorldMapSwitch}=false). " +
+                $"Load a map with {nameof(GetMapFromStreamReader)} or {nameof(GetMapFromDirectory)} instead.");
+
         var a = Assembly.GetExecutingAssembly();
         var map = "LiveChartsCore.Geo.world.geojson";
         using var reader = new StreamReader(a.GetManifestResourceStream(map) ?? throw new Exception("file not found"));
