@@ -76,7 +76,7 @@ internal sealed class ActionDebouncer(TimeSpan delay) : IDisposable
             // would terminate the process. Trace the exception (matching
             // the pattern in Chart.UpdateThrottlerUnlocked from #1826) so
             // listeners get a signal instead of a silent crash.
-            Trace.WriteLine($"[LiveCharts] debounced action failed: {ex}");
+            Trace.WriteLine("[LiveCharts] debounced action failed: " + ex);
         }
     }
 }
