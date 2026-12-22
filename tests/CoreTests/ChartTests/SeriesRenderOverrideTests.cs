@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using LiveChartsCore;
+using LiveChartsCore.Defaults;
 using LiveChartsCore.Drawing;
 using LiveChartsCore.Kernel;
 using LiveChartsCore.Kernel.Providers;
@@ -135,6 +136,82 @@ public class SeriesRenderOverrideTests
             Assert.IsTrue(declined > 0, "a declining override must let the series render its own paints");
             Assert.IsTrue(engaged < declined,
                 $"an engaging override must bypass the series' per-point Invalidate (declined={declined}, engaged={engaged})");
+        }
+        finally
+        {
+            LiveCharts.Configure(s => s.AddSkiaSharp());
+        }
+    }
+
+    // A provider that only answers the generic overload and records the model types it was asked for.
+    private sealed class ModelTypeEngine : SkiaSharpProvider
+    {
+        public readonly List<System.Type> Models = [];
+
+        public override ISeriesRenderOverride? GetRenderOverride<TModel>(ISeries series)
+        {
+            lock (Models) Models.Add(typeof(TModel));
+            return null;
+        }
+
+        public override ISeriesRenderOverride? GetRenderOverride(ISeries series) => null;
+    }
+
+    [TestMethod]
+    public void Provider_ReceivesTheSeriesModelType()
+    {
+        var engine = new ModelTypeEngine();
+        try
+        {
+            LiveCharts.Configure(s => s.HasProvider(engine));
+
+            var chart = new SKCartesianChart
+            {
+                Width = 600,
+                Height = 400,
+                Series =
+                [
+                    new LineSeries<double> { Values = [1, 2, 3] },
+                    new ColumnSeries<ObservablePoint> { Values = [new(0, 1), new(1, 2)] },
+                    new ScatterSeries<ObservableValue> { Values = [new(1), new(2)] },
+                ],
+                XAxes = [new Axis()],
+                YAxes = [new Axis()]
+            };
+            _ = chart.GetImage();
+
+            CollectionAssert.IsSubsetOf(
+                new[] { typeof(double), typeof(ObservablePoint), typeof(ObservableValue) },
+                engine.Models.Distinct().ToArray(),
+                "the chart must ask the provider through the generic overload with each series' model type");
+        }
+        finally
+        {
+            LiveCharts.Configure(s => s.AddSkiaSharp());
+        }
+    }
+
+    [TestMethod]
+    public void ProviderWithOnlyTheOldOverload_IsStillConsulted()
+    {
+        // FakeEngine only overrides GetRenderOverride(ISeries): the generic default must forward to it.
+        var over = new RecordingOverride();
+        try
+        {
+            LiveCharts.Configure(s => s.HasProvider(new FakeEngine(over)));
+
+            var chart = new SKCartesianChart
+            {
+                Width = 600,
+                Height = 400,
+                Series = [new LineSeries<ObservablePoint> { Values = [new(0, 1), new(1, 2)] }],
+                XAxes = [new Axis()],
+                YAxes = [new Axis()]
+            };
+            _ = chart.GetImage();
+
+            Assert.IsTrue(over.RenderConsulted, "the old overload must still be consulted for rendering");
+            Assert.IsTrue(over.BoundsConsulted, "the old overload must still be consulted for bounds");
         }
         finally
         {

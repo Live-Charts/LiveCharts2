@@ -709,7 +709,7 @@ public abstract class Chart
     /// </summary>
     internal IEnumerable<ChartPoint> HitTestSeries(
         ISeries series, LvcPoint pointerPosition, FindingStrategy strategy, FindPointFor findPointFor)
-        => LiveCharts.DefaultSettings.GetProvider().GetRenderOverride(series)
+        => ChartEngine.GetRenderOverrideFor(series)
                ?.TryFindHitPoints(series, this, pointerPosition, strategy, findPointFor)
            ?? series.FindHitPoints(this, pointerPosition, strategy, findPointFor);
 
@@ -719,7 +719,7 @@ public abstract class Chart
     public void AddVisual(IChartElement element)
     {
         if (element is not ISeries s ||
-            LiveCharts.DefaultSettings.GetProvider().GetRenderOverride(s) is not { } renderOverride ||
+            ChartEngine.GetRenderOverrideFor(s) is not { } renderOverride ||
             !renderOverride.TryRender(s, this))
         {
             element.Invalidate(this);
@@ -811,7 +811,7 @@ public abstract class Chart
             {
                 // Let a provider render override release any resources it allocated
                 // for this series before the series itself is disposed.
-                LiveCharts.DefaultSettings.GetProvider().GetRenderOverride(series)?.OnRemoved(View, series);
+                ChartEngine.GetRenderOverrideFor(series)?.OnRemoved(View, series);
 
                 // series delete softly and animate as they leave the UI.
                 // UPDATE

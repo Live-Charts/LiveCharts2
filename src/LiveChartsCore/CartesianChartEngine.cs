@@ -26,6 +26,7 @@ using System.Diagnostics;
 using System.Linq;
 using LiveChartsCore.Drawing;
 using LiveChartsCore.Kernel;
+using LiveChartsCore.Kernel.Providers;
 using LiveChartsCore.Kernel.Sketches;
 using LiveChartsCore.Measure;
 using LiveChartsCore.Motion;
@@ -454,7 +455,7 @@ public class CartesianChartEngine(
             var yAxis = GetYAxis(series);
 
             var seriesBounds =
-                LiveCharts.DefaultSettings.GetProvider().GetRenderOverride(series) is { } boundsOverride &&
+                ChartEngine.GetRenderOverrideFor(series) is { } boundsOverride &&
                 boundsOverride.TryGetBounds(series, this, xAxis, yAxis, out var overrideBounds)
                     ? overrideBounds.Bounds
                     : series.GetBounds(this, xAxis, yAxis).Bounds;
