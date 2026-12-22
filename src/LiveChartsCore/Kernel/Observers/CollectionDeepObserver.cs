@@ -209,32 +209,60 @@ public class CollectionDeepObserver : IObserver
     // the value-equality Remove and leak past Dispose). Untrackable by nature, every ctor.
     private void OnItemsAdded(IEnumerable newItems)
     {
-        foreach (var item in newItems)
+        // By index when the items are a list (NewItems always is), otherwise as IEnumerable<object>.
+        // A foreach over the non-generic IEnumerable dispatches over every collection type of the
+        // app, so an ahead-of-time compiler keeps the boxing enumerator of each of them.
+        if (newItems is IList list)
         {
-            if (_tracksItemProperties && item is INotifyPropertyChanged inpcItem && item is not ValueType)
-            {
-                if (_itemsListening.Add(inpcItem))
-                {
-                    inpcItem.PropertyChanged += OnItemPropertyChanged;
-                }
-            }
-
-            _onItemAdded?.Invoke(item);
+            for (var i = 0; i < list.Count; i++) OnItemAdded(list[i]!);
+            return;
         }
+
+        if (newItems is IEnumerable<object> items)
+        {
+            foreach (var item in items) OnItemAdded(item);
+            return;
+        }
+    }
+
+    private void OnItemAdded(object item)
+    {
+        if (_tracksItemProperties && item is INotifyPropertyChanged inpcItem && item is not ValueType)
+        {
+            if (_itemsListening.Add(inpcItem))
+            {
+                inpcItem.PropertyChanged += OnItemPropertyChanged;
+            }
+        }
+
+        _onItemAdded?.Invoke(item);
     }
 
     private void OnItemsRemoved(IEnumerable oldItems)
     {
-        foreach (var item in oldItems)
+        // the same walk as OnItemsAdded
+        if (oldItems is IList list)
         {
-            if (_tracksItemProperties && item is INotifyPropertyChanged inpcItem && item is not ValueType
-                && _itemsListening.Remove(inpcItem))
-            {
-                inpcItem.PropertyChanged -= OnItemPropertyChanged;
-            }
-
-            _onItemRemoved?.Invoke(item);
+            for (var i = 0; i < list.Count; i++) OnItemRemoved(list[i]!);
+            return;
         }
+
+        if (oldItems is IEnumerable<object> items)
+        {
+            foreach (var item in items) OnItemRemoved(item);
+            return;
+        }
+    }
+
+    private void OnItemRemoved(object item)
+    {
+        if (_tracksItemProperties && item is INotifyPropertyChanged inpcItem && item is not ValueType
+            && _itemsListening.Remove(inpcItem))
+        {
+            inpcItem.PropertyChanged -= OnItemPropertyChanged;
+        }
+
+        _onItemRemoved?.Invoke(item);
     }
 
     private void OnItemPropertyChanged(object? sender, PropertyChangedEventArgs e) => _onChange();
