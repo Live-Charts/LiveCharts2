@@ -108,6 +108,39 @@ if (model == null)
 
 Early `return`, `continue` and `break` should be used when possible.
 
+## No LINQ in the engine
+
+`LiveChartsCore` and `LiveChartsCore.SkiaSharpView` do not use LINQ (`Where`, `Select`, `ToArray`, `from x in y`...).
+Write a loop instead:
+
+```csharp
+// no
+foreach (var section in Sections.Where(x => x.IsVisible)) AddVisual(section);
+
+// yes
+foreach (var section in Sections)
+    if (section.IsVisible) AddVisual(section);
+```
+
+**Why:** this code runs every time a chart is measured, and most LINQ calls allocate. LINQ also makes ahead-of-time
+compiled apps (NativeAOT, WebAssembly) larger, and the size only goes away when nothing in the engine uses it: a single
+call brings a part of it back.
+
+**Where:** only in those two projects. Samples, tests and the views of each platform can use LINQ.
+
+**How it is checked:**
+
+- the build fails with `RS0030` on any use of `System.Linq`. Do not silence it with `#pragma` or `NoWarn`, write the loop.
+- the compiler can also add LINQ on its own: `[.. items]` calls `Enumerable.ToArray` when `items` is an
+  `IEnumerable<T>` and the result is an array. `RS0030` does not see that one, the `NoLinqInTheEngine` test does. Use
+  `new List<T>(items).ToArray()` there; `[.. items]` is fine when `items` is an array or a list.
+
+**When you replace LINQ, keep what the code does:**
+
+- `OrderBy` keeps the order of equal items, `List<T>.Sort` and `Array.Sort` do not.
+- a property that returns a query runs it again on every read; an iterator (`yield return`) does the same, a list does not.
+- to iterate a collection while it changes, use the `Snapshot()` extension.
+
 # Naming files
 
 The documentation is generated automatically, it is important that all the files are named the same as the object name.
