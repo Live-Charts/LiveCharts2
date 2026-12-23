@@ -30,7 +30,8 @@ namespace LiveChartsCore.SkiaSharpView.Drawing.Geometries;
 public static class Svg
 {
     /// <summary>
-    /// Draws the given path to the canvas.
+    /// Draws the given path to the canvas, scaled to the given size. The stroke is not scaled, it is centered on the
+    /// edge of the shape.
     /// </summary>
     /// <param name="context">The drawing context.</param>
     /// <param name="paint">The paint.</param>
@@ -50,35 +51,28 @@ public static class Svg
         float height,
         bool fitToSize = false)
     {
-        _ = context.Canvas.Save();
-
-        var canvas = context.Canvas;
         _ = path.GetTightBounds(out var bounds);
 
-        if (fitToSize)
-        {
-            // fit to both axes
-            canvas.Translate(x + width / 2f, y + height / 2f);
-            canvas.Scale(
-                width / (bounds.Width + paint.StrokeWidth),
-                height / (bounds.Height + paint.StrokeWidth));
-            canvas.Translate(-bounds.MidX, -bounds.MidY);
-        }
-        else
-        {
-            // fit to the max dimension
-            // preserve the corresponding scale in the min axis.
-            var maxB = bounds.Width < bounds.Height ? bounds.Height : bounds.Width;
+        // by default both axes are scaled by the max dimension of the path.
+        var max = bounds.Width < bounds.Height ? bounds.Height : bounds.Width;
+        var scaleX = GetScale(width, fitToSize ? bounds.Width : max);
+        var scaleY = GetScale(height, fitToSize ? bounds.Height : max);
 
-            canvas.Translate(x + width / 2f, y + height / 2f);
-            canvas.Scale(
-                width / (maxB + paint.StrokeWidth),
-                height / (maxB + paint.StrokeWidth));
-            canvas.Translate(-bounds.MidX, -bounds.MidY);
-        }
+        // The path is scaled, not the canvas: scaling the canvas also scales the stroke,
+        // then the thickness of the outline depends on the units the path is written in.
+        var matrix = SKMatrix.CreateScaleTranslation(
+            scaleX,
+            scaleY,
+            x + width / 2f - bounds.MidX * scaleX,
+            y + height / 2f - bounds.MidY * scaleY);
 
-        canvas.DrawPath(path, paint);
+        using var scaled = new SKPath();
+        path.Transform(matrix, scaled);
 
-        context.Canvas.Restore();
+        context.Canvas.DrawPath(scaled, paint);
     }
+
+    // a straight line has no size in one of its dimensions, there is nothing to scale there.
+    private static float GetScale(float size, float pathSize) =>
+        pathSize > 0 ? size / pathSize : 1f;
 }
