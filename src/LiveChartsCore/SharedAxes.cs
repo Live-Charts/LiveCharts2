@@ -22,7 +22,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using LiveChartsCore.Kernel.Sketches;
 using LiveChartsCore.Measure;
 
@@ -45,11 +44,10 @@ public static class SharedAxes
 
         foreach (var axis in axes)
         {
-            axis.SharedWith = [..
-                axes
-                    .Where(x => x != axis)
-                    .Select(x => (ICartesianAxis)x.ChartElementSource)
-                ];
+            var others = new List<ICartesianAxis>();
+            foreach (var other in axes)
+                if (other != axis) others.Add((ICartesianAxis)other.ChartElementSource);
+            axis.SharedWith = others;
 
             axis.MeasureStarted += (chart, obj) =>
             {

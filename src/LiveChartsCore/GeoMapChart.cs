@@ -22,7 +22,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using LiveChartsCore.Drawing;
@@ -127,8 +126,12 @@ public class GeoMapChart : Chart
     public override IEnumerable<ISeries> Series => [];
 
     /// <inheritdoc cref="Chart.EnumerateHeatLegendSources" />
-    public override IEnumerable<IHeatLegendSource> EnumerateHeatLegendSources() =>
-        MapView.Series?.OfType<IHeatLegendSource>() ?? [];
+    public override IEnumerable<IHeatLegendSource> EnumerateHeatLegendSources()
+    {
+        if (MapView.Series is null) yield break;
+        foreach (var series in MapView.Series)
+            if (series is IHeatLegendSource source) yield return source;
+    }
 
     /// <inheritdoc/>
     public override IEnumerable<ISeries> VisibleSeries => [];
@@ -631,7 +634,7 @@ public class GeoMapChart : Chart
         // Otherwise CoreHeatLandSeries.Delete -> ClearHeat would null the Shape.Fill
         // on lands shared with the new series AFTER the new series painted them,
         // making shared lands appear blank on series swap (issue #962).
-        var currentSeries = MapView.Series?.Cast<IGeoSeries>().ToArray() ?? [];
+        var currentSeries = new List<IGeoSeries>(MapView.Series ?? []);
         var currentSet = new HashSet<IGeoSeries>(currentSeries);
         foreach (var series in _everMeasuredSeries)
         {
@@ -653,8 +656,8 @@ public class GeoMapChart : Chart
         // InitializeVisualsCollector). CollectVisuals at the end drops any
         // elements still in the to-delete set — i.e. ones removed from
         // VisualElements between frames OR hidden by IsVisible=false.
-        foreach (var visual in (MapView.VisualElements ?? []).Where(static x => x.IsVisible))
-            AddVisual(visual);
+        foreach (var visual in MapView.VisualElements ?? [])
+            if (visual.IsVisible) AddVisual(visual);
         CollectVisuals();
 
         if (_hoveredLand is not null && MapView.Tooltip is not null &&
@@ -710,7 +713,7 @@ public class GeoMapChart : Chart
     private IReadOnlyList<GeoTooltipValue> CollectLandValues(LandDefinition land)
     {
         List<GeoTooltipValue>? acc = null;
-        foreach (var series in MapView.Series?.Cast<IGeoSeries>() ?? [])
+        foreach (var series in MapView.Series ?? [])
         {
             if (!series.TryGetValue(land.ShortName, out var value)) continue;
             (acc ??= []).Add(new GeoTooltipValue { Series = series, Value = value });

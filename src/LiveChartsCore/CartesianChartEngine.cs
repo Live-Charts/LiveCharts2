@@ -23,7 +23,6 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Linq;
 using LiveChartsCore.Drawing;
 using LiveChartsCore.Kernel;
 using LiveChartsCore.Kernel.Providers;
@@ -86,11 +85,11 @@ public class CartesianChartEngine(
 
     ///<inheritdoc cref="Chart.Series"/>
     public override IEnumerable<ISeries> Series =>
-        _chartView.Series?.Select(x => x.ChartElementSource).Cast<ISeries>() ?? [];
+        GetSources(_chartView.Series);
 
     ///<inheritdoc cref="Chart.VisibleSeries"/>
     public override IEnumerable<ISeries> VisibleSeries =>
-        Series.Where(static x => x.IsVisible);
+        GetVisible(Series);
 
     /// <summary>
     /// Gets the view.
@@ -118,9 +117,17 @@ public class CartesianChartEngine(
         if (actualStrategy == FindingStrategy.Automatic)
             actualStrategy = VisibleSeries.GetFindingStrategy();
 
-        return VisibleSeries
-            .Where(series => series.IsHoverable)
-            .SelectMany(series => HitTestSeries(series, pointerPosition, actualStrategy, FindPointFor.HoverEvent));
+        return FindHoveredPoints(pointerPosition, actualStrategy);
+    }
+
+    private IEnumerable<ChartPoint> FindHoveredPoints(LvcPoint pointerPosition, FindingStrategy strategy)
+    {
+        foreach (var series in VisibleSeries)
+        {
+            if (!series.IsHoverable) continue;
+            foreach (var point in HitTestSeries(series, pointerPosition, strategy, FindPointFor.HoverEvent))
+                yield return point;
+        }
     }
 
     /// <summary>
@@ -363,8 +370,8 @@ public class CartesianChartEngine(
         var x = GetAxesCollection(_chartView.XAxes, ref _virtualX);
         var y = GetAxesCollection(_chartView.YAxes, ref _virtualY);
 
-        XAxes = [.. x.Select(x => x.ChartElementSource).Cast<ICartesianAxis>()];
-        YAxes = [.. y.Select(x => x.ChartElementSource).Cast<ICartesianAxis>()];
+        XAxes = GetSources(x);
+        YAxes = GetSources(y);
 
         _zoomingSpeed = _chartView.ZoomingSpeed;
 
@@ -375,7 +382,7 @@ public class CartesianChartEngine(
         FindingStrategy = _chartView.FindingStrategy;
         Tooltip = _chartView.Tooltip;
 
-        Sections = _chartView.Sections?.Select(x => x.ChartElementSource).Where(static x => x.IsVisible) ?? [];
+        Sections = GetVisibleSections(_chartView.Sections);
         VisualElements = _chartView.VisualElements ?? [];
 
         UpdateAnimation();
@@ -415,7 +422,7 @@ public class CartesianChartEngine(
 
         // the axes bars use for their positions hold slots; they are marked before any series asks an axis for its
         // step, so the step does not depend on the order of the series.
-        foreach (var series in Series.Cast<ICartesianSeries>())
+        foreach (ICartesianSeries series in Series)
             if (series.IsVisible) MarkSlots(series);
 
         // get seriesBounds
@@ -426,7 +433,7 @@ public class CartesianChartEngine(
         // iterate Series (not VisibleSeries) so invisible series still get their theme
         // applied; the legend can still request their miniature when IsVisibleAtLegend is
         // true (its default), and a missing paint would otherwise crash on draw.
-        foreach (var series in Series.Cast<ICartesianSeries>())
+        foreach (ICartesianSeries series in Series)
         {
             if (series.SeriesId == -1) series.SeriesId = GetNextSeriesId();
 
@@ -774,7 +781,7 @@ public class CartesianChartEngine(
 
         if (View.Title is not null) AddTitleToChart();
 
-        var totalAxes = XAxes.Concat(YAxes);
+        ICartesianAxis[] totalAxes = [.. XAxes, .. YAxes];
 
         // the series ask for some room past their data, a part of their step; on an axis that holds slots the half
         // slot at each end is that room, a line on the axis of some columns would otherwise add more.
@@ -851,8 +858,10 @@ public class CartesianChartEngine(
         // it means that invisible series have a performance impact, it should not be a big deal
         // but ideally, do not keep invisible series in the chart, instead, add/remove them when needed.
 
-        foreach (var section in Sections.Where(static x => x.IsVisible)) AddVisual(section);
-        foreach (var visual in VisualElements.Where(static x => x.IsVisible)) AddVisual(visual);
+        foreach (var section in Sections)
+            if (section.IsVisible) AddVisual(section);
+        foreach (var visual in VisualElements)
+            if (visual.IsVisible) AddVisual(visual);
         foreach (var series in Series)
         {
             AddVisual(series.ChartElementSource);
@@ -1326,11 +1335,28 @@ public class CartesianChartEngine(
     private double GetGeometryOffset(ICartesianAxis axis, Scaler scale) =>
         Math.Abs(scale.ToChartValues(axis.DataBounds.RequestedGeometrySize) - scale.ToChartValues(0));
 
+    private static ICartesianAxis[] GetSources(IEnumerable<ICartesianAxis> axes)
+    {
+        var sources = new List<ICartesianAxis>();
+        foreach (var axis in axes) sources.Add((ICartesianAxis)axis.ChartElementSource);
+        return sources.ToArray();
+    }
+
+    private static IEnumerable<IChartElement> GetVisibleSections(IEnumerable<IChartElement>? sections)
+    {
+        if (sections is null) yield break;
+        foreach (var section in sections)
+        {
+            var source = section.ChartElementSource;
+            if (source.IsVisible) yield return source;
+        }
+    }
+
     private IEnumerable<ICartesianAxis> GetAxesCollection(
         IEnumerable<ICartesianAxis>? viewAxes,
         ref ICartesianAxis[]? virtualAxes)
     {
-        if (viewAxes is not null && viewAxes.Any()) return viewAxes;
+        if (viewAxes is not null && !viewAxes.IsNullOrEmpty()) return viewAxes;
 
         if (virtualAxes is null)
         {

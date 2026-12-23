@@ -21,7 +21,6 @@
 // SOFTWARE.
 
 using System.Collections.Generic;
-using System.Linq;
 using LiveChartsCore.Drawing;
 
 namespace LiveChartsCore.Geo;
@@ -48,7 +47,7 @@ public class GeoTooltipPoint
     /// Kept for single-series consumers; prefer iterating <see cref="Values"/>
     /// when multiple series may cover the same land.
     /// </summary>
-    public double Value => Values.FirstOrDefault()?.Value ?? 0d;
+    public double Value => Values.Count > 0 ? Values[0].Value : 0d;
 
     /// <summary>
     /// Gets a value indicating whether at least one series has a value for

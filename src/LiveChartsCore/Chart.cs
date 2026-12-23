@@ -23,7 +23,6 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Linq;
 using System.Threading.Tasks;
 using LiveChartsCore.Drawing;
 using LiveChartsCore.Kernel;
@@ -173,8 +172,11 @@ public abstract class Chart
     /// legend. Default reads <see cref="Series"/>; chart engines whose series
     /// don't satisfy <see cref="ISeries"/> (the geo map) override this.
     /// </summary>
-    public virtual IEnumerable<IHeatLegendSource> EnumerateHeatLegendSources() =>
-        Series.OfType<IHeatLegendSource>();
+    public virtual IEnumerable<IHeatLegendSource> EnumerateHeatLegendSources()
+    {
+        foreach (var series in Series)
+            if (series is IHeatLegendSource source) yield return source;
+    }
 
     /// <summary>
     /// Gets the view.
@@ -327,8 +329,7 @@ public abstract class Chart
         if (strategy == FindingStrategy.Automatic)
             strategy = Series.GetFindingStrategy();
 
-        return Series.SelectMany(series =>
-            HitTestSeries(series, new(point), strategy, findPointFor));
+        return HitTestAll(Series, new(point), strategy, findPointFor);
     }
 
     /// <inheritdoc cref="IChartView.GetVisualsAt(LvcPointD)"/>
@@ -342,16 +343,18 @@ public abstract class Chart
         // IInteractable, the interface both families implement for exactly this reason.
         // CS0618: VisualElement is obsolete and still supported, that is the point of this branch.
 #pragma warning disable CS0618
-        return VisualElements.SelectMany<IChartElement, IChartElement>(visual => visual switch
+        foreach (var visual in VisualElements)
         {
             // A VisualElement can host children, so it runs its own, possibly nested, hit test.
-            VisualElement visualElement => visualElement.IsHitBy(this, location),
+            if (visual is VisualElement visualElement)
+            {
+                foreach (var hit in visualElement.IsHitBy(this, location)) yield return hit;
+                continue;
+            }
 
             // A Visual draws a single element, its hit box is the whole of it.
-            Visual v => v.GetHitBox().Contains(location) ? [v] : [],
-
-            _ => []
-        });
+            if (visual is Visual v && v.GetHitBox().Contains(location)) yield return v;
+        }
 #pragma warning restore CS0618
     }
 
@@ -458,20 +461,17 @@ public abstract class Chart
                 if (!series.RequiresFindClosestOnPointerDown) continue;
 
                 var points = HitTestSeries(series, point, strategy, FindPointFor.PointerDownEvent);
-                if (!points.Any()) continue;
+                if (points.IsNullOrEmpty()) continue;
 
                 series.OnDataPointerDown(View, points, point);
             }
 
             // fire the chart event.
-            var iterablePoints = VisibleSeries.SelectMany(x => HitTestSeries(x, point, strategy, FindPointFor.PointerDownEvent));
+            var iterablePoints = HitTestAll(VisibleSeries, point, strategy, FindPointFor.PointerDownEvent);
             View.OnDataPointerDown(iterablePoints, point);
 
             // fire the visual elements event.
-            var hitElements =
-                _everMeasuredElements
-                    .OfType<IInternalInteractable>()
-                    .Where(x => x.GetHitBox().Contains(point));
+            var hitElements = GetInteractablesAt(point);
 
             foreach (var ve in hitElements)
                 ve.InvokePointerDown(new VisualElementEventArgs(this, ve, point));
@@ -702,6 +702,45 @@ public abstract class Chart
     /// </summary>
     protected void InitializeVisualsCollector() =>
         _toDeleteElements = [.. _everMeasuredElements];
+
+    // The hit points of all the series; evaluated when it is enumerated.
+    private IEnumerable<ChartPoint> HitTestAll(
+        IEnumerable<ISeries> series, LvcPoint point, FindingStrategy strategy, FindPointFor findPointFor)
+    {
+        foreach (var s in series)
+            foreach (var hit in HitTestSeries(s, point, strategy, findPointFor))
+                yield return hit;
+    }
+
+    private IEnumerable<IInternalInteractable> GetInteractablesAt(LvcPoint point)
+    {
+        foreach (var element in _everMeasuredElements)
+            if (element is IInternalInteractable interactable && interactable.GetHitBox().Contains(point))
+                yield return interactable;
+    }
+
+    // The elements behind the series of the view (a series in XAML wraps the real one); evaluated when it is enumerated.
+    private protected static IEnumerable<ISeries> GetSources(IEnumerable<ISeries>? series)
+    {
+        if (series is null) yield break;
+        foreach (var s in series) yield return (ISeries)s.ChartElementSource;
+    }
+
+    private protected static IEnumerable<ISeries> GetVisible(IEnumerable<ISeries> series)
+    {
+        foreach (var s in series)
+            if (s.IsVisible) yield return s;
+    }
+
+    private protected IEnumerable<ChartPoint> FindHoveredPoints(LvcPoint pointerPosition)
+    {
+        foreach (var series in VisibleSeries)
+        {
+            if (!series.IsHoverable) continue;
+            foreach (var point in series.FindHitPoints(this, pointerPosition, FindingStrategy.CompareAll, FindPointFor.HoverEvent))
+                yield return point;
+        }
+    }
 
     /// <summary>
     /// Hit-tests a series, giving a provider render override the chance to answer instead
@@ -1076,7 +1115,7 @@ public abstract class Chart
 
 #if NET5_0_OR_GREATER
 #else
-        active = [.. active];
+        active = new List<ChartPoint>(active);
 #endif
 
         foreach (var point in active)

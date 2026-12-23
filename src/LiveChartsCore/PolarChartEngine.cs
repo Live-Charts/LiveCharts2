@@ -23,7 +23,6 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Linq;
 using LiveChartsCore.Drawing;
 using LiveChartsCore.Kernel;
 using LiveChartsCore.Kernel.Sketches;
@@ -67,11 +66,11 @@ public class PolarChartEngine(
 
     ///<inheritdoc cref="Chart.Series"/>
     public override IEnumerable<ISeries> Series =>
-        view.Series?.Select(x => x.ChartElementSource).Cast<ISeries>() ?? [];
+        GetSources(view.Series);
 
     ///<inheritdoc cref="Chart.VisibleSeries"/>
     public override IEnumerable<ISeries> VisibleSeries =>
-        Series.Where(x => x.IsVisible);
+        GetVisible(Series);
 
     /// <summary>
     /// Gets whether the series fit to bounds or not.
@@ -117,9 +116,14 @@ public class PolarChartEngine(
     /// <returns></returns>
     public override IEnumerable<ChartPoint> FindHoveredPointsBy(LvcPoint pointerPosition)
     {
-        return VisibleSeries
-            .Where(series => series.IsHoverable)
-            .SelectMany(series => series.FindHitPoints(this, pointerPosition, FindingStrategy.CompareAll, FindPointFor.HoverEvent));
+        return FindHoveredPoints(pointerPosition);
+    }
+
+    private static IPolarAxis[] GetSources(IEnumerable<IPolarAxis> axes)
+    {
+        var sources = new List<IPolarAxis>();
+        foreach (var axis in axes) sources.Add((IPolarAxis)axis.ChartElementSource);
+        return sources.ToArray();
     }
 
     /// <inheritdoc cref="IPolarChartView.ScalePixelsToData(LvcPointD, int, int)"/>
@@ -191,14 +195,14 @@ public class PolarChartEngine(
 
         // a chart without axes keeps the default axes it built, as the cartesian chart does: a new axis per measure
         // was themed again and rebuilt its separators and labels every measure.
-        if (a is null || !a.Any())
+        if (a is null || a.IsNullOrEmpty())
             a = _virtualAngleAxes ??= [GetDefaultAxis()];
 
-        if (r is null || !r.Any())
+        if (r is null || r.IsNullOrEmpty())
             r = _virtualRadiusAxes ??= [GetDefaultAxis()];
 
-        AngleAxes = [.. a.Select(x => x.ChartElementSource).Cast<IPolarAxis>()];
-        RadiusAxes = [.. r.Select(x => x.ChartElementSource).Cast<IPolarAxis>()];
+        AngleAxes = GetSources(a);
+        RadiusAxes = GetSources(r);
 
         LegendPosition = view.LegendPosition;
         Legend = view.Legend;
@@ -251,7 +255,7 @@ public class PolarChartEngine(
         // iterate Series (not VisibleSeries) so invisible series still get their theme
         // applied; the legend can still request their miniature when IsVisibleAtLegend is
         // true (its default), and a missing paint would otherwise crash on draw.
-        foreach (var series in Series.Cast<IPolarSeries>())
+        foreach (IPolarSeries series in Series)
         {
             if (series.SeriesId == -1) series.SeriesId = GetNextSeriesId();
 
@@ -352,7 +356,7 @@ public class PolarChartEngine(
         {
             float mt = 0, mb = 0, ml = 0, mr = 0;
 
-            foreach (var series in VisibleSeries.Cast<IPolarSeries>())
+            foreach (IPolarSeries series in VisibleSeries)
             {
                 var scaler = new PolarScaler(
                     DrawMarginLocation, DrawMarginSize, AngleAxes[series.ScalesAngleAt], RadiusAxes[series.ScalesRadiusAt],
@@ -500,7 +504,7 @@ public class PolarChartEngine(
 
         if (View.Title is not null) AddTitleToChart();
 
-        var totalAxes = RadiusAxes.Concat(AngleAxes).ToArray();
+        IPolarAxis[] totalAxes = [.. RadiusAxes, .. AngleAxes];
         foreach (var axis in totalAxes)
         {
             if (axis.DataBounds.Max == axis.DataBounds.Min)
@@ -551,7 +555,8 @@ public class PolarChartEngine(
         // it means that invisible series have a performance impact, it should not be a big deal
         // but ideally, do not keep invisible series in the chart, instead, add/remove them when needed.
 
-        foreach (var visual in VisualElements.Where(x => x.IsVisible)) AddVisual(visual);
+        foreach (var visual in VisualElements)
+            if (visual.IsVisible) AddVisual(visual);
         foreach (var series in Series)
         {
             AddVisual(series.ChartElementSource);
