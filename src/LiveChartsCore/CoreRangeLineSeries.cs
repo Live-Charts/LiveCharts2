@@ -575,18 +575,18 @@ public abstract class CoreRangeLineSeries<TModel, TVisual, TLabel, TStrokePathGe
 
         if (Stroke is not null)
         {
-            foreach (var c in _highStrokePathDictionary)
+            foreach (var c in _highStrokePathDictionary.Snapshot())
                 foreach (var p in c.Value.ToArray())
                     Stroke.RemoveGeometryFromPaintTask(canvas, p);
 
-            foreach (var c in _lowStrokePathDictionary)
+            foreach (var c in _lowStrokePathDictionary.Snapshot())
                 foreach (var p in c.Value.ToArray())
                     Stroke.RemoveGeometryFromPaintTask(canvas, p);
         }
 
         if (Fill is not null)
         {
-            foreach (var c in _bandFillPathDictionary)
+            foreach (var c in _bandFillPathDictionary.Snapshot())
                 foreach (var p in c.Value.ToArray())
                     Fill.RemoveGeometryFromPaintTask(canvas, p);
         }
