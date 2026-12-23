@@ -914,14 +914,14 @@ public abstract class CorePolarLineSeries<TModel, TVisual, TLabel, TPathGeometry
 
         if (Fill is not null)
         {
-            foreach (var activeChartContainer in _fillPathHelperDictionary)
+            foreach (var activeChartContainer in _fillPathHelperDictionary.Snapshot())
                 foreach (var pathHelper in activeChartContainer.Value.ToArray())
                     Fill.RemoveGeometryFromPaintTask(canvas, pathHelper);
         }
 
         if (Stroke is not null)
         {
-            foreach (var activeChartContainer in _strokePathHelperDictionary)
+            foreach (var activeChartContainer in _strokePathHelperDictionary.Snapshot())
                 foreach (var pathHelper in activeChartContainer.Value.ToArray())
                     Stroke.RemoveGeometryFromPaintTask(canvas, pathHelper);
         }
