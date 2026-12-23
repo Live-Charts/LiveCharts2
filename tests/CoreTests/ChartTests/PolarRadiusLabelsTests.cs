@@ -58,14 +58,28 @@ public class PolarRadiusLabelsTests
         foreach (var angle in angles) Assert.AreEqual(0, angle, 1, "every label is on the line that points right");
     }
 
+    [TestMethod]
+    [DataRow(new double[] { 6, 0, 2, 4 }, -45d)]  // the first gap goes from 0 to 2, 90 degrees, in any order
+    [DataRow(new double[] { 2, 0, 2 }, -45d)]
+    [DataRow(new double[] { 4, 2, 0 }, -45d)]
+    [DataRow(new double[] { 0, 0, 4 }, -90d)]     // twice the same spoke
+    [DataRow(new double[] { 4 }, 90d)]            // only one spoke, the labels go along it
+    public void WithCustomSpokesTheLabelsGoInTheFirstGap(double[] spokes, double expected)
+    {
+        var angles = LabelAngles(new PolarAxis { LabelsPaint = new SolidColorPaint(SKColors.Black) }, spokes);
+
+        Assert.IsTrue(angles.Length > 2);
+        foreach (var angle in angles) Assert.AreEqual(expected, angle, 1);
+    }
+
     // the angle in degrees of each radius label, seen from the center of the chart
-    private static double[] LabelAngles(PolarAxis radius)
+    private static double[] LabelAngles(PolarAxis radius, double[]? customSpokes = null)
     {
         var chart = new SKPolarChart
         {
             Width = 600,
             Height = 600,
-            AngleAxes = [new PolarAxis { MinStep = 1, ForceStepToMin = true }],
+            AngleAxes = [new PolarAxis { MinStep = 1, ForceStepToMin = true, CustomSeparators = customSpokes }],
             RadiusAxes = [radius],
             Series = [new PolarLineSeries<double> { Values = [15, 14, 13, 12, 11, 10, 9, 8], IsClosed = true }]
         };

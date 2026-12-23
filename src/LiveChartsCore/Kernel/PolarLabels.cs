@@ -21,7 +21,6 @@
 // SOFTWARE.
 
 using System;
-using System.Linq;
 using LiveChartsCore.Kernel.Sketches;
 using LiveChartsCore.Measure;
 
@@ -43,14 +42,22 @@ internal static class PolarLabels
 
         double first, second;
 
-        var custom = angleAxis.CustomSeparators?.Where(x => x >= min).OrderBy(x => x).Take(2).ToArray();
-        if (custom is not null)
+        if (angleAxis.CustomSeparators is { } custom)
         {
+            // the two smallest custom spokes in the visible range
+            double? smallest = null, next = null;
+            foreach (var x in custom)
+            {
+                if (!(x >= min)) continue;
+                if (smallest is null || x < smallest) (smallest, next) = (x, smallest);
+                else if (next is null || x < next) next = x;
+            }
+
             // fewer than two custom spokes, there is no gap to place the labels in, they go along the first one
-            if (custom.Length == 0) return scaler.GetAngle(min);
-            if (custom.Length == 1) return scaler.GetAngle(custom[0]);
-            first = custom[0];
-            second = custom[1];
+            if (smallest is null) return scaler.GetAngle(min);
+            if (next is null) return scaler.GetAngle(smallest.Value);
+            first = smallest.Value;
+            second = next.Value;
         }
         else
         {

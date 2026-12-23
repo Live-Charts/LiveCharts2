@@ -22,7 +22,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using LiveChartsCore.Drawing;
 using LiveChartsCore.Kernel;
 using LiveChartsCore.Kernel.Drawing;
@@ -480,8 +479,8 @@ public abstract class CorePieSeries<TModel, TVisual, TLabel, TMiniatureGeometry>
         var pieChart = (PieChartEngine)chart;
         _ = GetAnimation(pieChart);
 
-        var fetched = Fetch(pieChart).ToArray();
-        var ctx = BeginMeasure(pieChart, fetched.Length);
+        var fetched = new List<ChartPoint>(Fetch(pieChart));
+        var ctx = BeginMeasure(pieChart, fetched.Count);
         var pointsCleanup = ChartPointCleanupContext.For(everFetched);
 
         InitializePaints(pieChart);
@@ -518,7 +517,7 @@ public abstract class CorePieSeries<TModel, TVisual, TLabel, TMiniatureGeometry>
                 // Advance the stacking radius even for empty slices so the next
                 // visible slice doesn't pile up on top of an invisible one.
                 var md2 = ctx.MinDimension;
-                var w2 = md2 - (md2 - 2 * ctx.InnerRadius) * (fetched.Length - i) / fetched.Length - ctx.RelativeOuterRadius * 2;
+                var w2 = md2 - (md2 - 2 * ctx.InnerRadius) * (fetched.Count - i) / fetched.Count - ctx.RelativeOuterRadius * 2;
                 stackedInnerRadius = (w2 + ctx.RelativeOuterRadius * 2) * 0.5f;
                 i++;
                 continue;

@@ -24,7 +24,6 @@ using LiveChartsCore.Kernel.Sketches;
 using LiveChartsCore.Measure;
 using System.Collections.Generic;
 using System;
-using System.Linq;
 
 namespace LiveChartsCore.Kernel;
 
@@ -62,14 +61,17 @@ internal class ChartPointCleanupContext
 
         // Based on https://github.com/beto-rodriguez/LiveCharts2/pull/792#discussion_r1039650806
 #if NET5_0_OR_GREATER
-        var toDeletePoints = points.Where(p => p.RemoveOnCompleted);
+        var candidates = points;
 #else
-        var toDeletePoints = points.Where(p => p.RemoveOnCompleted).ToArray();
+        // older runtimes do not allow removing while iterating
+        var candidates = new List<ChartPoint>();
+        foreach (var p in points)
+            if (p.RemoveOnCompleted) candidates.Add(p);
 #endif
 
-        foreach (var p in toDeletePoints)
+        foreach (var p in candidates)
         {
-            if (p.Context.Chart != chartView) continue;
+            if (!p.RemoveOnCompleted || p.Context.Chart != chartView) continue;
             disposeAction(p, primaryScale, secondaryScale);
             _ = points.Remove(p);
         }
@@ -90,14 +92,17 @@ internal class ChartPointCleanupContext
 
         // Based on https://github.com/beto-rodriguez/LiveCharts2/pull/792#discussion_r1039650806
 #if NET5_0_OR_GREATER
-        var toDeletePoints = points.Where(p => p.RemoveOnCompleted);
+        var candidates = points;
 #else
-        var toDeletePoints = points.Where(p => p.RemoveOnCompleted).ToArray();
+        // older runtimes do not allow removing while iterating
+        var candidates = new List<ChartPoint>();
+        foreach (var p in points)
+            if (p.RemoveOnCompleted) candidates.Add(p);
 #endif
 
-        foreach (var p in toDeletePoints)
+        foreach (var p in candidates)
         {
-            if (p.Context.Chart != chartView) continue;
+            if (!p.RemoveOnCompleted || p.Context.Chart != chartView) continue;
             disposeAction(p, scale);
             _ = points.Remove(p);
         }

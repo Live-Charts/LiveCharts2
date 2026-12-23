@@ -23,7 +23,6 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Linq;
 using System.Text;
 using LiveChartsCore.Drawing;
 using LiveChartsCore.Painting;
@@ -341,7 +340,15 @@ public class CoreMotionCanvas : IDisposable
     /// <summary>
     /// Gets the drawables count.
     /// </summary>
-    public int DrawablesCount => Zones.Sum(x => x.CountTasks());
+    public int DrawablesCount
+    {
+        get
+        {
+            var count = 0;
+            foreach (var zone in Zones) count += zone.CountTasks();
+            return count;
+        }
+    }
 
     /// <summary>
     /// Invalidates this instance.
@@ -475,9 +482,10 @@ public class CoreMotionCanvas : IDisposable
     {
         var count = 0;
 
-        foreach (var task in Zones.SelectMany(x => x.EnumerateTasks()))
-            foreach (var geometry in task.GetGeometries(this))
-                count++;
+        foreach (var zone in Zones)
+            foreach (var task in zone.EnumerateTasks())
+                foreach (var geometry in task.GetGeometries(this))
+                    count++;
 
         return count;
     }

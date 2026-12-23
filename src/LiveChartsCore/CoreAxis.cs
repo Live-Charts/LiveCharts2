@@ -23,7 +23,6 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Linq;
 using LiveChartsCore.Drawing;
 using LiveChartsCore.Kernel;
 using LiveChartsCore.Kernel.Helpers;
@@ -703,7 +702,7 @@ public abstract class CoreAxis<TTextGeometry, TLineGeometry>
         HashSet<AxisVisualSeprator> measured,
         in AxisMeasureContext ctx)
     {
-        foreach (var separatorValueKey in separators.ToArray())
+        foreach (var separatorValueKey in separators.Snapshot())
         {
             var separator = separatorValueKey.Value;
             if (measured.Contains(separator)) continue;
@@ -840,9 +839,7 @@ public abstract class CoreAxis<TTextGeometry, TLineGeometry>
                 var axisIndex = Array.IndexOf(cartesianChart.XAxes, this);
                 var closestPoint = FindClosestPoint(
                     pointerPosition, cartesianChart,
-                    cartesianChart.VisibleSeries
-                        .Cast<ICartesianSeries>()
-                        .Where(s => s.ScalesXAt == axisIndex));
+                    GetSeriesAt(cartesianChart, axisIndex, AxisOrientation.X));
 
                 var c = closestPoint?.Coordinate;
 
@@ -866,9 +863,7 @@ public abstract class CoreAxis<TTextGeometry, TLineGeometry>
                 var axisIndex = Array.IndexOf(cartesianChart.YAxes, this);
                 var closestPoint = FindClosestPoint(
                     pointerPosition, cartesianChart,
-                    cartesianChart.VisibleSeries
-                        .Cast<ICartesianSeries>()
-                        .Where(s => s.ScalesYAt == axisIndex));
+                    GetSeriesAt(cartesianChart, axisIndex, AxisOrientation.Y));
 
                 var c = closestPoint?.Coordinate;
 
@@ -956,6 +951,16 @@ public abstract class CoreAxis<TTextGeometry, TLineGeometry>
             yield return start + i;
     }
 
+    private static IEnumerable<ICartesianSeries> GetSeriesAt(
+        CartesianChartEngine cartesianChart, int axisIndex, AxisOrientation orientation)
+    {
+        foreach (ICartesianSeries series in cartesianChart.VisibleSeries)
+        {
+            var scalesAt = orientation == AxisOrientation.X ? series.ScalesXAt : series.ScalesYAt;
+            if (scalesAt == axisIndex) yield return series;
+        }
+    }
+
     private static ChartPoint? FindClosestPoint(
         LvcPoint pointerPosition,
         CartesianChartEngine cartesianChart,
@@ -967,13 +972,16 @@ public abstract class CoreAxis<TTextGeometry, TLineGeometry>
         foreach (var series in allSeries)
         {
             var hitpoints = series.FindHitPoints(cartesianChart, pointerPosition, strategy, FindPointFor.PointerDownEvent);
-            var hitpoint = hitpoints.FirstOrDefault();
-            if (hitpoint == null) continue;
 
-            if (closestPoint is null ||
-                hitpoint.DistanceTo(pointerPosition, strategy) < closestPoint.DistanceTo(pointerPosition, strategy))
+            foreach (var hitpoint in hitpoints)
             {
-                closestPoint = hitpoint;
+                if (closestPoint is null ||
+                    hitpoint.DistanceTo(pointerPosition, strategy) < closestPoint.DistanceTo(pointerPosition, strategy))
+                {
+                    closestPoint = hitpoint;
+                }
+
+                break; // only the first one
             }
         }
 

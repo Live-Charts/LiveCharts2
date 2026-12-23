@@ -22,7 +22,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Text.Json;
 using LiveChartsCore.Painting;
 
@@ -130,7 +129,7 @@ public class MapLayer(string layerName, Paint stroke, Paint fill)
                 }
             }
 
-            definition.Data = [.. dataCollection.OrderByDescending(x => x.BoundsHypotenuse)];
+            definition.Data = SortBySize(dataCollection);
 
             // Two features can resolve to the same shortName (e.g., duplicate "name"
             // properties). Suffix the index instead of throwing so arbitrary GeoJson
@@ -209,5 +208,20 @@ public class MapLayer(string layerName, Paint stroke, Paint fill)
             JsonValueKind.False => "false",
             _ => null
         };
+    }
+
+    // The biggest first; the index keeps the order of the file on a tie, List.Sort alone does not.
+    private static LandData[] SortBySize(List<LandData> lands)
+    {
+        var order = new int[lands.Count];
+        for (var i = 0; i < order.Length; i++) order[i] = i;
+
+        Array.Sort(order, (a, b) =>
+        {
+            var bySize = lands[b].BoundsHypotenuse.CompareTo(lands[a].BoundsHypotenuse);
+            return bySize != 0 ? bySize : a.CompareTo(b);
+        });
+
+        return Array.ConvertAll(order, i => lands[i]);
     }
 }

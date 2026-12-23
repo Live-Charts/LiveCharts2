@@ -240,7 +240,7 @@ public abstract class BaseAngularTicksVisual<TArcGeometry, TLineGeometry, TLabel
             visual.UpdateId = updateId;
         }
 
-        foreach (var key in _visuals.Keys.ToArray())
+        foreach (var key in _visuals.Keys.Snapshot())
         {
             if (_visuals[key].UpdateId == updateId) continue;
 

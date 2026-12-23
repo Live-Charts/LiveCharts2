@@ -21,8 +21,8 @@
 // SOFTWARE.
 
 using System;
+using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
 using LiveChartsCore.Drawing;
 using LiveChartsCore.Drawing.Segments;
 using LiveChartsCore.Kernel;
@@ -436,7 +436,12 @@ public abstract class CorePolarLineSeries<TModel, TVisual, TLabel, TPathGeometry
         var pointsCleanup = ChartPointCleanupContext.For(everFetched);
 
         var fetched = Fetch(polarChart);
-        if (fetched is not ChartPoint[] points) points = [.. fetched];
+        if (fetched is not ChartPoint[] points)
+        {
+            // not the typed Values, it throws when a XAML binding sets a collection of another type
+            var expectedCount = ((ISeries)this).Values is ICollection values ? values.Count : 0;
+            points = CopyPoints(fetched, expectedCount);
+        }
 
         var segments = EnableNullSplitting
             ? SplitEachNull(points, scaler)
@@ -915,14 +920,14 @@ public abstract class CorePolarLineSeries<TModel, TVisual, TLabel, TPathGeometry
 
         if (Fill is not null)
         {
-            foreach (var activeChartContainer in _fillPathHelperDictionary.ToArray())
+            foreach (var activeChartContainer in _fillPathHelperDictionary.Snapshot())
                 foreach (var pathHelper in activeChartContainer.Value.ToArray())
                     Fill.RemoveGeometryFromPaintTask(canvas, pathHelper);
         }
 
         if (Stroke is not null)
         {
-            foreach (var activeChartContainer in _strokePathHelperDictionary.ToArray())
+            foreach (var activeChartContainer in _strokePathHelperDictionary.Snapshot())
                 foreach (var pathHelper in activeChartContainer.Value.ToArray())
                     Stroke.RemoveGeometryFromPaintTask(canvas, pathHelper);
         }
@@ -992,6 +997,22 @@ public abstract class CorePolarLineSeries<TModel, TVisual, TLabel, TPathGeometry
         return new LvcPoint(
              (float)(centerX + Math.Cos(actualAngle) * radius),
              (float)(centerY + Math.Sin(actualAngle) * radius));
+    }
+
+    // There is usually a point per value, so the array has the right size from the start.
+    private static ChartPoint[] CopyPoints(IEnumerable<ChartPoint> source, int expectedCount)
+    {
+        var points = new ChartPoint[expectedCount];
+        var count = 0;
+
+        foreach (var point in source)
+        {
+            if (count == points.Length) Array.Resize(ref points, Math.Max(4, count * 2));
+            points[count++] = point;
+        }
+
+        if (count < points.Length) Array.Resize(ref points, count);
+        return points;
     }
 
     private IEnumerable<ChartPoint[]> SplitEachNull(
