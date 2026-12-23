@@ -21,6 +21,7 @@
 // SOFTWARE.
 
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using LiveChartsCore.Drawing;
 using LiveChartsCore.Drawing.Segments;
@@ -435,7 +436,12 @@ public abstract class CorePolarLineSeries<TModel, TVisual, TLabel, TPathGeometry
         var pointsCleanup = ChartPointCleanupContext.For(everFetched);
 
         var fetched = Fetch(polarChart);
-        if (fetched is not ChartPoint[] points) points = CopyPoints(fetched, Values?.Count ?? 0);
+        if (fetched is not ChartPoint[] points)
+        {
+            // not the typed Values, it throws when a XAML binding sets a collection of another type
+            var expectedCount = ((ISeries)this).Values is ICollection values ? values.Count : 0;
+            points = CopyPoints(fetched, expectedCount);
+        }
 
         var segments = EnableNullSplitting
             ? SplitEachNull(points, scaler)
