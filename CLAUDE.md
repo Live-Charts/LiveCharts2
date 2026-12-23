@@ -90,6 +90,7 @@ Based on [.NET Runtime coding style](https://github.com/dotnet/runtime/blob/main
 - **.NET Framework 4.6.2 compatibility must be maintained** (strong-named assemblies, `LiveCharts.snk`)
 - **SkiaSharp version range**: min 2.88.9, latest 3.119.0 — changes must respect both
 - **C# 14.0** language version
+- **No LINQ in `LiveChartsCore` and `LiveChartsCore.SkiaSharpView`**, write loops; the build fails with `RS0030`. Never add `#pragma warning disable RS0030` to a file, see `CONTRIBUTING.md`
 - Animation system (`Motion/`) is core infrastructure — changes require extensive testing
 - Chart updates can arrive from any thread; synchronization is essential
 

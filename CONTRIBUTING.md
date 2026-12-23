@@ -108,6 +108,28 @@ if (model == null)
 
 Early `return`, `continue` and `break` should be used when possible.
 
+## No LINQ in the engine
+
+`LiveChartsCore` and `LiveChartsCore.SkiaSharpView` do not use LINQ (`Where`, `Select`, `ToArray`, `from x in y`...), write
+a loop instead:
+
+```csharp
+// no
+foreach (var section in Sections.Where(x => x.IsVisible)) AddVisual(section);
+
+// yes
+foreach (var section in Sections)
+    if (section.IsVisible) AddVisual(section);
+```
+
+This code runs every time a chart is measured, and most LINQ calls allocate. LINQ also makes ahead-of-time compiled apps
+(NativeAOT, WebAssembly) larger. Samples, tests and the views of each platform can use LINQ.
+
+The build fails with `RS0030` when new code uses it. The files that used LINQ before this rule start with
+`#pragma warning disable RS0030`: do not add that line to other files, and remove it from a file once its LINQ is gone.
+When you replace LINQ, keep what the code does: `OrderBy` keeps the order of equal items (`List<T>.Sort` does not), and a
+property that returns a query runs it again on every read.
+
 # Naming files
 
 The documentation is generated automatically, it is important that all the files are named the same as the object name.

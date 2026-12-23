@@ -369,6 +369,7 @@ The repository uses `.editorconfig` based on [.NET Runtime coding style](https:/
   - Static private fields: `s_camelCase`
   - Constants: `PascalCase`
 - **Using directives**: Outside namespace
+- **No LINQ** in `LiveChartsCore` and `LiveChartsCore.SkiaSharpView`: write loops (the build fails with `RS0030`, see `CONTRIBUTING.md`)
 
 ### File Naming
 **Critical for auto-generated documentation:**
