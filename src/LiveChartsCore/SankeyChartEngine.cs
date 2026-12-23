@@ -20,10 +20,10 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Linq;
 using LiveChartsCore.Drawing;
 using LiveChartsCore.Kernel;
 using LiveChartsCore.Kernel.Sketches;
@@ -45,20 +45,18 @@ public class SankeyChartEngine(
 {
     /// <inheritdoc cref="Chart.Series"/>
     public override IEnumerable<ISeries> Series =>
-        view.Series?.Select(x => x.ChartElementSource).Cast<ISeries>() ?? [];
+        GetSources(view.Series);
 
     /// <inheritdoc cref="Chart.VisibleSeries"/>
     public override IEnumerable<ISeries> VisibleSeries =>
-        Series.Where(x => x.IsVisible);
+        GetVisible(Series);
 
     /// <inheritdoc cref="Chart.View"/>
     public override IChartView View => view;
 
     /// <inheritdoc cref="Chart.FindHoveredPointsBy(LvcPoint)"/>
     public override IEnumerable<ChartPoint> FindHoveredPointsBy(LvcPoint pointerPosition) =>
-        VisibleSeries
-            .Where(s => s.IsHoverable)
-            .SelectMany(s => s.FindHitPoints(this, pointerPosition, FindingStrategy.CompareAll, FindPointFor.HoverEvent));
+        FindHoveredPoints(pointerPosition);
 
     /// <inheritdoc cref="Chart.Measure"/>
     protected internal override void Measure()
@@ -162,7 +160,8 @@ public class SankeyChartEngine(
 
         if (View.Title is not null) AddTitleToChart();
 
-        foreach (var visual in VisualElements.Where(x => x.IsVisible)) AddVisual(visual);
+        foreach (var visual in VisualElements)
+            if (visual.IsVisible) AddVisual(visual);
         foreach (var series in Series)
         {
             AddVisual(series.ChartElementSource);

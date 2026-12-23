@@ -20,11 +20,11 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+
 #pragma warning disable IDE0060 // Remove unused parameter
 
 using System;
 using System.Collections.ObjectModel;
-using System.Linq;
 using LiveChartsCore.Defaults;
 using LiveChartsCore.Kernel;
 using LiveChartsCore.Kernel.Providers;
@@ -65,28 +65,22 @@ internal class XamlGeneration
 
         dataFactory.ValuesTransform = (chart, values) =>
         {
-            var seriesArray = ((PieChartEngine)chart).Series
-                .Where(x => x is IPieSeries pie && !pie.IsFillSeries)
-                .ToArray();
+            var gauges = GetGaugeSeries(chart);
+            var transformedValues = new ObservableValue?[gauges.Count];
 
-            var index = 0;
-            foreach (var series in seriesArray)
-            {
-                if (series == pieSeries) break;
-                index++;
-            }
-
-            var transformedValues = new ObservableValue?[seriesArray.Length];
-
-            for (var i = 0; i < seriesArray.Length; i++)
-            {
-                transformedValues[i] = i == index
-                    ? value
-                    : null;
-            }
+            var index = gauges.IndexOf(pieSeries);
+            if (index >= 0) transformedValues[index] = value;
 
             return transformedValues;
         };
+    }
+
+    private static List<ISeries> GetGaugeSeries(Chart chart)
+    {
+        var gauges = new List<ISeries>();
+        foreach (var series in ((PieChartEngine)chart).Series)
+            if (series is IPieSeries { IsFillSeries: false }) gauges.Add(series);
+        return gauges;
     }
 
     public static void SetupBackgroundGaugeSeries(
@@ -104,13 +98,9 @@ internal class XamlGeneration
 
         dataFactory.ValuesTransform = (chart, values) =>
         {
-            var seriesArray = ((PieChartEngine)chart).Series
-               .Where(x => x is IPieSeries pie && !pie.IsFillSeries)
-               .ToArray();
+            var transformedValues = new ObservableValue?[GetGaugeSeries(chart).Count];
 
-            var transformedValues = new ObservableValue?[seriesArray.Length];
-
-            for (var i = 0; i < seriesArray.Length; i++)
+            for (var i = 0; i < transformedValues.Length; i++)
                 transformedValues[i] = new(0);
 
             return transformedValues;
