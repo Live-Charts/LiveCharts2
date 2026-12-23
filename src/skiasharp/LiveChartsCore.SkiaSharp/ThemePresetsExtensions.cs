@@ -20,8 +20,8 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+
 using System;
-using System.Linq;
 using LiveChartsCore.Defaults;
 using LiveChartsCore.Drawing;
 using LiveChartsCore.Geo;
@@ -194,7 +194,7 @@ public static class ThemePresetsExtensions
 
                     // a frame around a plot that has axes; a sparkline (no visible axis) stays bare
                     if (chart is ICartesianChartView cartesian &&
-                        (cartesian.XAxes ?? []).Concat(cartesian.YAxes ?? []).Any(axis => axis.IsVisible))
+                        (HasVisible(cartesian.XAxes) || HasVisible(cartesian.YAxes)))
                         cartesian.DrawMarginFrame = new DrawMarginFrame { Stroke = new SolidColorPaint(Frame(), 1) };
                 })
                 .HasRuleForAxes(axis =>
@@ -931,7 +931,7 @@ public static class ThemePresetsExtensions
                     chart.AnimationsSpeed = TimeSpan.Zero;
 
                     if (chart is ICartesianChartView cartesian &&
-                        (cartesian.XAxes ?? []).Concat(cartesian.YAxes ?? []).Any(axis => axis.IsVisible))
+                        (HasVisible(cartesian.XAxes) || HasVisible(cartesian.YAxes)))
                         cartesian.DrawMarginFrame = new DrawMarginFrame { Stroke = new SolidColorPaint(Frame(), 1) };
                 })
                 .HasRuleForAxes(axis =>
@@ -1065,6 +1065,13 @@ public static class ThemePresetsExtensions
         }
     }
 
+    private static bool HasVisible(IEnumerable<ICartesianAxis>? axes)
+    {
+        foreach (var axis in axes ?? [])
+            if (axis.IsVisible) return true;
+        return false;
+    }
+
     private static SKTypeface Mono() =>
         Family("monospace", "Cascadia Mono", "Consolas", "SF Mono", "Menlo", "JetBrains Mono", "DejaVu Sans Mono", "Liberation Mono");
 
@@ -1075,7 +1082,7 @@ public static class ThemePresetsExtensions
     // scale, the land of maps, box whiskers and the needle and ticks of gauges
     private static void Reach(Theme theme, Func<SKColor> surface, Func<SKColor> ink, Func<SKColor> land, Func<string[]> heat)
     {
-        LvcColor[] Heat() => heat().Select(h => SKColor.Parse(h).AsLvcColor()).ToArray();
+        LvcColor[] Heat() => Array.ConvertAll(heat(), h => SKColor.Parse(h).AsLvcColor());
 
         _ = theme
             .HasRuleForChart(chart =>

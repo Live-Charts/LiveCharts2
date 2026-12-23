@@ -20,9 +20,9 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using LiveChartsCore;
 using LiveChartsCore.Drawing;
 using LiveChartsCore.Geo;
@@ -274,8 +274,14 @@ public partial class SourceGenMapChart : IGeoMapView
         // the only meaningful fire is the one from GeoMapChart.InvokePointerUp
         // (a release that wasn't a drag). Drop the empty pre-fire to give the
         // map a clean "click hit a land" signal.
-        if (points is null || !points.Any()) return;
+        if (!HasPoints(points)) return;
         DataPointerDown?.Invoke(this, points);
+    }
+
+    private static bool HasPoints(IEnumerable<ChartPoint>? points)
+    {
+        foreach (var _ in points ?? []) return true;
+        return false;
     }
 
     /// <inheritdoc cref="IChartView.OnHoveredPointsChanged"/>
@@ -284,8 +290,8 @@ public partial class SourceGenMapChart : IGeoMapView
         // Same reasoning as OnDataPointerDown: base.InvokePointerLeft fires
         // (null, _activePoints=[]) on every leave; for maps that's a noisy
         // no-op. Only forward when at least one side carries land points.
-        var newAny = newItems is not null && newItems.Any();
-        var oldAny = oldItems is not null && oldItems.Any();
+        var newAny = HasPoints(newItems);
+        var oldAny = HasPoints(oldItems);
         if (!newAny && !oldAny) return;
         HoveredPointsChanged?.Invoke(this, newItems, oldItems);
     }

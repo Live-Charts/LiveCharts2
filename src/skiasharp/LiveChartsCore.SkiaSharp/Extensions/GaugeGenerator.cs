@@ -20,9 +20,9 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using LiveChartsCore.Defaults;
 
 namespace LiveChartsCore.SkiaSharpView.Extensions;
@@ -43,7 +43,7 @@ public static class GaugeGenerator
     public static PieSeries<ObservableValue>[] BuildSolidGauge(
         params GaugeItem[] items)
     {
-        if (!items.Any(x => x.IsFillSeriesBuilder))
+        if (!Array.Exists(items, x => x.IsFillSeriesBuilder))
             items = [.. items, new GaugeItem(GaugeItem.Background)];
 
         return Build(GaugeOptions.Solid, items);
@@ -60,7 +60,7 @@ public static class GaugeGenerator
     public static PieSeries<ObservableValue>[] BuildAngularGaugeSections(
         params GaugeItem[] items)
     {
-        if (!items.Any(x => x.IsFillSeriesBuilder))
+        if (!Array.Exists(items, x => x.IsFillSeriesBuilder))
             items = [.. items, new GaugeItem(GaugeItem.Background)];
 
         return Build(GaugeOptions.Angular, items);
@@ -81,20 +81,21 @@ public static class GaugeGenerator
         }
 
         var count = seriesRules.Count;
-        var i = 0;
+        var series = new PieSeries<ObservableValue>[count + 1];
 
-        var series = seriesRules.Select(item =>
+        for (var i = 0; i < count; i++)
         {
+            var item = seriesRules[i];
             Action<ObservableValue, PieSeries<ObservableValue>>? l =
                 item.Builder is null ? null : (m, s) => { item.Builder?.Invoke(s); };
 
-            return PieChartExtensions.AsSeries(
+            series[i] = PieChartExtensions.AsSeries(
                 item.Value,
                 l ?? ((x, x1) => { }),
-                i++,
+                i,
                 count,
                 options);
-        }).ToArray();
+        }
 
         var fillSeriesValues = new List<ObservableValue>();
         while (fillSeriesValues.Count < items.Length - 1) fillSeriesValues.Add(new ObservableValue(0));
@@ -118,6 +119,7 @@ public static class GaugeGenerator
         foreach (var rule in backgroundRules)
             rule.Builder?.Invoke(backgroundSeries);
 
-        return [.. series, backgroundSeries];
+        series[count] = backgroundSeries;
+        return series;
     }
 }

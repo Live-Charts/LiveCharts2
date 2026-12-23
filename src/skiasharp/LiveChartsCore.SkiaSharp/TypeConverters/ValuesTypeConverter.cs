@@ -20,10 +20,10 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+
 using System;
 using System.ComponentModel;
 using System.Globalization;
-using System.Linq;
 
 namespace LiveChartsCore.SkiaSharpView.TypeConverters;
 
@@ -52,9 +52,6 @@ public class ValuesTypeConverter : TypeConverter
     {
         return value is not string str
             ? base.ConvertFrom(context, culture, value)
-            : str
-                .Split(',')
-                .Select(x => double.TryParse(x, out var parsed) ? parsed : 0d)
-                .ToArray();
+            : Array.ConvertAll(str.Split(','), x => double.TryParse(x, out var parsed) ? parsed : 0d);
     }
 }

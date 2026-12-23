@@ -20,10 +20,10 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Linq;
 using LiveChartsCore.Drawing;
 using LiveChartsCore.Kernel.Sketches;
 
@@ -97,11 +97,14 @@ public static class PieChartExtensions
         GaugeOptions gaugeOptions = GaugeOptions.None)
             where TSeries : IPieSeries, new()
     {
-        var count = source.Count();
+        var instances = new List<TModel>(source);
         builder ??= (instance, series) => { };
-        var i = 0;
 
-        return [.. source.Select(instance => AsSeries(instance, builder, i++, count, gaugeOptions))];
+        var pieSeries = new TSeries[instances.Count];
+        for (var i = 0; i < pieSeries.Length; i++)
+            pieSeries[i] = AsSeries(instances[i], builder, i, pieSeries.Length, gaugeOptions);
+
+        return pieSeries;
     }
 
     internal static TSeries AsSeries<TModel, TSeries>(
