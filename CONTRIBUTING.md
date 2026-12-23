@@ -140,6 +140,8 @@ call brings a part of it back.
 - `OrderBy` keeps the order of equal items, `List<T>.Sort` and `Array.Sort` do not.
 - a property that returns a query runs it again on every read; an iterator (`yield return`) does the same, a list does not.
 - to iterate a collection while it changes, use the `Snapshot()` extension.
+- when you know how many items there are, create the array or the list with that size: one that grows copies its items
+  again and again. The benchmarks in the pull request report the allocations, check them.
 
 # Naming files
 
