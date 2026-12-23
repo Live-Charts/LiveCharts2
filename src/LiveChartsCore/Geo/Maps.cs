@@ -85,6 +85,18 @@ public static class Maps
         new(stream, "default");
 
     /// <summary>
+    /// Gets a map from GeoJson text.
+    /// </summary>
+    /// <param name="geoJson">The GeoJson text.</param>
+    /// <returns>The map.</returns>
+    public static DrawnMap GetMapFromGeoJson(string geoJson)
+    {
+        var map = new DrawnMap();
+        _ = map.AddLayerFromGeoJson(geoJson);
+        return map;
+    }
+
+    /// <summary>
     /// Builds a projector with the given parameters.
     /// </summary>
     /// <param name="projection">The projection.</param>

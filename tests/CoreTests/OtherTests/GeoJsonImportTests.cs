@@ -77,6 +77,37 @@ public class GeoJsonImportTests
     }
 
     [TestMethod]
+    public void Import_FromText_LoadsTheSameLandsAsAStream()
+    {
+        using var stream = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(CustomFeatureCollection));
+        using var sr = new StreamReader(stream);
+        var expected = Maps.GetMapFromStreamReader(sr).Layers["default"];
+
+        var actual = Maps.GetMapFromGeoJson(CustomFeatureCollection).Layers["default"];
+
+        CollectionAssert.AreEqual(expected.Lands.Keys.ToArray(), actual.Lands.Keys.ToArray());
+        foreach (var name in expected.Lands.Keys)
+            CollectionAssert.AreEqual(Coordinates(expected.Lands[name]), Coordinates(actual.Lands[name]), name);
+
+        static double[] Coordinates(LandDefinition land) =>
+            [.. land.Data.SelectMany(x => x.Coordinates).SelectMany(x => new[] { x.X, x.Y })];
+    }
+
+    [TestMethod]
+    public void AddLayerFromGeoJson_AddsToTheNamedLayer()
+    {
+        var map = new DrawnMap();
+
+        var first = map.AddLayerFromGeoJson(CustomFeatureCollection, "regions");
+        var second = map.AddLayerFromGeoJson(MixedCaseAndDuplicateNamesCollection, "regions");
+
+        Assert.AreSame(first, second, "the same layer name should reuse the layer");
+        Assert.AreEqual(1, map.Layers.Count);
+        Assert.IsNotNull(map.FindLand("piemonte", "regions"));
+        Assert.IsNotNull(map.FindLand("al", "regions"));
+    }
+
+    [TestMethod]
     public void Import_BuiltInWorldMap_StillLoads()
     {
         // Sanity check that the LiveCharts-shipped world.geojson keeps loading after

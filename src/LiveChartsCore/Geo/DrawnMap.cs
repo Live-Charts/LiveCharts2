@@ -120,7 +120,33 @@ public class DrawnMap : IDisposable
     /// <param name="fill">The fill.</param>
     /// <returns>The added layer.</returns>
     public MapLayer AddLayerFromStreamReader(
-        StreamReader streamReader, Paint stroke, Paint fill, string layerName = "default")
+        StreamReader streamReader, Paint stroke, Paint fill, string layerName = "default") =>
+        AddLayerFromGeoJson(streamReader.ReadToEnd(), stroke, fill, layerName);
+
+    /// <summary>
+    /// Adds a layer to the map from GeoJson text, with the default paints.
+    /// </summary>
+    /// <param name="geoJson">The GeoJson text.</param>
+    /// <param name="layerName">The layer name.</param>
+    /// <returns>The added layer.</returns>
+    public MapLayer AddLayerFromGeoJson(string geoJson, string layerName = "default")
+    {
+        var provider = LiveCharts.DefaultSettings.GetProvider();
+        var stroke = provider.GetSolidColorPaint(new(33, 150, 243));
+        var fill = provider.GetSolidColorPaint(new(33, 150, 243, 50));
+
+        return AddLayerFromGeoJson(geoJson, stroke, fill, layerName);
+    }
+
+    /// <summary>
+    /// Adds a layer to the map from GeoJson text.
+    /// </summary>
+    /// <param name="geoJson">The GeoJson text.</param>
+    /// <param name="stroke">The stroke.</param>
+    /// <param name="fill">The fill.</param>
+    /// <param name="layerName">The layer name.</param>
+    /// <returns>The added layer.</returns>
+    public MapLayer AddLayerFromGeoJson(string geoJson, Paint stroke, Paint fill, string layerName = "default")
     {
         if (!Layers.TryGetValue(layerName, out var layer))
         {
@@ -128,9 +154,9 @@ public class DrawnMap : IDisposable
             Layers.Add(layerName, layer);
         }
 
-        var geoJson = GeoJsonReader.Read(streamReader.ReadToEnd()) ?? throw new Exception("Map not found");
+        var file = GeoJsonReader.Read(geoJson) ?? throw new Exception("Map not found");
 
-        layer.AddFile(geoJson);
+        layer.AddFile(file);
         return layer;
     }
 
