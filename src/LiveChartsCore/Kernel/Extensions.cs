@@ -257,8 +257,8 @@ public static class Extensions
         if (axis.Labels is not null) return GetNamesTick(axis, controlSize, range, unit, text);
 
         var separations = axis.Orientation == AxisOrientation.Y
-            ? Math.Round(controlSize.Height / h, 0)
-            : Math.Round(controlSize.Width / w, 0);
+            ? Math.Round(controlSize.Height / h)
+            : Math.Round(controlSize.Width / w);
 
         var minimum = range / separations;
 
@@ -359,7 +359,7 @@ public static class Extensions
 
         if (axis.Orientation == PolarAxisOrientation.Angle)
         {
-            separations = Math.Round(c / 30, 0);
+            separations = Math.Round(c / 30);
         }
         else
         {
@@ -394,7 +394,7 @@ public static class Extensions
 
             var radius = Math.Max(label, d * 0.5 - chart.InnerRadius);
 
-            separations = Math.Max(1, Math.Round(radius / label, 0));
+            separations = Math.Max(1, Math.Round(radius / label));
         }
 
         var minimum = range / separations;
@@ -420,7 +420,7 @@ public static class Extensions
         var radius = minD - chart.InnerRadius;
 
         var range = max - min;
-        var separations = Math.Round(radius / 90, 0);
+        var separations = Math.Round(radius / 90);
         var minimum = range / separations;
 
         var magnitude = Math.Pow(10, Math.Floor(Math.Log(minimum) / Math.Log(10)));
