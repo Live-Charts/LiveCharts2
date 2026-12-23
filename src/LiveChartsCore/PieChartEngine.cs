@@ -20,10 +20,10 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Linq;
 using LiveChartsCore.Drawing;
 using LiveChartsCore.Kernel;
 using LiveChartsCore.Kernel.Sketches;
@@ -48,11 +48,11 @@ public class PieChartEngine(
 {
     ///<inheritdoc cref="Chart.Series"/>
     public override IEnumerable<ISeries> Series =>
-        view.Series?.Select(x => x.ChartElementSource).Cast<ISeries>() ?? [];
+        GetSources(view.Series);
 
     ///<inheritdoc cref="Chart.VisibleSeries"/>
     public override IEnumerable<ISeries> VisibleSeries =>
-        Series.Where(x => x.IsVisible);
+        GetVisible(Series);
 
     /// <summary>
     /// Gets the view.
@@ -93,10 +93,12 @@ public class PieChartEngine(
     /// <returns></returns>
     public override IEnumerable<ChartPoint> FindHoveredPointsBy(LvcPoint pointerPosition)
     {
-        return VisibleSeries
-            .Where(series => (series is IPieSeries pieSeries) && !pieSeries.IsFillSeries)
-            .Where(series => series.IsHoverable)
-            .SelectMany(series => series.FindHitPoints(this, pointerPosition, FindingStrategy.CompareAll, FindPointFor.HoverEvent));
+        foreach (var series in VisibleSeries)
+        {
+            if (series is not IPieSeries { IsFillSeries: false } || !series.IsHoverable) continue;
+            foreach (var point in series.FindHitPoints(this, pointerPosition, FindingStrategy.CompareAll, FindPointFor.HoverEvent))
+                yield return point;
+        }
     }
 
     /// <summary>
@@ -158,7 +160,7 @@ public class PieChartEngine(
         // iterate Series (not VisibleSeries) so invisible series still get their theme
         // applied; the legend can still request their miniature when IsVisibleAtLegend is
         // true (its default), and a missing paint would otherwise crash on draw.
-        foreach (var series in Series.Cast<IPieSeries>())
+        foreach (IPieSeries series in Series)
         {
             if (series.SeriesId == -1) series.SeriesId = GetNextSeriesId();
 
@@ -237,7 +239,8 @@ public class PieChartEngine(
         // it means that invisible series have a performance impact, it should not be a big deal
         // but ideally, do not keep invisible series in the chart, instead, add/remove them when needed.
 
-        foreach (var visual in VisualElements.Where(x => x.IsVisible)) AddVisual(visual);
+        foreach (var visual in VisualElements)
+            if (visual.IsVisible) AddVisual(visual);
         foreach (var series in Series)
         {
             AddVisual(series.ChartElementSource);

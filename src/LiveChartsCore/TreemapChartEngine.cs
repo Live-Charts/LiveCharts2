@@ -20,10 +20,10 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Linq;
 using LiveChartsCore.Drawing;
 using LiveChartsCore.Kernel;
 using LiveChartsCore.Kernel.Sketches;
@@ -43,20 +43,18 @@ public class TreemapChartEngine(
 {
     /// <inheritdoc cref="Chart.Series"/>
     public override IEnumerable<ISeries> Series =>
-        view.Series?.Select(x => x.ChartElementSource).Cast<ISeries>() ?? [];
+        GetSources(view.Series);
 
     /// <inheritdoc cref="Chart.VisibleSeries"/>
     public override IEnumerable<ISeries> VisibleSeries =>
-        Series.Where(x => x.IsVisible);
+        GetVisible(Series);
 
     /// <inheritdoc cref="Chart.View"/>
     public override IChartView View => view;
 
     /// <inheritdoc cref="Chart.FindHoveredPointsBy(LvcPoint)"/>
     public override IEnumerable<ChartPoint> FindHoveredPointsBy(LvcPoint pointerPosition) =>
-        VisibleSeries
-            .Where(s => s.IsHoverable)
-            .SelectMany(s => s.FindHitPoints(this, pointerPosition, FindingStrategy.CompareAll, FindPointFor.HoverEvent));
+        FindHoveredPoints(pointerPosition);
 
     /// <inheritdoc cref="Chart.Measure"/>
     protected internal override void Measure()
@@ -108,11 +106,11 @@ public class TreemapChartEngine(
         var themeId = theme.ThemeId;
 
         // Fail fast on non-treemap series, matching PieChartEngine's
-        // `Series.Cast<IPieSeries>()` pattern — the engine has no axes and
+        // cast of each series to IPieSeries — the engine has no axes and
         // the partition step below relies on ITreemapSeries.GetTotalWeight
         // / AssignedRectangle, so a foreign series would either crash deeper
         // or silently render in the wrong slot.
-        foreach (var series in Series.Cast<ITreemapSeries>())
+        foreach (ITreemapSeries series in Series)
         {
             if (series.SeriesId == -1) series.SeriesId = GetNextSeriesId();
 
@@ -175,15 +173,16 @@ public class TreemapChartEngine(
         // Invisible series get an empty rect so their visuals collapse.
         var drawRect = new LvcRectangle(DrawMarginLocation, DrawMarginSize);
         var partition = new List<(double weight, ITreemapSeries series)>();
-        foreach (var s in VisibleSeries.OfType<ITreemapSeries>())
-            partition.Add((s.GetTotalWeight(), s));
+        foreach (var series in VisibleSeries)
+            if (series is ITreemapSeries s) partition.Add((s.GetTotalWeight(), s));
         var assignments = TreemapLayout.Squarify(partition, drawRect);
         var assigned = new Dictionary<ITreemapSeries, LvcRectangle>(assignments.Count);
         foreach (var (s, r) in assignments) assigned[s] = r;
-        foreach (var s in Series.OfType<ITreemapSeries>())
-            s.AssignedRectangle = assigned.TryGetValue(s, out var r) ? r : default;
+        foreach (var series in Series)
+            if (series is ITreemapSeries s) s.AssignedRectangle = assigned.TryGetValue(s, out var r) ? r : default;
 
-        foreach (var visual in VisualElements.Where(x => x.IsVisible)) AddVisual(visual);
+        foreach (var visual in VisualElements)
+            if (visual.IsVisible) AddVisual(visual);
         foreach (var series in Series)
         {
             AddVisual(series.ChartElementSource);
