@@ -435,7 +435,7 @@ public abstract class CorePolarLineSeries<TModel, TVisual, TLabel, TPathGeometry
         var pointsCleanup = ChartPointCleanupContext.For(everFetched);
 
         var fetched = Fetch(polarChart);
-        if (fetched is not ChartPoint[] points) points = new List<ChartPoint>(fetched).ToArray();
+        if (fetched is not ChartPoint[] points) points = CopyPoints(fetched, Values?.Count ?? 0);
 
         var segments = EnableNullSplitting
             ? SplitEachNull(points, scaler)
@@ -991,6 +991,22 @@ public abstract class CorePolarLineSeries<TModel, TVisual, TLabel, TPathGeometry
         return new LvcPoint(
              (float)(centerX + Math.Cos(actualAngle) * radius),
              (float)(centerY + Math.Sin(actualAngle) * radius));
+    }
+
+    // There is usually a point per value, so the array has the right size from the start.
+    private static ChartPoint[] CopyPoints(IEnumerable<ChartPoint> source, int expectedCount)
+    {
+        var points = new ChartPoint[expectedCount];
+        var count = 0;
+
+        foreach (var point in source)
+        {
+            if (count == points.Length) Array.Resize(ref points, Math.Max(4, count * 2));
+            points[count++] = point;
+        }
+
+        if (count < points.Length) Array.Resize(ref points, count);
+        return points;
     }
 
     private IEnumerable<ChartPoint[]> SplitEachNull(
