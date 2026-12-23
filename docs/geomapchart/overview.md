@@ -305,6 +305,17 @@ each call to the UI thread:
 and assign the result to `ActiveMap`. `DrawnMap.GetMapFromDirectoryAsync(path)` and
 `DrawnMap.GetMapFromStreamReaderAsync(reader)` load the file on another thread.
 
+When the GeoJSON is already a string, for example the response of a web request, use `Maps.GetMapFromGeoJson(geoJson)`:
+
+```csharp
+using LiveChartsCore.Geo;
+
+var geoJson = await httpClient.GetStringAsync(url);
+geoMap.ActiveMap = Maps.GetMapFromGeoJson(geoJson); // mark
+```
+
+`map.AddLayerFromGeoJson(geoJson, layerName)` adds the lands to a layer of an existing `DrawnMap`.
+
 The map reads the `Polygon` and `MultiPolygon` features of the file, other geometry types are skipped. Each feature
 needs a `name` property, shown in the tooltip, and should have a `shortName` property, the name the series use; when
 `shortName` is missing, the `name` is used instead. Both are read in lowercase.
