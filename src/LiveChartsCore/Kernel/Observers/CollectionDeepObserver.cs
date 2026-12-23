@@ -20,6 +20,8 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+#pragma warning disable RS0030 // this file still uses LINQ, remove this line when it does not (see CONTRIBUTING.md)
+
 using System;
 using System.Collections;
 using System.Collections.Generic;
