@@ -20,12 +20,12 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+
 using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.ComponentModel;
-using System.Linq;
 
 namespace LiveChartsCore.Kernel.Observers;
 
@@ -186,7 +186,7 @@ public class CollectionDeepObserver : IObserver
                 // Snapshot: OnItemsRemoved removes from _itemsListening while this iterates
                 // it — only .NET Core 3.0+ hash sets tolerate that, and this assembly also
                 // runs on older runtimes through the netstandard2.0 asset.
-                OnItemsRemoved(_itemsListening.ToArray());
+                OnItemsRemoved(_itemsListening.Snapshot());
                 _itemsListening.Clear();
 
                 if (sender is IEnumerable enumerable)

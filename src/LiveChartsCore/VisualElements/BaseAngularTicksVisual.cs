@@ -20,6 +20,7 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+
 using System;
 using System.Collections.Generic;
 using LiveChartsCore.Drawing;
@@ -240,7 +241,7 @@ public abstract class BaseAngularTicksVisual<TArcGeometry, TLineGeometry, TLabel
             visual.UpdateId = updateId;
         }
 
-        foreach (var key in _visuals.Keys.ToArray())
+        foreach (var key in _visuals.Keys.Snapshot())
         {
             if (_visuals[key].UpdateId == updateId) continue;
 

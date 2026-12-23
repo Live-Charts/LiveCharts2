@@ -851,4 +851,12 @@ public static class Extensions
             AfterNext = point;
         }
     }
+
+    // A copy to iterate while the source changes.
+    internal static T[] Snapshot<T>(this ICollection<T> source)
+    {
+        var copy = new T[source.Count];
+        source.CopyTo(copy, 0);
+        return copy;
+    }
 }

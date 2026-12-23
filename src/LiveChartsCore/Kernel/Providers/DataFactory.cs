@@ -20,10 +20,10 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
 using LiveChartsCore.Defaults;
 using LiveChartsCore.Drawing;
 using LiveChartsCore.Kernel.Sketches;
@@ -317,7 +317,8 @@ public class DataFactory<TModel>
         {
             foreach (var entity in entities)
             {
-                foreach (var chartPoint in entity.MetaData?.ChartPoints?.Values ?? Enumerable.Empty<ChartPoint>())
+                if (entity.MetaData?.ChartPoints is not { } chartPoints) continue;
+                foreach (var chartPoint in chartPoints.Values)
                 {
                     if (chartPoint.Context.Visual is not Animatable visual) continue;
                     visual.RemoveTransition(null);
@@ -329,7 +330,8 @@ public class DataFactory<TModel>
         {
             foreach (var index in item.Values)
             {
-                foreach (var chartPoint in index.MetaData?.ChartPoints?.Values ?? Enumerable.Empty<ChartPoint>())
+                if (index.MetaData?.ChartPoints is not { } chartPoints) continue;
+                foreach (var chartPoint in chartPoints.Values)
                 {
                     if (chartPoint.Context.Visual is not Animatable visual) continue;
                     visual.RemoveTransition(null);

@@ -20,15 +20,16 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 #if NET462
-using System.Linq;
 #endif
 using LiveChartsCore.Drawing;
 using LiveChartsCore.Geo;
+using LiveChartsCore.Kernel;
 using LiveChartsCore.Kernel.Observers;
 using LiveChartsCore.Kernel.Providers;
 using LiveChartsCore.Kernel.Sketches;
@@ -257,7 +258,7 @@ public abstract class CoreHeatLandSeries<TModel> : IGeoSeries, IHeatLegendSource
         // _everUsed directly throws "Collection was modified" on .NET Framework's
         // HashSet enumerator, so snapshot it there (matches CollectionDeepObserver).
 #if NET462
-        ClearHeat(_everUsed.ToArray());
+        ClearHeat(_everUsed.Snapshot());
 #else
         ClearHeat(_everUsed);
 #endif

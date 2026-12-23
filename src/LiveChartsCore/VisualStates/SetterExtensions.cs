@@ -20,7 +20,7 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-using System.Linq;
+
 using LiveChartsCore.Kernel;
 
 namespace LiveChartsCore.VisualStates;
@@ -48,9 +48,9 @@ public static class SetterExtensions
         (string, object)[] setters,
         params IStateBehavior[] behaviors)
     {
-        var statesDictionary = setters.ToDictionary(
-            x => x.Item1,
-            x => new DrawnPropertySetter(x.Item1, x.Item2));
+        var statesDictionary = new Dictionary<string, DrawnPropertySetter>(setters.Length);
+        foreach (var (property, value) in setters)
+            statesDictionary.Add(property, new DrawnPropertySetter(property, value));
 
         var isInternalSet = ((ChartElement)series)._isInternalSet;
 

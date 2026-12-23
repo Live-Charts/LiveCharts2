@@ -20,9 +20,9 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Linq;
 using LiveChartsCore.Drawing;
 using LiveChartsCore.Painting;
 
@@ -64,11 +64,18 @@ internal class CanvasZone
             Debug.WriteLine($"[LiveCharts] CanvasZone paint tasks sorted by ZIndex");
 #endif
 
-        _sortedPaints = [..
-                PaintTasks
-                    .Where(x => x is not null && x != Paint.Default)
-                    .OrderBy(x => x.ZIndex)
-            ];
+        // inserted in order; paints with the same ZIndex keep the order of the set.
+        var sorted = new List<Paint>(PaintTasks.Count);
+        foreach (var paint in PaintTasks)
+        {
+            if (paint is null || paint == Paint.Default) continue;
+
+            var i = sorted.Count;
+            while (i > 0 && paint.ZIndex.CompareTo(sorted[i - 1].ZIndex) < 0) i--;
+            sorted.Insert(i, paint);
+        }
+
+        _sortedPaints = sorted.ToArray();
 
         _isDirty = false;
         return _sortedPaints;

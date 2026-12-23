@@ -20,9 +20,9 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using LiveChartsCore.Drawing;
 using LiveChartsCore.Drawing.Segments;
 using LiveChartsCore.Kernel;
@@ -436,7 +436,7 @@ public abstract class CorePolarLineSeries<TModel, TVisual, TLabel, TPathGeometry
         var pointsCleanup = ChartPointCleanupContext.For(everFetched);
 
         var fetched = Fetch(polarChart);
-        if (fetched is not ChartPoint[] points) points = [.. fetched];
+        if (fetched is not ChartPoint[] points) points = new List<ChartPoint>(fetched).ToArray();
 
         var segments = EnableNullSplitting
             ? SplitEachNull(points, scaler)
@@ -915,14 +915,14 @@ public abstract class CorePolarLineSeries<TModel, TVisual, TLabel, TPathGeometry
 
         if (Fill is not null)
         {
-            foreach (var activeChartContainer in _fillPathHelperDictionary.ToArray())
+            foreach (var activeChartContainer in _fillPathHelperDictionary)
                 foreach (var pathHelper in activeChartContainer.Value.ToArray())
                     Fill.RemoveGeometryFromPaintTask(canvas, pathHelper);
         }
 
         if (Stroke is not null)
         {
-            foreach (var activeChartContainer in _strokePathHelperDictionary.ToArray())
+            foreach (var activeChartContainer in _strokePathHelperDictionary)
                 foreach (var pathHelper in activeChartContainer.Value.ToArray())
                     Stroke.RemoveGeometryFromPaintTask(canvas, pathHelper);
         }
