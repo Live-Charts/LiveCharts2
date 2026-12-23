@@ -69,6 +69,8 @@ public class DisposeTests
         // this is a no-op for non-Android-Mono targets.
         for (var attempt = 0; attempt < 5; attempt++)
         {
+            await OverwriteIdleStacks();
+
             GC.Collect(2, GCCollectionMode.Forced, blocking: true, compacting: true);
             GC.WaitForPendingFinalizers();
             GC.Collect(2, GCCollectionMode.Forced, blocking: true, compacting: true);
@@ -89,6 +91,45 @@ public class DisposeTests
             "`this`-capturing event subscription that is never detached, or a static " +
             "collection / accumulator field. See " +
             "https://github.com/Live-Charts/LiveCharts2/issues/1725.");
+    }
+
+    // Mono scans thread stacks conservatively: a stale value that a finished call left on the stack of an
+    // idle thread looks like a reference, and keeps a chart alive until that thread runs something else.
+    // Run some work on this thread and on the thread pool to overwrite those values. A chart that is
+    // really referenced stays alive, so this does not hide leaks.
+    private static async Task OverwriteIdleStacks()
+    {
+        _ = FillStack(40);
+
+        // each item blocks its thread for a moment, so the items spread over all the idle threads.
+        var work = new Task[Environment.ProcessorCount * 4];
+        for (var i = 0; i < work.Length; i++)
+        {
+            work[i] = Task.Run(static () =>
+            {
+                _ = FillStack(40);
+                System.Threading.Thread.Sleep(20);
+            });
+        }
+
+        await Task.WhenAll(work);
+    }
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static int FillStack(int depth)
+    {
+        var block = default(StackBlock);
+        block.First = depth;
+        return depth == 0 ? block.First : FillStack(depth - 1) + UseBlock(ref block);
+    }
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static int UseBlock(ref StackBlock block) => block.First;
+
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential, Size = 1024)]
+    private struct StackBlock
+    {
+        public int First;
     }
 
     private static void AddWeakRefs(List<WeakReference> refs, object[] objects)
