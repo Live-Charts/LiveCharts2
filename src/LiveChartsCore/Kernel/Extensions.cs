@@ -22,7 +22,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using LiveChartsCore.Drawing;
 using LiveChartsCore.Kernel.Sketches;
 using LiveChartsCore.Measure;
@@ -677,14 +676,40 @@ public static class Extensions
     {
         var fp = new LvcPoint((float)point.X, (float)point.Y);
 
-        return points
-            .Select(p => new
-            {
-                distance = p.DistanceTo(fp, FindingStrategy.CompareAll),
-                point = p
-            })
-            .OrderBy(p => p.distance)
-            .FirstOrDefault()?.point;
+        return points.FindClosestTo(fp, FindingStrategy.CompareAll);
+    }
+
+    // on a tie the first point wins; CompareTo (not <) because it also orders NaN.
+    private static ChartPoint? FindClosestTo(this IEnumerable<ChartPoint> points, LvcPoint location, FindingStrategy strategy)
+    {
+        ChartPoint? closest = null;
+        var closestDistance = 0d;
+
+        foreach (var point in points)
+        {
+            var distance = point.DistanceTo(location, strategy);
+            if (closest is not null && distance.CompareTo(closestDistance) >= 0) continue;
+
+            closest = point;
+            closestDistance = distance;
+        }
+
+        return closest;
+    }
+
+    // Only the closest point, or nothing when there are no points; evaluated when it is enumerated.
+    internal static IEnumerable<ChartPoint> TakeClosest(
+        this IEnumerable<ChartPoint> points, LvcPoint location, FindingStrategy strategy)
+    {
+        var closest = points.FindClosestTo(location, strategy);
+        if (closest is not null) yield return closest;
+    }
+
+    // The points that match the condition; evaluated when it is enumerated.
+    internal static IEnumerable<ChartPoint> Matching(this IEnumerable<ChartPoint> points, Func<ChartPoint, bool> condition)
+    {
+        foreach (var point in points)
+            if (condition(point)) yield return point;
     }
 
     /// <summary>
@@ -768,7 +793,7 @@ public static class Extensions
     /// <returns></returns>
     internal static IEnumerable<SplineData> AsSplineData(this IEnumerable<ChartPoint> source)
     {
-        using var e = source.Where(x => !x.IsEmpty).GetEnumerator();
+        using var e = source.Matching(x => !x.IsEmpty).GetEnumerator();
 
         if (!e.MoveNext()) yield break;
         var data = new SplineData(e.Current);
@@ -850,5 +875,13 @@ public static class Extensions
             Next = AfterNext;
             AfterNext = point;
         }
+    }
+
+    // A copy to iterate while the source changes.
+    internal static T[] Snapshot<T>(this ICollection<T> source)
+    {
+        var copy = new T[source.Count];
+        source.CopyTo(copy, 0);
+        return copy;
     }
 }

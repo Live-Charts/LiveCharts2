@@ -23,7 +23,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using LiveChartsCore.Drawing;
 using LiveChartsCore.Drawing.Segments;
 using LiveChartsCore.Kernel;
@@ -560,15 +559,13 @@ public abstract class CoreStepLineSeries<TModel, TVisual, TLabel, TPathGeometry,
 
         return strategy switch
         {
-            FindingStrategy.ExactMatch => Fetch(chart).Where(VisualContains),
+            FindingStrategy.ExactMatch => Fetch(chart).Matching(VisualContains),
             // TakeClosest must still respect ExactMatch's visual-containment
             // filter — otherwise a probe in empty space returns the marker
             // nearest to the pointer, which is the wrong contract for "exact".
             FindingStrategy.ExactMatchTakeClosest => Fetch(chart)
-                .Where(VisualContains)
-                .Select(x => new { distance = x.DistanceTo(pointerPosition, strategy), point = x })
-                .OrderBy(x => x.distance)
-                .SelectFirst(x => x.point),
+                .Matching(VisualContains)
+                .TakeClosest(pointerPosition, strategy),
             FindingStrategy.Automatic or
             FindingStrategy.CompareAll or
             FindingStrategy.CompareOnlyX or
@@ -687,14 +684,14 @@ public abstract class CoreStepLineSeries<TModel, TVisual, TLabel, TPathGeometry,
 
         if (Fill is not null)
         {
-            foreach (var activeChartContainer in _fillPathHelperDictionary.ToArray())
+            foreach (var activeChartContainer in _fillPathHelperDictionary.Snapshot())
                 foreach (var pathHelper in activeChartContainer.Value.ToArray())
                     Fill.RemoveGeometryFromPaintTask(canvas, pathHelper);
         }
 
         if (Stroke is not null)
         {
-            foreach (var activeChartContainer in _strokePathHelperDictionary.ToArray())
+            foreach (var activeChartContainer in _strokePathHelperDictionary.Snapshot())
                 foreach (var pathHelper in activeChartContainer.Value.ToArray())
                     Stroke.RemoveGeometryFromPaintTask(canvas, pathHelper);
         }

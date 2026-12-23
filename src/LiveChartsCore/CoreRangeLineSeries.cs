@@ -513,12 +513,10 @@ public abstract class CoreRangeLineSeries<TModel, TVisual, TLabel, TStrokePathGe
 
         return strategy switch
         {
-            FindingStrategy.ExactMatch => Fetch(chart).Where(VisualContains),
+            FindingStrategy.ExactMatch => Fetch(chart).Matching(VisualContains),
             FindingStrategy.ExactMatchTakeClosest => Fetch(chart)
-                .Where(VisualContains)
-                .Select(p => new { distance = p.DistanceTo(pointerPosition, strategy), point = p })
-                .OrderBy(p => p.distance)
-                .SelectFirst(p => p.point),
+                .Matching(VisualContains)
+                .TakeClosest(pointerPosition, strategy),
             _ => base.FindPointsInPosition(chart, pointerPosition, strategy, findPointFor),
         };
     }
@@ -577,18 +575,18 @@ public abstract class CoreRangeLineSeries<TModel, TVisual, TLabel, TStrokePathGe
 
         if (Stroke is not null)
         {
-            foreach (var c in _highStrokePathDictionary.ToArray())
+            foreach (var c in _highStrokePathDictionary.Snapshot())
                 foreach (var p in c.Value.ToArray())
                     Stroke.RemoveGeometryFromPaintTask(canvas, p);
 
-            foreach (var c in _lowStrokePathDictionary.ToArray())
+            foreach (var c in _lowStrokePathDictionary.Snapshot())
                 foreach (var p in c.Value.ToArray())
                     Stroke.RemoveGeometryFromPaintTask(canvas, p);
         }
 
         if (Fill is not null)
         {
-            foreach (var c in _bandFillPathDictionary.ToArray())
+            foreach (var c in _bandFillPathDictionary.Snapshot())
                 foreach (var p in c.Value.ToArray())
                     Fill.RemoveGeometryFromPaintTask(canvas, p);
         }

@@ -22,7 +22,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using LiveChartsCore.Drawing;
 using LiveChartsCore.VisualElements;
 
@@ -65,19 +64,22 @@ public class VisualElementsEventArgs(
 
     private IInteractable? FindClosest()
     {
-        return VisualElements.Select(visual =>
+        IInteractable? closest = null;
+        var closestDistance = 0d;
+
+        foreach (var visual in VisualElements)
         {
             var hitbox = visual.GetHitBox();
+            var distance = Math.Sqrt(
+                Math.Pow(PointerLocation.X - (hitbox.X + hitbox.Width * 0.5), 2) +
+                Math.Pow(PointerLocation.Y - (hitbox.Y + hitbox.Height * 0.5), 2));
 
-            return new
-            {
-                distance = Math.Sqrt(
-                    Math.Pow(PointerLocation.X - (hitbox.X + hitbox.Width * 0.5), 2) +
-                    Math.Pow(PointerLocation.Y - (hitbox.Y + hitbox.Height * 0.5), 2)),
-                visual
-            };
-        })
-       .OrderBy(p => p.distance)
-       .FirstOrDefault()?.visual;
+            if (closest is not null && distance.CompareTo(closestDistance) >= 0) continue;
+
+            closest = visual;
+            closestDistance = distance;
+        }
+
+        return closest;
     }
 }

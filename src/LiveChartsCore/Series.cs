@@ -24,7 +24,6 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.Linq;
 using LiveChartsCore.Drawing;
 using LiveChartsCore.Kernel;
 using LiveChartsCore.Kernel.Events;
@@ -421,7 +420,7 @@ public abstract class Series<TModel, TVisual, TLabel>
     /// <inheritdoc cref="ISeries.OnDataPointerDown(IChartView, IEnumerable{ChartPoint}, LvcPoint)"/>
     protected virtual void OnDataPointerDown(IChartView chart, IEnumerable<ChartPoint> points, LvcPoint pointer)
     {
-        DataPointerDown?.Invoke(chart, points.Select(point => new ChartPoint<TModel, TVisual, TLabel>(point)));
+        DataPointerDown?.Invoke(chart, AsTyped(points));
         _dataPointerDown?.Invoke(chart, points);
 
         if (ChartPointPointerDown is null && _chartPointPointerDown is null) return;
@@ -436,13 +435,18 @@ public abstract class Series<TModel, TVisual, TLabel>
         _chartPointPointerDown?.Invoke(chart, closest);
     }
 
+    private static IEnumerable<ChartPoint<TModel, TVisual, TLabel>> AsTyped(IEnumerable<ChartPoint> points)
+    {
+        foreach (var point in points) yield return new ChartPoint<TModel, TVisual, TLabel>(point);
+    }
+
     ///<inheritdoc cref="ISeries.FindHitPoints(Chart, LvcPoint, FindingStrategy, FindPointFor)"/>
     protected virtual IEnumerable<ChartPoint> FindPointsInPosition(
         Chart chart, LvcPoint pointerPosition, FindingStrategy strategy, FindPointFor findPointFor)
     {
         var query =
             Fetch(chart)
-            .Where(x =>
+            .Matching(x =>
                 x.Context.HoverArea is not null &&
                 x.Context.HoverArea.IsPointerOver(pointerPosition, strategy));
 
@@ -450,10 +454,7 @@ public abstract class Series<TModel, TVisual, TLabel>
         if (s is (>= 4 and <= 6) or 8)
         {
             // if select closest...
-            query = query
-                .Select(x => new { distance = x.DistanceTo(pointerPosition, strategy), point = x })
-                .OrderBy(x => x.distance)
-                .SelectFirst(x => x.point);
+            query = query.TakeClosest(pointerPosition, strategy);
         }
 
         return query;

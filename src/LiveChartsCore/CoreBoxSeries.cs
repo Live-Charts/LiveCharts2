@@ -22,7 +22,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using LiveChartsCore.Drawing;
 using LiveChartsCore.Kernel;
 using LiveChartsCore.Kernel.Drawing;
@@ -401,7 +400,7 @@ public abstract class CoreBoxSeries<TModel, TVisual, TLabel, TMiniatureGeometry>
     {
         return strategy == FindingStrategy.ExactMatch
             ? Fetch(chart)
-                .Where(point =>
+                .Matching(point =>
                 {
                     var v = (TVisual?)point.Context.Visual;
 

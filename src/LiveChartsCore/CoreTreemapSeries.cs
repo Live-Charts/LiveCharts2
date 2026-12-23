@@ -531,7 +531,7 @@ public abstract class CoreTreemapSeries<TModel, TVisual, TLabel>(
     /// <inheritdoc cref="Series{TModel, TVisual, TLabel}.FindPointsInPosition"/>
     protected override IEnumerable<ChartPoint> FindPointsInPosition(
         Chart chart, LvcPoint pointerPosition, FindingStrategy strategy, FindPointFor findPointFor) =>
-        _nodePoints.Values.Where(p =>
+        _nodePoints.Values.Matching(p =>
             p.Context.HoverArea is not null &&
             p.Context.HoverArea.IsPointerOver(pointerPosition, strategy));
 

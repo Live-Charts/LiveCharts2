@@ -22,7 +22,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Runtime.CompilerServices;
 using LiveChartsCore.Defaults;
 using LiveChartsCore.Drawing;
@@ -1110,7 +1109,7 @@ public abstract class CoreSankeySeries<TModel, TVisual, TLabel>(
     protected override IEnumerable<ChartPoint> FindPointsInPosition(
         Chart chart, LvcPoint pointerPosition, FindingStrategy strategy, FindPointFor findPointFor)
     {
-        var hits = _nodePoints.Values.Where(p =>
+        var hits = _nodePoints.Values.Matching(p =>
             p.Context.HoverArea is not null &&
             p.Context.HoverArea.IsPointerOver(pointerPosition, strategy));
 
@@ -1122,10 +1121,7 @@ public abstract class CoreSankeySeries<TModel, TVisual, TLabel>(
         // breaks DataPointerDown / tooltip behavior for those strategies.
         var s = (int)strategy;
         if (s is (>= 4 and <= 6) or 8)
-            hits = hits
-                .Select(x => new { distance = x.DistanceTo(pointerPosition, strategy), point = x })
-                .OrderBy(x => x.distance)
-                .SelectFirst(x => x.point);
+            hits = hits.TakeClosest(pointerPosition, strategy);
 
         return hits;
     }
