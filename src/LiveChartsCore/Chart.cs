@@ -704,10 +704,6 @@ public abstract class Chart
     protected void InitializeVisualsCollector() =>
         _toDeleteElements = [.. _everMeasuredElements];
 
-    /// <summary>
-    /// Hit-tests a series, giving a provider render override the chance to answer instead
-    /// of the per-point fetch. Falls back to the series' own hit-test.
-    /// </summary>
     // The hit points of all the series; evaluated when it is enumerated.
     private IEnumerable<ChartPoint> HitTestAll(
         IEnumerable<ISeries> series, LvcPoint point, FindingStrategy strategy, FindPointFor findPointFor)
@@ -747,6 +743,10 @@ public abstract class Chart
         }
     }
 
+    /// <summary>
+    /// Hit-tests a series, giving a provider render override the chance to answer instead
+    /// of the per-point fetch. Falls back to the series' own hit-test.
+    /// </summary>
     internal IEnumerable<ChartPoint> HitTestSeries(
         ISeries series, LvcPoint pointerPosition, FindingStrategy strategy, FindPointFor findPointFor)
         => ChartEngine.GetRenderOverrideFor(series)
