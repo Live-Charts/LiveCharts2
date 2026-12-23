@@ -63,7 +63,10 @@ internal class ChartPointCleanupContext
 #if NET5_0_OR_GREATER
         var candidates = points;
 #else
-        var candidates = points.Snapshot(); // older runtimes do not allow removing while iterating
+        // older runtimes do not allow removing while iterating
+        var candidates = new List<ChartPoint>();
+        foreach (var p in points)
+            if (p.RemoveOnCompleted) candidates.Add(p);
 #endif
 
         foreach (var p in candidates)
@@ -91,7 +94,10 @@ internal class ChartPointCleanupContext
 #if NET5_0_OR_GREATER
         var candidates = points;
 #else
-        var candidates = points.Snapshot(); // older runtimes do not allow removing while iterating
+        // older runtimes do not allow removing while iterating
+        var candidates = new List<ChartPoint>();
+        foreach (var p in points)
+            if (p.RemoveOnCompleted) candidates.Add(p);
 #endif
 
         foreach (var p in candidates)
