@@ -22,7 +22,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using LiveChartsCore.Drawing;
 using LiveChartsCore.Drawing.Segments;
 using LiveChartsCore.Geo;
@@ -88,13 +87,9 @@ public class MapFactory : IMapFactory
         var toRemovePathShapes = new HashSet<LandAreaGeometry>(_usedPathShapes);
         var toRemovePaints = new HashSet<Paint>(_usedPaints);
 
-        var layersQuery = context.View.ActiveMap.Layers.Values
-            .Where(x => x.IsVisible)
-            .OrderByDescending(x => x.ProcessIndex);
-
         _mapView = context.View;
 
-        foreach (var layer in layersQuery)
+        foreach (var layer in GetVisibleLayers(context.View.ActiveMap))
         {
             var stroke = context.View.Stroke ?? layer.Stroke;
             var fill = context.View.Fill ?? layer.Fill;
@@ -473,11 +468,7 @@ public class MapFactory : IMapFactory
     {
         if (_mapView is not null)
         {
-            var layersQuery = _mapView.ActiveMap.Layers.Values
-               .Where(x => x.IsVisible)
-               .OrderByDescending(x => x.ProcessIndex);
-
-            foreach (var layer in layersQuery)
+            foreach (var layer in GetVisibleLayers(_mapView.ActiveMap))
             {
                 var stroke = _mapView.Stroke ?? layer.Stroke;
                 var fill = _mapView.Fill ?? layer.Fill;
@@ -510,5 +501,21 @@ public class MapFactory : IMapFactory
         _usedLayers.Clear();
         _usedPaints.Clear();
         _globeCircle = null;
+    }
+
+    // The highest ProcessIndex first; layers with the same index keep the order they were added in.
+    private static List<MapLayer> GetVisibleLayers(DrawnMap map)
+    {
+        var layers = new List<MapLayer>();
+        foreach (var layer in map.Layers.Values)
+        {
+            if (!layer.IsVisible) continue;
+
+            var i = layers.Count;
+            while (i > 0 && layer.ProcessIndex > layers[i - 1].ProcessIndex) i--;
+            layers.Insert(i, layer);
+        }
+
+        return layers;
     }
 }

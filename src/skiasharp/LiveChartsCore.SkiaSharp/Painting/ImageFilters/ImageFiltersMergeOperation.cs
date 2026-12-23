@@ -20,7 +20,6 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-using System.Linq;
 using SkiaSharp;
 
 namespace LiveChartsCore.SkiaSharpView.Painting.ImageFilters;
@@ -75,6 +74,6 @@ public class ImageFiltersMergeOperation(ImageFilter[] imageFilters) : ImageFilte
         }
 
         return new ImageFiltersMergeOperation(
-            hasNull ? [.. filters.Where(x => x is not null)] : filters);
+            hasNull ? System.Array.FindAll(filters, x => x is not null) : filters);
     }
 }
