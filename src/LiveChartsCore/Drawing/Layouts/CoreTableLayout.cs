@@ -20,9 +20,9 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+
 using System;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace LiveChartsCore.Drawing.Layouts;
 
@@ -54,7 +54,12 @@ public abstract class CoreTableLayout<TDrawingContext>
     /// </summary>
     public TableCell[] Cells
     {
-        get => _positions.Values.SelectMany(x => x.Values).ToArray();
+        get
+        {
+            var cells = new List<TableCell>();
+            foreach (var row in _positions.Values) cells.AddRange(row.Values);
+            return cells.ToArray();
+        }
         set
         {
             foreach (var cell in value)
@@ -198,8 +203,12 @@ public abstract class CoreTableLayout<TDrawingContext>
 
         return new(maxW + Padding.Right, maxH + Padding.Bottom);
     }
-    private IEnumerable<IDrawnElement<TDrawingContext>> GetChildren() =>
-        _positions.Values.SelectMany(x => x.Values.Select(y => y.Drawable));
+    private IEnumerable<IDrawnElement<TDrawingContext>> GetChildren()
+    {
+        foreach (var row in _positions.Values)
+            foreach (var cell in row.Values)
+                yield return cell.Drawable;
+    }
 
     /// <summary>
     /// Defines a table cell.
