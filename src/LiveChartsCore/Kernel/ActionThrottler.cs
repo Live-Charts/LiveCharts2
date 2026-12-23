@@ -21,7 +21,6 @@
 // SOFTWARE.
 
 using System;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace LiveChartsCore.Kernel;
@@ -38,7 +37,6 @@ public class ActionThrottler(Func<Task> targetAction, TimeSpan time)
 {
     private readonly object _sync = new();
     private bool _isWaiting = false;
-    private Timer? _timer;
 
     /// <summary>
     /// Gets the calls.
@@ -60,27 +58,27 @@ public class ActionThrottler(Func<Task> targetAction, TimeSpan time)
     /// Schedules a call to the target action.
     /// </summary>
     /// <returns></returns>
-    public void Call()
+    public async void Call()
     {
-        var delay = ThrottlerTimeSpan;
-
         lock (_sync)
         {
             Calls++;
 
             if (_isWaiting) return;
             _isWaiting = true;
-
-            // a zero or negative delay runs now, on the caller's thread
-            if (delay > TimeSpan.Zero)
-            {
-                // the field keeps the timer alive until it fires
-                _timer = new Timer(OnElapsed, null, delay, Timeout.InfiniteTimeSpan);
-                return;
-            }
         }
 
-        Unlock();
+        await Task.Delay(ThrottlerTimeSpan);
+
+        // notice it is important that the unlock comes before invoking the Action
+        // this way we can call the throttler again from the Action
+        // otherwise calling the throttler from the Action will be ignored always.
+        lock (_sync)
+        {
+            _isWaiting = false;
+        }
+
+        await Task.WhenAny(targetAction());
     }
 
     /// <summary>
@@ -89,23 +87,6 @@ public class ActionThrottler(Func<Task> targetAction, TimeSpan time)
     /// <returns></returns>
     public void ForceCall()
     {
-        _ = targetAction();
-    }
-
-    private void OnElapsed(object? state) => Unlock();
-
-    private void Unlock()
-    {
-        // notice it is important that the unlock comes before invoking the Action
-        // this way we can call the throttler again from the Action
-        // otherwise calling the throttler from the Action will be ignored always.
-        lock (_sync)
-        {
-            _timer?.Dispose();
-            _timer = null;
-            _isWaiting = false;
-        }
-
         _ = targetAction();
     }
 }
