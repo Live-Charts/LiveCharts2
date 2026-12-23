@@ -20,7 +20,6 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-
 using LiveChartsCore.Kernel.Sketches;
 using LiveChartsCore.Measure;
 using System.Collections.Generic;
