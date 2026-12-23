@@ -72,13 +72,17 @@ runs:
       run:
         dotnet nuget add source ${{ github.workspace }}/artifacts --name local
 
+    # Tests run once: a retry inside the job hides failures, because the job still ends green.
+    # auto-rerun.yml reruns a failed job once, and that shows in the run's attempts.
+    # nick-fields/retry stays only for its timeout, composite actions do not support timeout-minutes.
+
     # run tests using the factos selection and the console when no emulator is needed
     - name: Run UI tests
       uses: nick-fields/retry@v3.0.2
       if : ${{ inputs.test-type == 'factos' }}
       with:
         timeout_minutes: 15
-        max_attempts: 3
+        max_attempts: 1
         shell: pwsh
         command: dotnet run --project tests/UITests -c Release --report-trx --report-trx-filename results.trx --no-progress --select ${{ inputs.test-id }} --test-env tf=${{ inputs.target-framework }} lvcversionsuffix=-${{ inputs.livecharts-suffix }}
 
@@ -99,15 +103,7 @@ runs:
         # DOTNET_HOST_PATH set by setup-dotnet; SDK 10.0.300 ILLink hard-fails
         # _ComputeManagedAssemblies (MSB4221) without it.
         export DOTNET_HOST_PATH="$(command -v dotnet)"
-        n=0
-        while [ $n -lt 3 ]; do
-          echo "Starting Attempt $((n+1))..."
-          timeout 15m dotnet run --project tests/UITests -c Release --report-trx --no-progress --select ${{ inputs.test-id }} --test-env tf=${{ inputs.target-framework }} lvcversionsuffix=-${{ inputs.livecharts-suffix }}
-          if [ $? -eq 0 ]; then exit 0; fi
-          n=$((n+1))
-          sleep 10
-        done
-        exit 1
+        timeout 15m dotnet run --project tests/UITests -c Release --report-trx --no-progress --select ${{ inputs.test-id }} --test-env tf=${{ inputs.target-framework }} lvcversionsuffix=-${{ inputs.livecharts-suffix }}
         EOF
         chmod +x run_tests.sh
     - name: Start Android emulator and run tests
@@ -135,7 +131,7 @@ runs:
       if : ${{ inputs.test-type == 'factos-ios' }}
       with:
         timeout_minutes: 15
-        max_attempts: 3
+        max_attempts: 1
         shell: bash
         command: |
           dotnet run --project tests/UITests -c Release --report-trx --report-trx-filename results.trx --no-progress --select ${{ inputs.test-id }} --test-env tf=${{ inputs.target-framework }} lvcversionsuffix=-${{ inputs.livecharts-suffix }} device=:v2:udid=${{ steps.launch_ios_simulator.outputs.udid }}
@@ -145,7 +141,7 @@ runs:
       if : ${{ inputs.test-type == 'core' }}
       with:
         timeout_minutes: 8
-        max_attempts: 3
+        max_attempts: 1
         shell: pwsh
         command: dotnet-coverage collect "dotnet run --project tests/CoreTests/CoreTests.csproj -c Debug -f ${{ inputs.target-framework }} --report-trx" -o core-${{ inputs.target-framework }}.coverage
 
@@ -154,7 +150,7 @@ runs:
       if : ${{ inputs.test-type == 'snapshot' }}
       with:
         timeout_minutes: 8
-        max_attempts: 3
+        max_attempts: 1
         shell: pwsh
         command: dotnet-coverage collect "dotnet run --project tests/SnapshotTests/SnapshotTests.csproj -c Release --report-trx" -o snapshot.coverage
 
@@ -168,7 +164,7 @@ runs:
       if : ${{ inputs.test-type == 'console' }}
       with:
         timeout_minutes: 8
-        max_attempts: 3
+        max_attempts: 1
         shell: pwsh
         command: dotnet run --project tests/ConsoleTests/ConsoleTests.csproj -c Debug -f ${{ inputs.target-framework }} --report-trx
 
@@ -177,7 +173,7 @@ runs:
       if : ${{ inputs.test-type == 'generator' }}
       with:
         timeout_minutes: 8
-        max_attempts: 3
+        max_attempts: 1
         shell: pwsh
         command: dotnet run --project tests/GeneratorTests/GeneratorTests.csproj -c Debug --report-trx
 
