@@ -20,9 +20,9 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+
 using System;
 using System.ComponentModel;
-using System.Linq;
 using LiveChartsCore.Drawing;
 using LiveChartsCore.Drawing.Layouts;
 using LiveChartsCore.Kernel.Sketches;
@@ -137,10 +137,15 @@ public class SKHeatLegend : Container, IChartLegend
             Padding = BadgePadding
         };
 
-        var heatSeries = chart.EnumerateHeatLegendSources()
-            .FirstOrDefault(x => x.IsVisibleAtLegend);
+        IHeatLegendSource? heatSeries = null;
+        foreach (var source in chart.EnumerateHeatLegendSources())
+        {
+            if (!source.IsVisibleAtLegend) continue;
+            heatSeries = source;
+            break;
+        }
 
-        var gradient = heatSeries?.HeatMap.Select(x => x.AsSKColor()).ToArray();
+        var gradient = heatSeries is null ? null : Array.ConvertAll(heatSeries.HeatMap, x => x.AsSKColor());
 
         if (heatSeries is null || gradient is null || gradient.Length == 0)
         {

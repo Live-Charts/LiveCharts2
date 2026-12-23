@@ -20,8 +20,8 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+
 using System;
-using System.Linq;
 using LiveChartsCore.Drawing;
 using LiveChartsCore.Drawing.Layouts;
 using LiveChartsCore.Kernel.Sketches;
@@ -143,8 +143,10 @@ public class SKDefaultLegend : Container, IChartLegend
             stackLayout.MaxHeight = chart.ControlSize.Height;
         }
 
-        foreach (var series in chart.Series.Where(x => x.IsVisibleAtLegend))
+        foreach (var series in chart.Series)
         {
+            if (!series.IsVisibleAtLegend) continue;
+
             var miniature = (IDrawnElement<SkiaSharpDrawingContext>)series.GetMiniatureGeometry(null);
             var label = new LabelGeometry
             {

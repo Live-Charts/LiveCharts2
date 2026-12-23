@@ -20,6 +20,7 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+
 using System.Diagnostics;
 using System.Text;
 using LiveChartsCore.Drawing;
@@ -485,10 +486,9 @@ internal static class DrawingTextExtensions
                 : -metrics.Ascent;
 
             // For RTL text, reverse the blobs so words are positioned right-to-left
-            var orderedBlobs = isRTL ? ((IEnumerable<PositionedBlob>)blobs).Reverse() : blobs;
-
-            foreach (var pb in orderedBlobs)
+            for (var i = 0; i < blobs.Length; i++)
             {
+                var pb = blobs[isRTL ? blobs.Length - 1 - i : i];
                 pb.Line = lineCount;
                 var b = pb.Blob;
                 var w = pb.Width;
