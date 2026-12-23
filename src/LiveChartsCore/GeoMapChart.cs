@@ -484,6 +484,9 @@ public class GeoMapChart : Chart
 
         _ = Interlocked.Exchange(ref _isRotationMeasureQueued, 0);
 
+        // the data can still change, and queue a measure, after the map released its resources; Load() measures again.
+        if (_isUnloaded) return;
+
         // Snapshot last frame's measured elements into _toDeleteElements; each
         // AddVisual call below pulls its element out of the set. Anything
         // still there at the bottom (CollectVisuals) gets removed from the
