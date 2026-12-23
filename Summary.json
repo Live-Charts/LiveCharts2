@@ -1,29 +1,29 @@
 {
   "summary": {
-    "generatedon": "2026-12-22T21:23:12Z",
+    "generatedon": "2026-12-23T04:23:56Z",
     "parser": "DynamicCodeCoverage",
     "assemblies": 2,
     "classes": 367,
     "files": 576,
-    "coveredlines": 23692,
+    "coveredlines": 23682,
     "uncoveredlines": 3705,
-    "coverablelines": 27397,
-    "totallines": 78776,
+    "coverablelines": 27387,
+    "totallines": 78757,
     "linecoverage": 86.4,
     "coveredbranches": 0,
     "totalbranches": 0,
-    "coveredmethods": 2828,
-    "fullcoveredmethods": 2450,
-    "totalmethods": 3418,
+    "coveredmethods": 2826,
+    "fullcoveredmethods": 2448,
+    "totalmethods": 3416,
     "methodcoverage": 82.7,
     "fullmethodcoverage": 71.6
  },
   "metrics": [
-    { "name": "Blocks covered", "value": 39899 },
+    { "name": "Blocks covered", "value": 39891 },
     { "name": "Blocks not covered", "value": 6085 } ],
   "coverage": {
     "assemblies": [
-      { "name": "LiveChartsCore.dll", "classes": 242, "coverage": 87.2, "coveredlines": 18021, "coverablelines": 20654, "totallines": 55701, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 85.9, "fullmethodcoverage": 75.9, "coveredmethods": 2155, "fullcoveredmethods": 1905, "totalmethods": 2507, "classesinassembly": [
+      { "name": "LiveChartsCore.dll", "classes": 242, "coverage": 87.2, "coveredlines": 18011, "coverablelines": 20644, "totallines": 55682, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 85.9, "fullmethodcoverage": 75.9, "coveredmethods": 2153, "fullcoveredmethods": 1903, "totalmethods": 2505, "classesinassembly": [
         { "name": "LiveChartsCore.AxisMeasureContext", "coverage": 100, "coveredlines": 20, "coverablelines": 20, "totallines": 130, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 100, "fullmethodcoverage": 100, "coveredmethods": 1, "fullcoveredmethods": 1, "totalmethods": 1 },
         { "name": "LiveChartsCore.BarLayout", "coverage": 100, "coveredlines": 10, "coverablelines": 10, "totallines": 76, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 100, "fullmethodcoverage": 100, "coveredmethods": 1, "fullcoveredmethods": 1, "totalmethods": 1 },
         { "name": "LiveChartsCore.BarMeasureContext", "coverage": 100, "coveredlines": 19, "coverablelines": 19, "totallines": 112, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 100, "fullmethodcoverage": 100, "coveredmethods": 1, "fullcoveredmethods": 1, "totalmethods": 1 },
@@ -154,7 +154,7 @@
         { "name": "LiveChartsCore.HeatMeasureContext", "coverage": 100, "coveredlines": 20, "coverablelines": 20, "totallines": 116, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 100, "fullmethodcoverage": 100, "coveredmethods": 1, "fullcoveredmethods": 1, "totalmethods": 1 },
         { "name": "LiveChartsCore.HorizontalBarSeries", "coverage": 92.8, "coveredlines": 221, "coverablelines": 238, "totallines": 390, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 100, "fullmethodcoverage": 66.6, "coveredmethods": 12, "fullcoveredmethods": 8, "totalmethods": 12 },
         { "name": "LiveChartsCore.Kernel.ActionDebouncer", "coverage": 88.2, "coveredlines": 30, "coverablelines": 34, "totallines": 83, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 100, "fullmethodcoverage": 75, "coveredmethods": 4, "fullcoveredmethods": 3, "totalmethods": 4 },
-        { "name": "LiveChartsCore.Kernel.ActionThrottler", "coverage": 100, "coveredlines": 32, "coverablelines": 32, "totallines": 111, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 100, "fullmethodcoverage": 100, "coveredmethods": 5, "fullcoveredmethods": 5, "totalmethods": 5 },
+        { "name": "LiveChartsCore.Kernel.ActionThrottler", "coverage": 100, "coveredlines": 22, "coverablelines": 22, "totallines": 92, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 100, "fullmethodcoverage": 100, "coveredmethods": 3, "fullcoveredmethods": 3, "totalmethods": 3 },
         { "name": "LiveChartsCore.Kernel.AutoGeometryVisibility", "coverage": 98.3, "coveredlines": 60, "coverablelines": 61, "totallines": 163, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 91.6, "fullmethodcoverage": 91.6, "coveredmethods": 11, "fullcoveredmethods": 11, "totalmethods": 12 },
         { "name": "LiveChartsCore.Kernel.ChartElement", "coverage": 89.3, "coveredlines": 59, "coverablelines": 66, "totallines": 208, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 76.9, "fullmethodcoverage": 69.2, "coveredmethods": 10, "fullcoveredmethods": 9, "totalmethods": 13 },
         { "name": "LiveChartsCore.Kernel.ChartEntityMetaData", "coverage": 100, "coveredlines": 7, "coverablelines": 7, "totallines": 56, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 100, "fullmethodcoverage": 100, "coveredmethods": 2, "fullcoveredmethods": 2, "totalmethods": 2 },
