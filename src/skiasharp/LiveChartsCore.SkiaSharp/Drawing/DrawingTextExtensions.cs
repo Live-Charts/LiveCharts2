@@ -177,7 +177,7 @@ internal static class DrawingTextExtensions
 
         for (var j = 0; j < tokens.Length; j++)
         {
-            var token = tokens[tokenResult.IsRTL ? tokens.Length - 1 - j : j];
+            var token = tokens[j];
             var isNewLine = token == "\n";
             var w = isNewLine ? s_newLine.Width : GetShaper(skFont).Shape(token, skPaint).Width;
 
@@ -277,7 +277,7 @@ internal static class DrawingTextExtensions
 
         if (start < text.Length) tokens.Add(start == 0 ? text : text.Substring(start));
 
-        return new([.. tokens], isRTL, suggestedTypeface);
+        return AsTokenResult([.. tokens], isRTL, suggestedTypeface);
     }
 
     private static TokenResult TokenizeByCodepoint(string text, SKFont currentFont)
@@ -356,7 +356,92 @@ internal static class DrawingTextExtensions
         if (sb.Length > 0)
             tokens.Add(sb.ToString());
 
-        return new([.. tokens], isRLT, suggestedTypeface);
+        return AsTokenResult([.. tokens], isRLT, suggestedTypeface);
+    }
+
+    // In a right to left text, the words of a left to right name ("New York", "iPhone 15") keep their order: they are
+    // a group, placed as a single word. The next word is at the left, so the space that ends a word, or a group, goes
+    // at its left. The shaper does it in the words it writes from right to left, in the others the space is moved.
+    private static TokenResult AsTokenResult(string[] tokens, bool isRTL, SKTypeface? suggestedTypeface)
+    {
+        if (!isRTL) return new(tokens, false, suggestedTypeface);
+
+        var groups = new int[tokens.Length];
+
+        for (var i = 0; i < tokens.Length;)
+        {
+            var end = GetGroupEnd(tokens, i);
+            for (var j = i; j <= end; j++) groups[j] = i;
+
+            var token = tokens[end];
+            var last = token.Length - 1;
+
+            if (last > 0 && char.IsWhiteSpace(token[last]) && !IsShapedRightToLeft(token))
+            {
+                tokens[end] = token.Substring(0, last);
+                tokens[i] = token[last] + tokens[i];
+            }
+
+            i = end + 1;
+        }
+
+        return new(tokens, true, suggestedTypeface, groups);
+    }
+
+    // The last token of the group that starts at the given one: the group goes on while there are left to right words,
+    // or numbers, as a number after a left to right word belongs to it.
+    private static int GetGroupEnd(string[] tokens, int start)
+    {
+        var end = start;
+        if (!HasLeftToRightLetter(tokens[start])) return end;
+
+        for (var i = start + 1; i < tokens.Length; i++)
+        {
+            var token = tokens[i];
+            if (token == "\n" || HasRightToLeftCharacter(token)) break;
+            if (HasLeftToRightLetter(token) || HasDigit(token)) end = i;
+        }
+
+        return end;
+    }
+
+    private static bool HasLeftToRightLetter(string token)
+    {
+        if (HasRightToLeftCharacter(token)) return false;
+
+        for (var i = 0; i < token.Length; i++)
+            if (char.IsLetter(token, i)) return true;
+
+        return false;
+    }
+
+    private static bool HasRightToLeftCharacter(string token)
+    {
+        for (var i = 0; i < token.Length; i++)
+            if (IsRTL(char.IsSurrogatePair(token, i) ? char.ConvertToUtf32(token, i) : token[i])) return true;
+
+        return false;
+    }
+
+    private static bool HasDigit(string token)
+    {
+        for (var i = 0; i < token.Length; i++)
+            if (char.IsDigit(token[i])) return true;
+
+        return false;
+    }
+
+    private static bool IsShapedRightToLeft(string token)
+    {
+        for (var i = 0; i < token.Length; i++)
+        {
+            var codepoint = char.IsSurrogatePair(token, i) ? char.ConvertToUtf32(token, i) : token[i];
+
+            // the arabic-indic digits belong to no script, the shaper writes them from left to right.
+            if (IsRTL(codepoint) && codepoint is not (>= 0x0660 and <= 0x0669)) return true;
+        }
+
+        return false;
     }
 
     private static bool IsTokenBoundary(int codepoint)
@@ -436,7 +521,7 @@ internal static class DrawingTextExtensions
             var blobs = new PositionedBlob[tokens.Length];
             for (var i = 0; i < tokens.Length; i++) blobs[i] = ShapeAndPlace(tokens[i], font, paint);
 
-            var (size, lineWidths) = Measure(blobs, font, maxWidth, padding, tokenResult.IsRTL);
+            var (size, lineWidths) = Measure(blobs, font, maxWidth, padding, tokenResult.Groups);
 
             return new BlobArray
             {
@@ -465,7 +550,7 @@ internal static class DrawingTextExtensions
         }
 
         private static (LvcSize Size, List<float> LineWidths) Measure(
-            PositionedBlob[] blobs, SKFont font, float maxWidth, Padding padding, bool isRTL)
+            PositionedBlob[] blobs, SKFont font, float maxWidth, Padding padding, int[]? groups)
         {
             var lineCount = 0;
             var x = 0f;
@@ -484,11 +569,9 @@ internal static class DrawingTextExtensions
                 ? (lineHeight + metrics.CapHeight) * 0.5f
                 : -metrics.Ascent;
 
-            // For RTL text, reverse the blobs so words are positioned right-to-left
             for (var i = 0; i < blobs.Length; i++)
             {
-                var pb = blobs[isRTL ? blobs.Length - 1 - i : i];
-                pb.Line = lineCount;
+                var pb = blobs[i];
                 var b = pb.Blob;
                 var w = pb.Width;
 
@@ -501,6 +584,7 @@ internal static class DrawingTextExtensions
                     knownHeight = y;
                 }
 
+                pb.Line = lineCount;
                 pb.Position = new SKPoint(x + padding.Left, y + padding.Top + baseline);
                 x += w;
 
@@ -510,6 +594,42 @@ internal static class DrawingTextExtensions
 
             widths.Add(x);
             knownHeight += lineHeight;
+
+            // in RTL text, the first group of each line is at the right.
+            if (groups is not null)
+            {
+                var line = -1;
+                var right = 0f;
+
+                for (var i = 0; i < blobs.Length;)
+                {
+                    if (blobs[i] == s_newLine)
+                    {
+                        i++;
+                        continue;
+                    }
+
+                    if (blobs[i].Line != line)
+                    {
+                        line = blobs[i].Line;
+                        right = padding.Left + widths[line];
+                    }
+
+                    // the words of the group that are in this line, a group can wrap.
+                    var end = i;
+                    var width = 0f;
+                    while (end < blobs.Length && groups[end] == groups[i] && blobs[end].Line == line)
+                        width += blobs[end++].Width;
+
+                    right -= width;
+
+                    for (var left = right; i < end; i++)
+                    {
+                        blobs[i].Position = new SKPoint(left, blobs[i].Position.Y);
+                        left += blobs[i].Width;
+                    }
+                }
+            }
 
             var size = new LvcSize(
                 width: knownWidth + padding.Left + padding.Right,
@@ -530,10 +650,14 @@ internal static class DrawingTextExtensions
 #endif
     }
 
-    internal class TokenResult(string[] tokens, bool isRTL, SKTypeface? suggestedTypeface)
+    internal class TokenResult(
+        string[] tokens, bool isRTL, SKTypeface? suggestedTypeface, int[]? groups = null)
     {
         public string[] Tokens { get; } = tokens;
         public bool IsRTL { get; } = isRTL;
+
+        // The index of the first token of the group each token belongs to, null in left to right texts.
+        public int[]? Groups { get; } = groups;
         public SKTypeface? SuggestedTypeface { get; } = suggestedTypeface;
     }
 }

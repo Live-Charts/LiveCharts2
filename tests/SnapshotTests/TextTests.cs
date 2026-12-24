@@ -260,4 +260,35 @@ public sealed class TextTests
 
         chart.AssertSnapshotMatches($"{nameof(TextTests)}_{nameof(RenderRtlTextMixedWithLtrNumbers)}");
     }
+
+    [TestMethod]
+    public void RenderLatinNamesInRtlText()
+    {
+        // the words of a latin name keep their order inside a right to left text, and a number after the name goes
+        // with it: "sales New York", "New York sales", "iPhone 15 phone new", "2 January New York".
+        var values = new double[] { 1, 2, 3, 4 };
+
+        var chart = new SKCartesianChart
+        {
+            Series = [
+                new ColumnSeries<double> { Values = values },
+            ],
+            XAxes = [
+                new Axis
+                {
+                    TextSize = 24,
+                    Labels = [
+                        "مبيعات New York",
+                        "New York مبيعات",
+                        "هاتف iPhone 15 جديد",
+                        "02 يناير New York"
+                    ]
+                }
+            ],
+            Width = 1100,
+            Height = 400
+        };
+
+        chart.AssertSnapshotMatches($"{nameof(TextTests)}_{nameof(RenderLatinNamesInRtlText)}");
+    }
 }
