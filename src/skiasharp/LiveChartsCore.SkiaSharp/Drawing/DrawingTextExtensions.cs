@@ -27,6 +27,7 @@ using LiveChartsCore.SkiaSharpView.Drawing.Geometries;
 using LiveChartsCore.SkiaSharpView.Painting;
 using SkiaSharp;
 using SkiaSharp.HarfBuzz;
+using Direction = HarfBuzzSharp.Direction;
 
 namespace LiveChartsCore.SkiaSharpView.Drawing;
 
@@ -179,7 +180,7 @@ internal static class DrawingTextExtensions
         {
             var token = tokens[j];
             var isNewLine = token == "\n";
-            var w = isNewLine ? s_newLine.Width : GetShaper(skFont).Shape(token, skPaint).Width;
+            var w = isNewLine ? s_newLine.Width : Shape(token, tokenResult.Directions?[j], skFont, skPaint).Width;
 
             if (x + w > maxWidth || isNewLine)
             {
@@ -227,7 +228,7 @@ internal static class DrawingTextExtensions
         }
     }
 
-    private static TokenResult Tokenize(string text, SKFont currentFont)
+    internal static TokenResult Tokenize(string text, SKFont currentFont)
     {
         // a text with carriage returns or surrogates takes the general path below; any other text is split by index
         // into the same tokens, and a single token is the text itself.
@@ -366,6 +367,7 @@ internal static class DrawingTextExtensions
     {
         if (!isRTL) return new(tokens, false, suggestedTypeface);
 
+        tokens = SplitByDirection(tokens, out var directions);
         var groups = new int[tokens.Length];
 
         for (var i = 0; i < tokens.Length;)
@@ -376,7 +378,7 @@ internal static class DrawingTextExtensions
             var token = tokens[end];
             var last = token.Length - 1;
 
-            if (last > 0 && char.IsWhiteSpace(token[last]) && !IsShapedRightToLeft(token))
+            if (last > 0 && char.IsWhiteSpace(token[last]) && directions[end] == Direction.LeftToRight)
             {
                 tokens[end] = token.Substring(0, last);
                 tokens[i] = token[last] + tokens[i];
@@ -385,7 +387,7 @@ internal static class DrawingTextExtensions
             i = end + 1;
         }
 
-        return new(tokens, true, suggestedTypeface, groups);
+        return new(tokens, true, suggestedTypeface, groups, directions);
     }
 
     // The last token of the group that starts at the given one: the group goes on while there are left to right words,
@@ -431,17 +433,119 @@ internal static class DrawingTextExtensions
         return false;
     }
 
-    private static bool IsShapedRightToLeft(string token)
+    // The shaper writes a token in a single direction, but numbers go from left to right also when they are next to a
+    // right to left letter, or when they are written with arabic digits: such a word is split where its direction changes.
+    private static string[] SplitByDirection(string[] tokens, out Direction[] directions)
     {
-        for (var i = 0; i < token.Length; i++)
-        {
-            var codepoint = char.IsSurrogatePair(token, i) ? char.ConvertToUtf32(token, i) : token[i];
+        var parts = new List<string>(tokens.Length);
+        var partDirections = new List<Direction>(tokens.Length);
 
-            // the arabic-indic digits belong to no script, the shaper writes them from left to right.
-            if (IsRTL(codepoint) && codepoint is not (>= 0x0660 and <= 0x0669)) return true;
+        // whether the last letter is a left to right one, then a parenthesis after a number closes the one of a name.
+        var isName = false;
+
+        foreach (var token in tokens)
+        {
+            var start = 0;
+            var direction = GetDirection(token, 0, isName);
+
+            for (var i = 1; i < token.Length; i++)
+            {
+                // a space stays at the end of its word.
+                if (char.IsLowSurrogate(token[i]) || char.IsWhiteSpace(token[i])) continue;
+
+                var next = GetDirection(token, i, isName);
+                if (next == direction) continue;
+
+                parts.Add(token.Substring(start, i - start));
+                partDirections.Add(direction);
+                start = i;
+                direction = next;
+            }
+
+            parts.Add(start == 0 ? token : token.Substring(start));
+            partDirections.Add(direction);
+
+            for (var i = token.Length - 1; i >= 0; i--)
+            {
+                if (!char.IsLetter(token, i)) continue;
+                isName = GetOwnDirection(token, i) == Direction.LeftToRight;
+                break;
+            }
         }
 
-        return false;
+        directions = [.. partDirections];
+        return [.. parts];
+    }
+
+    // The direction of a character inside its token: letters and numbers have their own, a sign takes the one of the
+    // characters around it.
+    private static Direction GetDirection(string token, int index, bool isName)
+    {
+        var own = GetOwnDirection(token, index);
+        if (own != Direction.Invalid) return own;
+        if (!isName && IsOpenParenthesis(token, index)) return Direction.RightToLeft;
+
+        var previous = Direction.Invalid;
+        for (var i = index - 1; i >= 0 && previous == Direction.Invalid; i--) previous = GetOwnDirection(token, i);
+
+        var next = Direction.Invalid;
+        for (var i = index + 1; i < token.Length && next == Direction.Invalid; i++) next = GetOwnDirection(token, i);
+
+        // only signs, or signs at the start or the end of the token.
+        if (previous == Direction.Invalid) return next == Direction.Invalid ? Direction.LeftToRight : next;
+        if (next == Direction.Invalid) return previous;
+
+        // between a number and a right to left letter: "50%" is a single number, any other sign goes with the letter.
+        return previous == next || (previous == Direction.LeftToRight && token[index] == '%')
+            ? previous
+            : Direction.RightToLeft;
+    }
+
+    private static Direction GetOwnDirection(string token, int index)
+    {
+        var c = token[index];
+
+        // the arabic percent is at the left of the arabic-indic digits, and at the right of the persian ones.
+        if (c == '\u066A' && index > 0 && token[index - 1] is >= '\u0660' and <= '\u0669') return Direction.RightToLeft;
+        if (char.IsDigit(c) || IsArabicNumberSign(c)) return Direction.LeftToRight;
+        if (char.IsLowSurrogate(c) && index > 0) index--;
+
+        var codepoint = char.IsSurrogatePair(token, index) ? char.ConvertToUtf32(token, index) : token[index];
+
+        return IsRTL(codepoint)
+            ? Direction.RightToLeft
+            : char.IsLetter(token, index) ? Direction.LeftToRight : Direction.Invalid;
+    }
+
+    // a parenthesis next to a number, whose pair is in another word: "(price 100)".
+    private static bool IsOpenParenthesis(string token, int index)
+    {
+        if (token[index] is not ('(' or ')')) return false;
+
+        for (var i = 0; i < token.Length; i++)
+            if (char.IsLetter(token, i)) return false;
+
+        return token[index] == '('
+            ? token.IndexOf(')', index) < 0
+            : token.LastIndexOf('(', index) < 0;
+    }
+
+    // the percent, and the decimal and thousands separators of the numbers written with arabic digits.
+    private static bool IsArabicNumberSign(char c) => c is >= '\u066A' and <= '\u066C';
+
+    private static SKShaper.Result Shape(string text, Direction? direction, SKFont font, SKPaint paint)
+    {
+        var shaper = GetShaper(font);
+
+        // in left to right texts the shaper finds the direction by itself.
+        if (direction is null) return shaper.Shape(text, paint);
+
+        using var buffer = new HarfBuzzSharp.Buffer();
+        buffer.AddUtf16(text);
+        buffer.GuessSegmentProperties();
+        buffer.Direction = direction.Value;
+
+        return shaper.Shape(buffer, paint);
     }
 
     private static bool IsTokenBoundary(int codepoint)
@@ -519,7 +623,8 @@ internal static class DrawingTextExtensions
         {
             var tokens = tokenResult.Tokens;
             var blobs = new PositionedBlob[tokens.Length];
-            for (var i = 0; i < tokens.Length; i++) blobs[i] = ShapeAndPlace(tokens[i], font, paint);
+            for (var i = 0; i < tokens.Length; i++) 
+                blobs[i] = ShapeAndPlace(tokens[i], tokenResult.Directions?[i], font, paint);
 
             var (size, lineWidths) = Measure(blobs, font, maxWidth, padding, tokenResult.Groups);
 
@@ -532,12 +637,13 @@ internal static class DrawingTextExtensions
             };
         }
 
-        private static PositionedBlob ShapeAndPlace(string text, SKFont font, SKPaint paint)
+        private static PositionedBlob ShapeAndPlace(
+            string text, Direction? direction, SKFont font, SKPaint paint)
         {
             if (text == "\n")
                 return s_newLine;
 
-            var result = GetShaper(font).Shape(text, paint);
+            var result = Shape(text, direction, font, paint);
             var glyphs = Array.ConvertAll(result.Codepoints, cp => (ushort)cp);
 
             var builder = new SKTextBlobBuilder();
@@ -651,13 +757,17 @@ internal static class DrawingTextExtensions
     }
 
     internal class TokenResult(
-        string[] tokens, bool isRTL, SKTypeface? suggestedTypeface, int[]? groups = null)
+        string[] tokens, bool isRTL, SKTypeface? suggestedTypeface, int[]? groups = null,
+        Direction[]? directions = null)
     {
         public string[] Tokens { get; } = tokens;
         public bool IsRTL { get; } = isRTL;
 
         // The index of the first token of the group each token belongs to, null in left to right texts.
         public int[]? Groups { get; } = groups;
+
+        // The direction of each token, null in left to right texts.
+        public Direction[]? Directions { get; } = directions;
         public SKTypeface? SuggestedTypeface { get; } = suggestedTypeface;
     }
 }

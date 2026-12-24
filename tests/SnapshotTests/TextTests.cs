@@ -291,4 +291,41 @@ public sealed class TextTests
 
         chart.AssertSnapshotMatches($"{nameof(TextTests)}_{nameof(RenderLatinNamesInRtlText)}");
     }
+
+    [TestMethod]
+    public void RenderNumbersInRtlText()
+    {
+        // numbers go from left to right: arabic-indic and persian digits, a date, a decimal, and numbers next to a
+        // letter: "price:100", "2026 AD", "100 riyal", and in parentheses "(100 riyal)".
+        var values = new double[] { 1, 2, 3, 4, 5, 6, 7, 8 };
+
+        var chart = new SKCartesianChart
+        {
+            Series = [
+                new ColumnSeries<double> { Values = values },
+            ],
+            XAxes = [
+                new Axis
+                {
+                    TextSize = 24,
+                    MinStep = 1,
+                    ForceStepToMin = true,
+                    Labels = [
+                        "١٢٣٤",
+                        "ریال ۱۲۳۴",
+                        "١٢/٠٥/٢٠٢٦",
+                        "١٢٣٤٫٥٠ ريال",
+                        "السعر:100",
+                        "2026م",
+                        "خصم ٥٠٪",
+                        "(ريال 100)"
+                    ]
+                }
+            ],
+            Width = 1400,
+            Height = 400
+        };
+
+        chart.AssertSnapshotMatches($"{nameof(TextTests)}_{nameof(RenderNumbersInRtlText)}");
+    }
 }

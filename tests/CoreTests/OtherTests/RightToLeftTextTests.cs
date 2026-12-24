@@ -125,6 +125,66 @@ public class RightToLeftTextTests
         CollectionAssert.AreEqual(fromLeftToRight, order);
     }
 
+    [TestMethod]
+    [DataRow("\u0661\u0662\u0663\u0664", new[] { "\u0661\u0662\u0663\u0664" })] // arabic-indic digits
+    [DataRow("\u06f1\u06f2 \u05e9", new[] { " \u06f1\u06f2", "\u05e9" })] // persian digits
+    [DataRow("\u0661\u0662/\u0660\u0665", new[] { "\u0661\u0662/\u0660\u0665" })]
+    [DataRow("\u05e9:100", new[] { "\u05e9:", "100" })] // the number is next to the letter
+    [DataRow("2026\u05e9", new[] { "2026", "\u05e9" })]
+    [DataRow("50%\u05e9", new[] { "50%", "\u05e9" })]
+    [DataRow("(\u05e9 100)", new[] { "(\u05e9 ", "100", ")" })]
+    [DataRow("\u05e9 (100)", new[] { "\u05e9 ", "(100)" })]
+    [DataRow("\u05e9 iPhone (gen 15)", new[] { "\u05e9 ", "iPhone ", "(gen ", "15)" })]
+    public void NumbersAreWrittenFromLeftToRight(string text, string[] parts)
+    {
+        var label = new LabelGeometry { Text = text, TextSize = 20, Paint = new SolidColorPaint(SKColors.Black) };
+        label.PeekPaintInfo(out _, out var font);
+        var tokens = DrawingTextExtensions.Tokenize(text, font);
+
+        CollectionAssert.AreEqual(parts, tokens.Tokens);
+
+        for (var i = 0; i < parts.Length; i++)
+        {
+            var isNumber = System.Linq.Enumerable.Any(parts[i], char.IsDigit);
+            if (!isNumber) continue;
+            Assert.AreEqual(HarfBuzzSharp.Direction.LeftToRight, tokens.Directions![i], parts[i]);
+        }
+    }
+
+    [TestMethod]
+    public void ArabicDigitsAreDrawnAsTheyAreWritten()
+    {
+        // the first digit of 18 is drawn as a 1 alone, and the first one of 81 is not
+        var one = Blobs("\u0661").Blobs[0];
+        using var alone = Draw(one);
+        using var oneEight = Draw(Blobs("\u0661\u0668").Blobs[0]);
+        using var eightOne = Draw(Blobs("\u0668\u0661").Blobs[0]);
+
+        Assert.IsTrue(StartsAs(oneEight, alone, one.Width), "18 starts with 1");
+        Assert.IsFalse(StartsAs(eightOne, alone, one.Width), "81 starts with 8");
+    }
+
+    private static SKBitmap Draw(DrawingTextExtensions.PositionedBlob blob)
+    {
+        using var paint = new SKPaint { Color = SKColors.Black };
+        var bitmap = new SKBitmap(100, 60);
+        using var canvas = new SKCanvas(bitmap);
+        canvas.Clear(SKColors.White);
+        canvas.DrawText(blob.Blob, 10, 40, paint);
+
+        return bitmap;
+    }
+
+    private static bool StartsAs(SKBitmap a, SKBitmap b, float width)
+    {
+        // without the last pixels, where the next digit could start
+        for (var x = 0; x < 10 + width - 2; x++)
+            for (var y = 0; y < a.Height; y++)
+                if (a.GetPixel(x, y) != b.GetPixel(x, y)) return false;
+
+        return true;
+    }
+
     private static bool HasInk(SKBitmap bitmap, int x)
     {
         for (var y = 0; y < bitmap.Height; y++)
