@@ -180,7 +180,8 @@ public abstract class CartesianSeries<TModel, TVisual, TLabel>(
             var cc = (CartesianChartEngine)point.Context.Chart.CoreChart;
             var cs = (ICartesianSeries)point.Context.Series;
 
-            var ax = cc.YAxes[cs.ScalesYAt];
+            // in horizontal series (rows) the values are on the X axis
+            var ax = this.IsHorizontalSeries() ? cc.XAxes[cs.ScalesXAt] : cc.YAxes[cs.ScalesYAt];
 
             var c = point.Coordinate;
 
@@ -205,7 +206,8 @@ public abstract class CartesianSeries<TModel, TVisual, TLabel>(
             var cc = (CartesianChartEngine)point.Context.Chart.CoreChart;
             var cs = (ICartesianSeries)point.Context.Series;
 
-            var ax = cc.XAxes[cs.ScalesXAt];
+            // in horizontal series (rows) the categories are on the Y axis
+            var ax = this.IsHorizontalSeries() ? cc.YAxes[cs.ScalesYAt] : cc.XAxes[cs.ScalesXAt];
 
             var c = point.Coordinate;
 

@@ -164,7 +164,8 @@ tooltip. Two properties of the series build that text, both take the point and r
 - `XToolTipLabelFormatter` builds the header, from the first point in the tooltip.
 
 When they are not set, a line or column series formats the value with the `Labels` or the `Labeler` of its Y axis.
-The header uses the `Labels` or the `Labeler` of its X axis, and is left out while the X axis has neither. Some
+The header uses the `Labels` or the `Labeler` of its X axis, and is left out while the X axis has neither. A row
+series is horizontal, so it takes the value from the X axis and the header from the Y axis. Some
 series set their own `YToolTipLabelFormatter`: a scatter series shows `X = ` and `Y = ` (and `W = ` when it is
 weighted), a financial series shows the high, open, close and low values, a box series its five values, and a heat
 series the Y label and the weight. Range series show both ends of the range.
