@@ -15,7 +15,6 @@ public class LegendItem : StackLayout
         Padding = new Padding(12, 6);
         VerticalAlignment = Align.Middle;
         HorizontalAlignment = Align.Middle;
-        Opacity = series.IsVisible ? 1 : 0.5f;
 
         var miniature = (IDrawnElement<SkiaSharpDrawingContext>)series.GetMiniatureGeometry(null);
         if (miniature is BoundedDrawnGeometry bounded)
