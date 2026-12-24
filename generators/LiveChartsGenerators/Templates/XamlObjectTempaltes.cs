@@ -45,7 +45,7 @@ public static class XamlObjectTempaltes
 #pragma warning disable IDE0052 // Remove unread private members
 #pragma warning disable IDE1006 // Naming Styles
 {target.FileHeader}
-using LiveChartsCore.SkiaSharpView.TypeConverters;
+using {template.TypeConvertersNamespace};
 
 namespace {target.NameSpace};
 

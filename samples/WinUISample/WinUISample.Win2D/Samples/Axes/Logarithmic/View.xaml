@@ -1,0 +1,37 @@
+﻿<UserControl
+    x:Class="WinUISample.Axes.Logarithmic.View"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:lvc="using:LiveChartsCore.Win2D.WinUI"
+    xmlns:vms="using:ViewModelsSamples.Axes.Logarithmic"
+    xmlns:local="using:WinUISample.Axes.Logarithmic"
+    mc:Ignorable="d">
+
+    <UserControl.DataContext>
+        <vms:ViewModel/>
+    </UserControl.DataContext>
+
+    <lvc:CartesianChart>
+
+        <lvc:CartesianChart.Series>
+            <lvc:SeriesCollection>
+                <local:LogarithmicSeries Values="{Binding Values}"/>
+            </lvc:SeriesCollection>
+        </lvc:CartesianChart.Series>
+
+        <lvc:CartesianChart.YAxes>
+            <lvc:AxesCollection>
+                <lvc:XamlLogarithmicAxis
+                    LogBase="{Binding LogBase}"
+                    SeparatorsPaint="{lvc:SolidColorPaint Color='#64b4b4b4'}"
+                    SubseparatorsPaint="{lvc:SolidColorPaint
+                        Color='#64b4b4b4',
+                        StrokeWidth=0.5}"
+                    SubseparatorsCount="9"/>
+            </lvc:AxesCollection>
+        </lvc:CartesianChart.YAxes>
+
+    </lvc:CartesianChart>
+</UserControl>

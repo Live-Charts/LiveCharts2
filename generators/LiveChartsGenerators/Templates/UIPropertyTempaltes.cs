@@ -79,7 +79,7 @@ public static class UIPropertyTempaltes
 // </auto-generated>
 
 #pragma warning disable CS0109 // Member does not hide an inherited member; new keyword is not required
-{(converter.Length > 0 ? "using LiveChartsCore.SkiaSharpView.TypeConverters;" : string.Empty)}
+{(converter.Length > 0 ? $"using {template.TypeConvertersNamespace};" : string.Empty)}
 {target.Headers}
 
 namespace {type.ContainingNamespace};

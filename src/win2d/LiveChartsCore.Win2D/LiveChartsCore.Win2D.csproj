@@ -1,0 +1,62 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+  Preview: a LiveCharts rendering backend built on Win2D (Direct2D and DirectWrite).
+  It references LiveChartsCore only, no SkiaSharp. The WinUI controls live in LiveChartsCore.Win2D.WinUI.
+  Published only from tags that contain "win2d", see .github/workflows/publish.yml.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <UseWinUI>true</UseWinUI>
+    <WinUISDKReferences>false</WinUISDKReferences>
+    <RootNamespace>LiveChartsCore.Win2D</RootNamespace>
+    <AssemblyName>LiveChartsCore.Win2D</AssemblyName>
+    <IsAotCompatible>true</IsAotCompatible>
+    <PathToPackAssets>../../../</PathToPackAssets>
+    <!-- a library builds as AnyCPU, the apps (with a runtime identifier) copy the native Win2D dll -->
+    <Win2DWarnNoPlatform>false</Win2DWarnNoPlatform>
+    <!-- compiles the shared chart code as in-memory (image) charts, as LiveChartsCore.SkiaSharpView does -->
+    <DefineConstants>$(DefineConstants);SKIA_IMAGE_LVC;WIN2D_LVC</DefineConstants>
+    <NoWarn>$(NoWarn);CS1591;NETSDK1206</NoWarn>
+  </PropertyGroup>
+
+  <Import Project="..\..\..\nuget.props" />
+  <PropertyGroup>
+    <Description>
+      $(Description) Preview: the LiveCharts rendering backend built on Win2D (Direct2D and DirectWrite), without SkiaSharp. For WinUI apps use LiveChartsCore.Win2D.WinUI.
+    </Description>
+    <PackageTags>livecharts;charts;win2d;winui;preview</PackageTags>
+  </PropertyGroup>
+
+  <!-- the package page shows the Win2D readme, not the repository one -->
+  <ItemGroup>
+    <None Remove="$(PathToPackAssets)README.md" />
+    <None Include="..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.8.250907003" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.26100.7175" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Graphics.Win2D" Version="1.3.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\LiveChartsCore\LiveChartsCore.csproj" />
+    <ProjectReference Include="..\..\..\generators\LiveChartsGenerators\LiveChartsGenerators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <!-- the same shared chart code the SkiaSharp in-memory charts (SKCharts) compile -->
+  <ItemGroup>
+    <Compile Include="..\..\skiasharp\_Shared\SourceGenChart.*.cs" Link="Shared\%(Filename).cs" />
+    <Compile Include="..\..\skiasharp\_Shared\SourceGenCartesianChart.*.cs" Link="Shared\%(Filename).cs" />
+    <Compile Include="..\..\skiasharp\_Shared\SourceGenPieChart.*.cs" Link="Shared\%(Filename).cs" />
+    <Compile Include="..\..\skiasharp\_Shared\SourceGenPolarChart.*.cs" Link="Shared\%(Filename).cs" />
+    <Compile Include="..\..\skiasharp\_Shared\SourceGenSankeyChart.*.cs" Link="Shared\%(Filename).cs" />
+    <Compile Include="..\..\skiasharp\_Shared\SourceGenTreemapChart.*.cs" Link="Shared\%(Filename).cs" />
+    <Compile Include="..\..\skiasharp\_Shared\SourceGenMapChart.*.cs" Link="Shared\%(Filename).cs" />
+  </ItemGroup>
+
+</Project>

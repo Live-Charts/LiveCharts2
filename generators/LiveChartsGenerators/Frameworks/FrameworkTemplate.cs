@@ -32,6 +32,12 @@ public abstract class FrameworkTemplate(FrameworkTemplate.Context context)
     public Context ActiveContext => context;
     public abstract string Key { get; }
 
+    /// <summary>
+    /// The namespace of the XAML type converters the generated code uses, each rendering backend
+    /// ships its own (the converters build backend paints).
+    /// </summary>
+    public string TypeConvertersNamespace { get; set; } = "LiveChartsCore.SkiaSharpView.TypeConverters";
+
     public string GetBindablePropertySyntax(XamlObject target, string key, IPropertySymbol property, BindablePropertyInitializer? initializer = null) =>
         GetBindablePropertySyntax(target, key, property.Name, property.Type.ToDisplayString(), property.Type.IsValueType, initializer);
 

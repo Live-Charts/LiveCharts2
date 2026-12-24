@@ -1,0 +1,37 @@
+﻿<UserControl
+    x:Class="WinUISample.Lines.Padding.View"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:lvc="using:LiveChartsCore.Win2D.WinUI"
+    xmlns:vms="using:ViewModelsSamples.Lines.Padding"
+    mc:Ignorable="d">
+
+    <UserControl.DataContext>
+        <vms:ViewModel/>
+    </UserControl.DataContext>
+
+    <lvc:CartesianChart
+        DrawMarginFrame="{lvc:Frame
+            Stroke={lvc:SolidColorPaint Color='#64b4b4b4'},
+            Fill={lvc:SolidColorPaint Color='#32dcdcdc'}}">
+
+        <lvc:CartesianChart.Series>
+            <lvc:SeriesCollection>
+                <!--
+                this series fits the draw margin area
+                the key is to set the DataPadding to 0,0
+                also remove GeometryStroke, GeometryFill and GeometrySize
+                to prevent the series from reserving a space for the series geometry.
+                -->
+                <lvc:XamlLineSeries
+                    Values="{Binding Values}"
+                    GeometryStroke="{x:Null}"
+                    GeometryFill="{x:Null}"
+                    DataPadding="{lvc:Point Value='0,0'}"/>
+            </lvc:SeriesCollection>
+        </lvc:CartesianChart.Series>
+    </lvc:CartesianChart>
+
+</UserControl>

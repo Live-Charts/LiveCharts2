@@ -31,9 +31,13 @@ using LiveChartsCore.Kernel.Observers;
 using LiveChartsCore.Kernel.Sketches;
 using LiveChartsCore.Measure;
 using LiveChartsCore.Painting;
-using LiveChartsCore.SkiaSharpView.SKCharts;
 using LiveChartsCore.Themes;
 using LiveChartsCore.VisualElements;
+#if WIN2D_LVC
+using DefaultGeoTooltip = LiveChartsCore.Win2D.Win2DDefaultGeoTooltip;
+#else
+using DefaultGeoTooltip = LiveChartsCore.SkiaSharpView.SKCharts.SKDefaultGeoTooltip;
+#endif
 
 namespace LiveChartsGeneratedCode;
 
@@ -81,7 +85,7 @@ public partial class SourceGenMapChart : IGeoMapView
         // without the embedded world map (a feature switch) the control starts with an empty map until the app sets one
         ActiveMap = Maps.IsEmbeddedWorldMapSupported ? Maps.GetWorldMap() : new DrawnMap();
         SyncContext = new object();
-        Tooltip = new SKDefaultGeoTooltip();
+        Tooltip = new DefaultGeoTooltip();
     }
 
     private void OnCoreMeasuring(IChartView chart) =>
