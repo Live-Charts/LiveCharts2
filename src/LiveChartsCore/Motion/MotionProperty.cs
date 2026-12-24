@@ -36,6 +36,7 @@ public abstract class MotionProperty<T>(T defaultValue) : IMotionProperty
 {
     private float _startTime;
     private float _endTime;
+    private Animation? _animation;
 
     /// <summary>
     /// Gets the value where the transition began.
@@ -60,7 +61,20 @@ public abstract class MotionProperty<T>(T defaultValue) : IMotionProperty
     object? IMotionProperty.ToValue => ToValue;
 
     /// <inheritdoc cref="IMotionProperty.Animation"/>
-    public Animation? Animation { get; set; }
+    public Animation? Animation
+    {
+        get => _animation;
+        set
+        {
+            _animation = value;
+
+            // A series moves the visual before it raises PointMeasured, so the animation set there finds the
+            // transition already running: it keeps its start, but it must last what the new animation says.
+            // (Finish() sets _endTime to 0, a finished transition must not run again.)
+            if (value is not null && !IsCompleted && _endTime > 0)
+                _endTime = _startTime + value.Duration;
+        }
+    }
 
 #if DEBUG
     /// <inheritdoc cref="IMotionProperty.LogGet"/>
@@ -247,7 +261,7 @@ public abstract class MotionProperty<T>(T defaultValue) : IMotionProperty
         ToValue = typedSource.ToValue;
         _startTime = typedSource._startTime;
         _endTime = typedSource._endTime;
-        Animation = typedSource.Animation;
+        _animation = typedSource._animation;
     }
 
     private void SetTimeLine()
