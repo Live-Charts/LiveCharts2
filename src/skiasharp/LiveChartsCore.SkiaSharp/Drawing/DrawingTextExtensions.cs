@@ -488,7 +488,6 @@ internal static class DrawingTextExtensions
             for (var i = 0; i < blobs.Length; i++)
             {
                 var pb = blobs[isRTL ? blobs.Length - 1 - i : i];
-                pb.Line = lineCount;
                 var b = pb.Blob;
                 var w = pb.Width;
 
@@ -501,6 +500,7 @@ internal static class DrawingTextExtensions
                     knownHeight = y;
                 }
 
+                pb.Line = lineCount;
                 pb.Position = new SKPoint(x + padding.Left, y + padding.Top + baseline);
                 x += w;
 
