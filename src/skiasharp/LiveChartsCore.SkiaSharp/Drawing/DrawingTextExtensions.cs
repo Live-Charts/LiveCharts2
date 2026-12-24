@@ -177,7 +177,7 @@ internal static class DrawingTextExtensions
 
         for (var j = 0; j < tokens.Length; j++)
         {
-            var token = tokens[tokenResult.IsRTL ? tokens.Length - 1 - j : j];
+            var token = tokens[j];
             var isNewLine = token == "\n";
             var w = isNewLine ? s_newLine.Width : GetShaper(skFont).Shape(token, skPaint).Width;
 
@@ -277,7 +277,7 @@ internal static class DrawingTextExtensions
 
         if (start < text.Length) tokens.Add(start == 0 ? text : text.Substring(start));
 
-        return new([.. tokens], isRTL, suggestedTypeface);
+        return new(isRTL ? AsRightToLeft([.. tokens]) : [.. tokens], isRTL, suggestedTypeface);
     }
 
     private static TokenResult TokenizeByCodepoint(string text, SKFont currentFont)
@@ -356,7 +356,36 @@ internal static class DrawingTextExtensions
         if (sb.Length > 0)
             tokens.Add(sb.ToString());
 
-        return new([.. tokens], isRLT, suggestedTypeface);
+        return new(isRLT ? AsRightToLeft([.. tokens]) : [.. tokens], isRLT, suggestedTypeface);
+    }
+
+    // The next word of a right to left text is at the left, so the space that ends a word goes at its left. The shaper
+    // does it in the words it writes from right to left, in the others (a number, a latin word) the space is moved.
+    private static string[] AsRightToLeft(string[] tokens)
+    {
+        for (var i = 0; i < tokens.Length; i++)
+        {
+            var token = tokens[i];
+            var last = token.Length - 1;
+
+            if (last > 0 && char.IsWhiteSpace(token[last]) && !IsShapedRightToLeft(token))
+                tokens[i] = token[last] + token.Substring(0, last);
+        }
+
+        return tokens;
+    }
+
+    private static bool IsShapedRightToLeft(string token)
+    {
+        for (var i = 0; i < token.Length; i++)
+        {
+            var codepoint = char.IsSurrogatePair(token, i) ? char.ConvertToUtf32(token, i) : token[i];
+
+            // the arabic-indic digits belong to no script, the shaper writes them from left to right.
+            if (IsRTL(codepoint) && codepoint is not (>= 0x0660 and <= 0x0669)) return true;
+        }
+
+        return false;
     }
 
     private static bool IsTokenBoundary(int codepoint)
@@ -484,10 +513,9 @@ internal static class DrawingTextExtensions
                 ? (lineHeight + metrics.CapHeight) * 0.5f
                 : -metrics.Ascent;
 
-            // For RTL text, reverse the blobs so words are positioned right-to-left
             for (var i = 0; i < blobs.Length; i++)
             {
-                var pb = blobs[isRTL ? blobs.Length - 1 - i : i];
+                var pb = blobs[i];
                 var b = pb.Blob;
                 var w = pb.Width;
 
@@ -510,6 +538,27 @@ internal static class DrawingTextExtensions
 
             widths.Add(x);
             knownHeight += lineHeight;
+
+            // in RTL text, the first word of each line is at the right.
+            if (isRTL)
+            {
+                var line = -1;
+                var right = 0f;
+
+                foreach (var pb in blobs)
+                {
+                    if (pb == s_newLine) continue;
+
+                    if (pb.Line != line)
+                    {
+                        line = pb.Line;
+                        right = padding.Left + widths[line];
+                    }
+
+                    right -= pb.Width;
+                    pb.Position = new SKPoint(right, pb.Position.Y);
+                }
+            }
 
             var size = new LvcSize(
                 width: knownWidth + padding.Left + padding.Right,
