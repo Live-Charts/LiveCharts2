@@ -107,6 +107,24 @@ public class RightToLeftTextTests
         Assert.IsTrue(firstInk - 10 >= 4, $"the space is at the left of the number, ink starts at {firstInk - 10}");
     }
 
+    [TestMethod]
+    [DataRow("\u05e9\u05dc\u05d5\u05dd New York", new[] { 1, 2, 0 })]
+    [DataRow("New York \u05e9\u05dc\u05d5\u05dd", new[] { 2, 0, 1 })]
+    [DataRow("\u05e9\u05dc\u05d5\u05dd iPhone 15 \u05e2\u05d5\u05dc\u05dd", new[] { 3, 1, 2, 0 })] // the number goes with the name
+    [DataRow("15 \u05e2\u05d5\u05dc\u05dd New York", new[] { 2, 3, 1, 0 })] // a number before any name does not
+    [DataRow("New York - \u05e9\u05dc\u05d5\u05dd", new[] { 3, 2, 0, 1 })] // a sign at the end of a name does not
+    [DataRow("10 20 \u05e9\u05dc\u05d5\u05dd", new[] { 2, 1, 0 })]
+    public void LatinNamesKeepTheirOrderInRightToLeftTexts(string text, int[] fromLeftToRight)
+    {
+        var x = WordsX(text, out var isRTL);
+        var order = new int[x.Length];
+        for (var i = 0; i < order.Length; i++) order[i] = i;
+        System.Array.Sort((float[])x.Clone(), order);
+
+        Assert.IsTrue(isRTL);
+        CollectionAssert.AreEqual(fromLeftToRight, order);
+    }
+
     private static bool HasInk(SKBitmap bitmap, int x)
     {
         for (var y = 0; y < bitmap.Height; y++)
