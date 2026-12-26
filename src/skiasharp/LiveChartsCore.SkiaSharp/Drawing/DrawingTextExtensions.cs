@@ -34,7 +34,7 @@ namespace LiveChartsCore.SkiaSharpView.Drawing;
 internal static class DrawingTextExtensions
 {
     internal static readonly PositionedBlob s_newLine = new(SKTextBlob.Create(string.Empty, new()), -1);
-    private static readonly Dictionary<string, SKShaper> s_knownShapers = [];
+    private static readonly Dictionary<(string, int, int, SKFontStyleSlant), SKShaper> s_knownShapers = [];
     private static readonly object s_lock = new();
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<SKTypeface, SKShaper> s_shaperByTypeface = new();
     [ThreadStatic] private static List<string>? t_tokens;
@@ -209,18 +209,19 @@ internal static class DrawingTextExtensions
         var typeface = font.Typeface ??
             throw new Exception("A Typeface is required at this point.");
 
-        // the shaper of a family is the one built for its first typeface; a typeface remembers it, reading its family
-        // name allocates.
+        // typefaces with the same family and style share a shaper: each style is another font, a bold text is wider than
+        // a normal one. A typeface remembers its shaper, reading its family name allocates.
         if (s_shaperByTypeface.TryGetValue(typeface, out var known)) return known;
 
         lock (s_lock)
         {
             if (s_shaperByTypeface.TryGetValue(typeface, out known)) return known;
 
-            if (!s_knownShapers.TryGetValue(typeface.FamilyName, out var shaper))
+            var key = (typeface.FamilyName, typeface.FontWeight, typeface.FontWidth, typeface.FontSlant);
+            if (!s_knownShapers.TryGetValue(key, out var shaper))
             {
                 shaper = new SKShaper(typeface);
-                s_knownShapers[typeface.FamilyName] = shaper;
+                s_knownShapers[key] = shaper;
             }
 
             s_shaperByTypeface.Add(typeface, shaper);
