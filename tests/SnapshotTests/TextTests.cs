@@ -1,4 +1,5 @@
 ﻿using LiveChartsCore.SkiaSharpView;
+using LiveChartsCore.SkiaSharpView.Painting;
 using LiveChartsCore.SkiaSharpView.SKCharts;
 using SkiaSharp;
 
@@ -327,5 +328,46 @@ public sealed class TextTests
         };
 
         chart.AssertSnapshotMatches($"{nameof(TextTests)}_{nameof(RenderNumbersInRtlText)}");
+    }
+
+    [TestMethod]
+    public void RenderEachWeightOfAFamily()
+    {
+        // the letters of the bold labels were placed with the widths of the normal font, the first one in use here.
+        static SolidColorPaint Text(SKFontStyle style) =>
+            new(SKColors.Black) { SKTypeface = SKTypeface.FromFamilyName("Arial", style) };
+
+        var chart = new SKCartesianChart
+        {
+            Series = [
+                new ColumnSeries<double> { Values = [3, 5, 4], ScalesXAt = 0 },
+                new ColumnSeries<double> { Values = [3, 5, 4], ScalesXAt = 1 },
+                new ColumnSeries<double> { Values = [3, 5, 4], ScalesXAt = 2 }
+            ],
+            XAxes = [
+                new Axis
+                {
+                    TextSize = 30,
+                    LabelsPaint = Text(SKFontStyle.Normal),
+                    Labels = ["Chrome", "Edge", "Million mm"]
+                },
+                new Axis
+                {
+                    TextSize = 30,
+                    LabelsPaint = Text(SKFontStyle.Bold),
+                    Labels = ["Chrome", "Edge", "Million mm"]
+                },
+                new Axis
+                {
+                    TextSize = 30,
+                    LabelsPaint = Text(SKFontStyle.Italic),
+                    Labels = ["Chrome", "Edge", "Million mm"]
+                }
+            ],
+            Width = 800,
+            Height = 400
+        };
+
+        chart.AssertSnapshotMatches($"{nameof(TextTests)}_{nameof(RenderEachWeightOfAFamily)}");
     }
 }
