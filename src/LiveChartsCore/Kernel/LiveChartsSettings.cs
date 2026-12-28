@@ -37,6 +37,7 @@ public class LiveChartsSettings
 {
     private bool _isRightToLeftDefined;
     private object? _currentProvider;
+    private ChartEngine? _fallbackProvider;
     private readonly Dictionary<Type, object> _mappers = [];
     private object _theme = new();
 
@@ -271,12 +272,21 @@ public class LiveChartsSettings
         return this;
     }
 
+    /// <summary>
+    /// Sets the provider to use when there is no other one, for a backend that has its own settings: an object that
+    /// does not know its chart yet, such as a map, still finds a provider when that backend is the only one in the app.
+    /// </summary>
+    internal LiveChartsSettings HasFallbackProvider(ChartEngine factory)
+    {
+        _fallbackProvider = factory;
+        return this;
+    }
+
     internal ChartEngine GetProvider()
     {
-        return _currentProvider is null
-            ? throw new NotImplementedException(
-                $"There is no a {nameof(ChartEngine)} registered.")
-            : (ChartEngine)_currentProvider;
+        return (ChartEngine?)_currentProvider ?? _fallbackProvider
+            ?? throw new NotImplementedException(
+                $"There is no a {nameof(ChartEngine)} registered.");
     }
 
     /// <summary>
