@@ -309,4 +309,20 @@ public class BackendViewTests
             Assert.IsTrue(global.Calls.Contains(nameof(ChartEngine.GetDefaultCartesianAxis)));
             Assert.IsEmpty(own.Calls);
         });
+
+    [TestMethod]
+    public void TheFallbackProvider_IsOnlyUsedWithoutAnotherOne()
+    {
+        var fallback = new RecordingProvider();
+        var provider = new RecordingProvider();
+
+        var settings = new LiveChartsSettings();
+        _ = Assert.ThrowsExactly<NotImplementedException>(() => settings.GetProvider());
+
+        _ = settings.HasFallbackProvider(fallback);
+        Assert.AreSame(fallback, settings.GetProvider());
+
+        _ = settings.HasProvider(provider);
+        Assert.AreSame(provider, settings.GetProvider());
+    }
 }
