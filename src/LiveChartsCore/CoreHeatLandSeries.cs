@@ -170,7 +170,7 @@ public abstract class CoreHeatLandSeries<TModel> : IGeoSeries, IHeatLegendSource
         _ = new MapShapeContext(context.View, _heatPaint!, heatStops, bounds);
 
         var toRemove = new HashSet<LandDefinition>(_everUsed);
-        var provider = LiveCharts.DefaultSettings.GetProvider();
+        var provider = context.CoreMap.Provider;
 
         foreach (var land in Lands ?? [])
         {

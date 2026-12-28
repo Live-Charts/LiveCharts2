@@ -590,9 +590,7 @@ public abstract class CorePolarLineSeries<TModel, TVisual, TLabel, TPathGeometry
     public virtual SeriesBounds GetBounds(
         Chart chart, IPolarAxis angleAxis, IPolarAxis radiusAxis)
     {
-        var baseSeriesBounds = DataFactory is null
-            ? throw new Exception("A data provider is required")
-            : DataFactory.GetCartesianBounds(chart, this, angleAxis, radiusAxis);
+        var baseSeriesBounds = GetDataFactory(chart).GetCartesianBounds(chart, this, angleAxis, radiusAxis);
 
         if (baseSeriesBounds.HasData) return baseSeriesBounds;
         var baseBounds = baseSeriesBounds.Bounds;

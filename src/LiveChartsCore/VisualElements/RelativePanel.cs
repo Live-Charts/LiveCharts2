@@ -74,9 +74,7 @@ public class RelativePanel<TBackgroundGeometry> : VisualElement
         // force the background to have at least an invisible geometry
         // we use this geometry in the motion canvas to track the position
         // of the stack panel as the time and animations elapse.
-        BackgroundPaint ??= LiveCharts.DefaultSettings
-                .GetProvider()
-                .GetSolidColorPaint(new LvcColor(0, 0, 0, 0));
+        BackgroundPaint ??= chart.Provider.GetSolidColorPaint(new LvcColor(0, 0, 0, 0));
 
         chart.Canvas.AddDrawableTask(BackgroundPaint, zone: CanvasZone.NoClip);
         BackgroundGeometry.X = (float)X;

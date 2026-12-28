@@ -606,7 +606,7 @@ public class PolarChartEngine(
     // a default axis updates the chart when it changes, as the cartesian chart's default axes do
     private IPolarAxis GetDefaultAxis()
     {
-        var axis = LiveCharts.DefaultSettings.GetProvider().GetDefaultPolarAxis();
+        var axis = Provider.GetDefaultPolarAxis();
         axis.PropertyChanged += (s, e) => Update();
         return axis;
     }

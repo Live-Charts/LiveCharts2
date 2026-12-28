@@ -100,8 +100,8 @@ public class GeoMapChart : Chart
         : base(mapView.CoreCanvas, mapView, ChartKind.GeoMap)
     {
         MapView = mapView;
-        _heatPaint = LiveCharts.DefaultSettings.GetProvider().GetSolidColorPaint();
-        _mapFactory = LiveCharts.DefaultSettings.GetProvider().GetDefaultMapFactory();
+        _heatPaint = Provider.GetSolidColorPaint();
+        _mapFactory = Provider.GetDefaultMapFactory();
         _tooltipThrottler = new ActionThrottler(TooltipThrottlerUnlocked, TimeSpan.FromMilliseconds(50));
 
         // Drive orthographic rotation off the canvas paint cycle: after each
@@ -335,8 +335,8 @@ public class GeoMapChart : Chart
         // first Update — Measure() will read _heatPaint / _mapFactory.
         if (_isUnloaded)
         {
-            _heatPaint = LiveCharts.DefaultSettings.GetProvider().GetSolidColorPaint();
-            _mapFactory = LiveCharts.DefaultSettings.GetProvider().GetDefaultMapFactory();
+            _heatPaint = Provider.GetSolidColorPaint();
+            _mapFactory = Provider.GetDefaultMapFactory();
             _isHeatInCanvas = false;
             _isUnloaded = false;
         }

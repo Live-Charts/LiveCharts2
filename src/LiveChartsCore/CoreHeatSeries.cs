@@ -271,7 +271,7 @@ public abstract class CoreHeatSeries<TModel, TVisual, TLabel>
     {
         if (_paintTaks is null)
         {
-            _paintTaks = LiveCharts.DefaultSettings.GetProvider().GetSolidColorPaint();
+            _paintTaks = chart.Provider.GetSolidColorPaint();
             _paintTaks.PaintStyle = PaintStyle.Fill;
         }
 

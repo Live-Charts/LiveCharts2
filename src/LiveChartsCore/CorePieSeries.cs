@@ -601,7 +601,7 @@ public abstract class CorePieSeries<TModel, TVisual, TLabel, TMiniatureGeometry>
 
     /// <inheritdoc cref="IPieSeries.GetBounds(Chart)"/>
     public virtual DimensionalBounds GetBounds(Chart chart) =>
-        DataFactory.GetPieBounds(chart, this).Bounds;
+        GetDataFactory(chart).GetPieBounds(chart, this).Bounds;
 
     /// <inheritdoc cref="Series{TModel, TVisual, TLabel}.GetMiniatureGeometry(ChartPoint?)"/>
     public override IDrawnElement GetMiniatureGeometry(ChartPoint? point)
