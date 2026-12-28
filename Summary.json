@@ -1,6 +1,6 @@
 {
   "summary": {
-    "generatedon": "2026-12-26T16:02:12Z",
+    "generatedon": "2026-12-28T18:29:21Z",
     "parser": "DynamicCodeCoverage",
     "assemblies": 2,
     "classes": 367,
@@ -19,7 +19,7 @@
     "fullmethodcoverage": 72.2
  },
   "metrics": [
-    { "name": "Blocks covered", "value": 40569 },
+    { "name": "Blocks covered", "value": 40567 },
     { "name": "Blocks not covered", "value": 6050 } ],
   "coverage": {
     "assemblies": [
