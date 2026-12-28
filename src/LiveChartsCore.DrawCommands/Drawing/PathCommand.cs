@@ -41,4 +41,10 @@ public enum PathCommand
 
     /// <summary>A line to the start of the shape, it has no arguments.</summary>
     Close = 5,
+
+    /// <summary>
+    /// A line to the start of an arc, and the arc: left, top, right and bottom of its ellipse, start angle and sweep angle in
+    /// degrees. 0 is at the right, the angles grow clockwise.
+    /// </summary>
+    Arc = 6,
 }

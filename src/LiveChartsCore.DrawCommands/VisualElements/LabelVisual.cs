@@ -20,17 +20,18 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-using LiveChartsCore.Drawing;
-using LiveChartsCore.Kernel.Sketches;
+using System;
+using LiveChartsCore.DrawCommands.Drawing.Geometries;
+using LiveChartsCore.VisualElements;
 
-namespace LiveChartsCore.DrawCommands;
+namespace LiveChartsCore.DrawCommands.VisualElements;
 
-// A theme must give a legend to the charts, and a legend needs texts, that the format does not have yet.
-internal sealed class EmptyLegend : IChartLegend
+/// <inheritdoc cref="BaseLabelVisual{TLabelGeometry}"/>
+[Obsolete($"Use {nameof(DrawnLabelVisual)} instead.")]
+public class LabelVisual : BaseLabelVisual<LabelGeometry>
 {
-    public void Draw(Chart chart) { }
-
-    public LvcSize Measure(Chart chart) => new(0, 0);
-
-    public void Hide(Chart chart) { }
+    /// <summary>
+    /// The default values used for the Xaml generator.
+    /// </summary>
+    public static LabelVisual DefaultValues { get; } = new();
 }
