@@ -1,4 +1,5 @@
 using LiveChartsCore;
+using LiveChartsCore.Drawing;
 using LiveChartsCore.DrawCommands.Drawing;
 using LiveChartsCore.Kernel;
 using LiveChartsCore.Kernel.Sketches;
@@ -77,6 +78,41 @@ public class ViewTests
         CollectionAssert.AreEqual(new float[] { draw, 0, 1, 1, 0, 0 }, writer.Frame[one..two].ToArray());
         CollectionAssert.AreEqual(
             new float[] { define, 1, 9, 1, 0, 0, 2, 10, 0, 2, 10, 10, draw, 1, 2, 3, 4, 5 }, writer.Frame[two..].ToArray());
+    }
+
+    [TestMethod]
+    public void AllTheLinesOfATextStartAtTheSamePlace()
+    {
+        var writer = new CommandsWriter();
+        writer.Begin(100, 100);
+        new LabelGeometry { Text = "ab\r\ncd", X = 10, Y = 5, TextSize = 20, Paint = new SolidColorPaint(new(0, 0, 0)) }
+            .Draw(new CommandsDrawingContext(writer, new(255, 255, 255)));
+
+        // Text: font, x, y, direction, count, and 2 characters with their widths
+        var texts = writer.Frame[^20..].ToArray().Chunk(10).ToArray();
+
+        foreach (var (text, first, second) in new[] { (texts[0], 'a', 'b'), (texts[1], 'c', 'd') })
+        {
+            Assert.AreEqual((float)DrawCommand.Text, text[0]);
+            CollectionAssert.AreEqual(new float[] { 0, 2, first, second }, new[] { text[4], text[5], text[6], text[8] });
+            Assert.IsTrue(text[7] > 0 && text[9] > 0, "the characters have a width");
+        }
+
+        Assert.AreEqual(texts[0][2], texts[1][2]);
+        Assert.IsGreaterThan(texts[0][3], texts[1][3]);
+    }
+
+    [TestMethod]
+    public void TheSameTextWithOtherPaddingHasOtherSize()
+    {
+        static LvcSize Measure(Padding padding) =>
+            new LabelGeometry { Text = "same", TextSize = 20, Padding = padding, Paint = new SolidColorPaint(new(0, 0, 0)) }.Measure();
+
+        var size = Measure(new(1, 2, 3, 4));
+        var larger = Measure(new(1, 2, 30, 40));
+
+        Assert.AreEqual(27, larger.Width - size.Width, 0.01);
+        Assert.AreEqual(36, larger.Height - size.Height, 0.01);
     }
 
     [TestMethod]
