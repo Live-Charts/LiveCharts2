@@ -1,0 +1,114 @@
+using System.Reflection;
+using LiveChartsCore;
+using LiveChartsCore.DrawCommands.Drawing;
+using LiveChartsCore.Kernel.Sketches;
+using LiveChartsCore.Motion;
+using LiveChartsCore.SkiaSharpView.Drawing;
+using LiveChartsGeneratedCode;
+using SkiaSharp;
+
+namespace DrawCommandsTests;
+
+// Both backends must draw the same. There are no saved images: the image of SkiaSharp is drawn in the test, so it runs on
+// any machine. A new method in Charts is a new test.
+[TestClass]
+public class SamePixelsTests
+{
+    private const int Width = 600, Height = 400;
+    private static readonly string s_folder = Path.Combine(AppContext.BaseDirectory, "DifferentImages");
+
+    public static IEnumerable<object[]> Charts =>
+        typeof(SamePixelsTests).Assembly.GetTypes()
+            .Where(x => x.Namespace == "DrawCommandsTests.Commands" && x.IsPublic)
+            .SelectMany(x => x.GetMethods(BindingFlags.Public | BindingFlags.Static).Select(y => new object[] { x.Name, y.Name }));
+
+    [TestMethod]
+    [DynamicData(nameof(Charts))]
+    public void DrawsTheSameAsSkiaSharp(string type, string method)
+    {
+        var skia = (IChartView)Create(typeof(Skia.ColumnCharts).Assembly, "Skia", type, method);
+        var commands = (SourceGenChart)Create(typeof(SamePixelsTests).Assembly, "Commands", type, method);
+
+        ((dynamic)skia).Width = Width;
+        ((dynamic)skia).Height = Height;
+        commands.Resize(Width, Height);
+
+        // the charts of SkiaSharp are images here, without this they start at the end of the animation
+        foreach (var chart in new[] { skia, commands })
+        {
+            chart.AnimationsSpeed = TimeSpan.FromMilliseconds(1000);
+            chart.EasingFunction = EasingFunctions.QuadraticOut;
+            chart.CoreCanvas.DisableAnimations = false;
+        }
+
+        var writer = new CommandsWriter();
+        using var painter = new SkiaPainter();
+        SKColor[]? previous = null;
+
+        try
+        {
+            // the first frame, in the middle of the animation, and when it ends
+            foreach (var time in (long[])[0, 150, 400, 2000])
+            {
+                CoreMotionCanvas.DebugElapsedMilliseconds = time;
+
+                if (time == 0)
+                {
+                    Measure(skia.CoreChart);
+                    Measure(commands.CoreChart);
+                }
+
+                var expected = Draw(canvas => skia.CoreCanvas.DrawFrame(
+                    new SkiaSharpDrawingContext(skia.CoreCanvas, canvas, SKColors.White)));
+
+                Assert.IsTrue(commands.DrawFrame(writer), $"there is a frame at {time} ms");
+                var actual = Draw(canvas => painter.Paint(canvas, writer.Frame));
+
+                var different = expected.Zip(actual).Count(x => x.First != x.Second);
+                if (different > 0) Save($"{type}.{method}.{time}", expected, actual);
+                Assert.AreEqual(0, different, $"pixels that are not the same at {time} ms, see the images in {s_folder}");
+
+                Assert.IsTrue(previous is null || !previous.SequenceEqual(actual), $"the chart moved at {time} ms");
+                previous = actual;
+            }
+
+            Assert.IsGreaterThan(1, previous!.Distinct().Count(), "the chart is not empty");
+
+            // nothing moves now, so there is nothing to draw
+            Assert.IsFalse(commands.DrawFrame(writer));
+        }
+        finally
+        {
+            CoreMotionCanvas.DebugElapsedMilliseconds = -1;
+        }
+    }
+
+    private static object Create(Assembly assembly, string backend, string type, string method) =>
+        assembly.GetType($"DrawCommandsTests.{backend}.{type}")!.GetMethod(method)!.Invoke(null, null)!;
+
+    private static void Measure(Chart chart)
+    {
+        chart.IsLoaded = true;
+        chart._isFirstDraw = true;
+        chart.Measure();
+    }
+
+    private static SKColor[] Draw(Action<SKCanvas> draw)
+    {
+        using var bitmap = new SKBitmap(Width, Height);
+        using (var canvas = new SKCanvas(bitmap)) draw(canvas);
+        return bitmap.Pixels;
+    }
+
+    private static void Save(string name, SKColor[] expected, SKColor[] actual)
+    {
+        _ = Directory.CreateDirectory(s_folder);
+
+        foreach (var (backend, pixels) in new[] { ("Skia", expected), ("Commands", actual) })
+        {
+            using var bitmap = new SKBitmap(Width, Height) { Pixels = pixels };
+            using var stream = File.Create(Path.Combine(s_folder, $"{name}.{backend}.png"));
+            _ = bitmap.Encode(stream, SKEncodedImageFormat.Png, 100);
+        }
+    }
+}
