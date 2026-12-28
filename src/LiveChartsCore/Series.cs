@@ -91,6 +91,7 @@ public abstract class Series<TModel, TVisual, TLabel>
     /// </summary>
     protected bool _geometrySvgChanged = false;
 
+    private DataFactory<TModel>? _dataFactory;
     private readonly CollectionDeepObserver _observer;
     private IEnumerable? _values;
     private Func<ChartPoint, string> _dataLabelsFormatter = x => x.Coordinate.PrimaryValue.ToString();
@@ -248,21 +249,14 @@ public abstract class Series<TModel, TVisual, TLabel>
     /// <summary>
     /// Gets the data factory.
     /// </summary>
-    public DataFactory<TModel> DataFactory
-    {
-        get
-        {
-            if (field is null)
-            {
-                var factory = LiveCharts.DefaultSettings.GetProvider();
-                field = factory.GetDefaultDataFactory<TModel>();
-            }
+    public DataFactory<TModel> DataFactory =>
+        _dataFactory ??= LiveCharts.DefaultSettings.GetProvider().GetDefaultDataFactory<TModel>();
 
-            return field;
-        }
-
-        private set;
-    }
+    /// <summary>
+    /// Gets the data factory, the first time it is created by the backend of the <paramref name="chart"/>.
+    /// </summary>
+    private protected DataFactory<TModel> GetDataFactory(Chart chart) =>
+        _dataFactory ??= chart.Provider.GetDefaultDataFactory<TModel>();
 
     /// <summary>
     /// Gets or sets the size of the miniature, the miniature shape is used to draw the series representation in
@@ -414,7 +408,7 @@ public abstract class Series<TModel, TVisual, TLabel>
     protected IEnumerable<ChartPoint> Fetch(Chart chart)
     {
         _ = subscribedTo.Add(chart);
-        return DataFactory.Fetch(this, chart);
+        return GetDataFactory(chart).Fetch(this, chart);
     }
 
     /// <inheritdoc cref="ISeries.OnDataPointerDown(IChartView, IEnumerable{ChartPoint}, LvcPoint)"/>
@@ -476,11 +470,8 @@ public abstract class Series<TModel, TVisual, TLabel>
         OnPointerLeft(point);
 
     /// <inheritdoc cref="ISeries.RestartAnimations"/>
-    public void RestartAnimations()
-    {
-        if (DataFactory is null) throw new Exception("Data provider not found");
-        DataFactory.RestartVisuals();
-    }
+    public void RestartAnimations() =>
+        _dataFactory?.RestartVisuals();
 
     /// <inheritdoc cref="ISeries.GetPrimaryToolTipText(ChartPoint)"/>
     public abstract string? GetPrimaryToolTipText(ChartPoint point);
@@ -498,8 +489,8 @@ public abstract class Series<TModel, TVisual, TLabel>
     public override void RemoveFromUI(Chart chart)
     {
         base.RemoveFromUI(chart);
-        DataFactory?.Dispose(chart);
-        DataFactory = null!;
+        _dataFactory?.Dispose(chart);
+        _dataFactory = null;
         everFetched = [];
     }
 

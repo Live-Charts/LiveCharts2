@@ -748,7 +748,7 @@ public abstract class Chart
     /// </summary>
     internal IEnumerable<ChartPoint> HitTestSeries(
         ISeries series, LvcPoint pointerPosition, FindingStrategy strategy, FindPointFor findPointFor)
-        => ChartEngine.GetRenderOverrideFor(series)
+        => ChartEngine.GetRenderOverrideFor(series, Provider)
                ?.TryFindHitPoints(series, this, pointerPosition, strategy, findPointFor)
            ?? series.FindHitPoints(this, pointerPosition, strategy, findPointFor);
 
@@ -758,7 +758,7 @@ public abstract class Chart
     public void AddVisual(IChartElement element)
     {
         if (element is not ISeries s ||
-            ChartEngine.GetRenderOverrideFor(s) is not { } renderOverride ||
+            ChartEngine.GetRenderOverrideFor(s, Provider) is not { } renderOverride ||
             !renderOverride.TryRender(s, this))
         {
             element.Invalidate(this);
@@ -820,13 +820,21 @@ public abstract class Chart
     /// <returns>A boolean indicating whether the series is drawn.</returns>
     public bool IsDrawn(int seriesId) => _drawnSeries.Contains(seriesId);
 
+    // a chart asks the backend of its view, two backends can live in the same app.
+    private LiveChartsSettings BackendSettings => (View as IBackendView)?.Settings ?? LiveCharts.DefaultSettings;
+
+    /// <summary>
+    /// Gets the provider of the backend that draws this chart.
+    /// </summary>
+    internal ChartEngine Provider => BackendSettings.GetProvider();
+
     /// <summary>
     /// Gets the active theme.
     /// </summary>
     /// <returns></returns>
     public Theme GetTheme()
     {
-        var theme = View.ChartTheme ?? LiveCharts.DefaultSettings.GetTheme();
+        var theme = View.ChartTheme ?? BackendSettings.GetTheme();
         theme.Setup(View.IsDarkMode);
         Canvas._virtualBackgroundColor = theme.VirtualBackroundColor;
         return theme;
@@ -850,7 +858,7 @@ public abstract class Chart
             {
                 // Let a provider render override release any resources it allocated
                 // for this series before the series itself is disposed.
-                ChartEngine.GetRenderOverrideFor(series)?.OnRemoved(View, series);
+                ChartEngine.GetRenderOverrideFor(series, Provider)?.OnRemoved(View, series);
 
                 // series delete softly and animate as they leave the UI.
                 // UPDATE

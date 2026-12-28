@@ -463,7 +463,7 @@ public abstract class CoreFinancialSeries<TModel, TVisual, TLabel, TMiniatureGeo
     public override SeriesBounds GetBounds(
         Chart chart, ICartesianAxis secondaryAxis, ICartesianAxis primaryAxis)
     {
-        var rawBounds = DataFactory.GetFinancialBounds(chart, this, secondaryAxis, primaryAxis);
+        var rawBounds = GetDataFactory(chart).GetFinancialBounds(chart, this, secondaryAxis, primaryAxis);
         if (rawBounds.HasData) return rawBounds;
 
         var rawBaseBounds = rawBounds.Bounds;

@@ -462,7 +462,7 @@ public class CartesianChartEngine(
             var yAxis = GetYAxis(series);
 
             var seriesBounds =
-                ChartEngine.GetRenderOverrideFor(series) is { } boundsOverride &&
+                ChartEngine.GetRenderOverrideFor(series, Provider) is { } boundsOverride &&
                 boundsOverride.TryGetBounds(series, this, xAxis, yAxis, out var overrideBounds)
                     ? overrideBounds.Bounds
                     : series.GetBounds(this, xAxis, yAxis).Bounds;
@@ -1360,8 +1360,7 @@ public class CartesianChartEngine(
 
         if (virtualAxes is null)
         {
-            var provider = LiveCharts.DefaultSettings.GetProvider();
-            var virtualAxis = provider.GetDefaultCartesianAxis();
+            var virtualAxis = Provider.GetDefaultCartesianAxis();
             virtualAxis.PropertyChanged += (s, e) => Update();
             virtualAxes = [virtualAxis];
         }
@@ -1388,8 +1387,7 @@ public class CartesianChartEngine(
 
     private void InitializeZoomingSection()
     {
-        var provider = LiveCharts.DefaultSettings.GetProvider();
-        _zoomingSection = provider.InitializeZoommingSection(Canvas);
+        _zoomingSection = Provider.InitializeZoommingSection(Canvas);
 
         _zoomingSection.X = -1;
         _zoomingSection.Y = -1;

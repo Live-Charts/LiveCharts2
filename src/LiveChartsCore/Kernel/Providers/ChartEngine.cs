@@ -67,16 +67,13 @@ public abstract class ChartEngine
     public virtual ISeriesRenderOverride? GetRenderOverride<TModel>(ISeries series) => GetRenderOverride(series);
 
     /// <summary>
-    /// Gets the render override of the current provider for <paramref name="series"/>, passing
+    /// Gets the render override of the <paramref name="provider"/> for <paramref name="series"/>, passing
     /// its model type when the series knows it.
     /// </summary>
-    internal static ISeriesRenderOverride? GetRenderOverrideFor(ISeries series)
-    {
-        var provider = LiveCharts.DefaultSettings.GetProvider();
-        return series is IRenderOverrideSource source
+    internal static ISeriesRenderOverride? GetRenderOverrideFor(ISeries series, ChartEngine provider) =>
+        series is IRenderOverrideSource source
             ? source.GetRenderOverride(provider)
             : provider.GetRenderOverride(series);
-    }
 
     /// <summary>
     /// Gets a new instance of the default map factory.

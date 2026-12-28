@@ -123,7 +123,7 @@ public abstract class HorizontalBarSeries<TModel, TVisual, TLabel, TErrorGeometr
     /// <inheritdoc cref="CartesianSeries{TModel, TVisual, TLabel}.GetBounds(Chart, ICartesianAxis, ICartesianAxis)"/>
     public override SeriesBounds GetBounds(Chart chart, ICartesianAxis secondaryAxis, ICartesianAxis primaryAxis)
     {
-        var rawBounds = DataFactory.GetCartesianBounds(chart, this, primaryAxis, secondaryAxis);
+        var rawBounds = GetDataFactory(chart).GetCartesianBounds(chart, this, primaryAxis, secondaryAxis);
         if (rawBounds.HasData) return rawBounds;
 
         var rawBaseBounds = rawBounds.Bounds;
