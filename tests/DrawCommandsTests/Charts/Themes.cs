@@ -32,6 +32,28 @@ public static class Themes
     public static CartesianChart Industrial() => Get(false, (x, kind) => x.AddIndustrialTheme(requestedTheme: kind));
     public static CartesianChart IndustrialDark() => Get(true, (x, kind) => x.AddIndustrialTheme(requestedTheme: kind));
 
+    // the rules of a preset for the other charts
+    public static GeoMap FuturisticMap()
+    {
+        var map = Maps.Mercator();
+        map.ChartTheme = new LiveChartsSettings().AddFuturisticTheme(requestedTheme: LvcThemeKind.Dark).GetTheme();
+        return map;
+    }
+
+    public static PolarChart VintagePolar()
+    {
+        var chart = PolarCharts.Basic();
+        chart.ChartTheme = new LiveChartsSettings().AddVintageTheme(requestedTheme: LvcThemeKind.Light).GetTheme();
+        return chart;
+    }
+
+    public static PieChart TerminalGauge()
+    {
+        var chart = PieCharts.AngularGauge();
+        chart.ChartTheme = new LiveChartsSettings().AddTerminalTheme(requestedTheme: LvcThemeKind.Dark).GetTheme();
+        return chart;
+    }
+
     private static CartesianChart Get(bool isDark, Func<LiveChartsSettings, LvcThemeKind, LiveChartsSettings> add) => new()
     {
         ChartTheme = add(new LiveChartsSettings(), isDark ? LvcThemeKind.Dark : LvcThemeKind.Light).GetTheme(),
