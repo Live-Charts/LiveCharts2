@@ -74,8 +74,38 @@ public sealed class CommandsPath
     public void CubicTo(float x1, float y1, float x2, float y2, float x, float y) =>
         Add(PathCommand.CubicTo, x1, y1, x2, y2, x, y);
 
+    /// <summary>Adds a circle, a shape by itself.</summary>
+    /// <param name="centerX">The x coordinate of the center.</param>
+    /// <param name="centerY">The y coordinate of the center.</param>
+    /// <param name="radius">The radius.</param>
+    public void Circle(float centerX, float centerY, float radius)
+    {
+        var (left, top, right, bottom) = (centerX - radius, centerY - radius, centerX + radius, centerY + radius);
+
+        MoveTo(right, centerY);
+        Add(PathCommand.Arc, left, top, right, bottom, 0, 180);
+        Add(PathCommand.Arc, left, top, right, bottom, 180, 180);
+        Close();
+    }
+
     /// <summary>Closes the shape.</summary>
     public void Close() => Add(PathCommand.Close);
+
+    /// <summary>Gets whether a point is inside the path.</summary>
+    public bool Contains(float x, float y)
+    {
+        var winding = 0;
+
+        ForEachLine((a, b) =>
+        {
+            if (a.Y <= y == b.Y <= y) return;
+            var side = (b.X - a.X) * (y - a.Y) - (x - a.X) * (b.Y - a.Y);
+            if (a.Y <= y && side > 0) winding++;
+            else if (a.Y > y && side < 0) winding--;
+        });
+
+        return winding != 0;
+    }
 
     private void Add(PathCommand command, params ReadOnlySpan<float> arguments)
     {
@@ -111,6 +141,36 @@ public sealed class CommandsPath
         return min.X > max.X ? default : (min, max);
     }
 
+    // the curves as lines, every shape is closed
+    private void ForEachLine(Action<Vector2, Vector2> onLine)
+    {
+        const int steps = 16;
+        var start = Vector2.Zero;
+
+        ForEachCurve((from, command, a, b, to) =>
+        {
+            if (command == PathCommand.MoveTo)
+            {
+                onLine(from, start);
+                start = to;
+                return;
+            }
+
+            if (command == PathCommand.LineTo)
+            {
+                onLine(from, to);
+                return;
+            }
+
+            var previous = from;
+            for (var i = 1; i <= steps; i++)
+            {
+                var point = GetCubicPoint(from, a, b, to, i / (float)steps);
+                onLine(previous, point);
+                previous = point;
+            }
+        });
+    }
     // every curve as a cubic one
     private void ForEachCurve(Action<Vector2, PathCommand, Vector2, Vector2, Vector2> onCurve)
     {
@@ -145,6 +205,11 @@ public sealed class CommandsPath
                     current = Point(2);
                     i += 6;
                     break;
+                case PathCommand.Arc:
+                    var (min, max, angle, sweep) = (Point(0), Point(1), n[i + 4], n[i + 5]);
+                    AddArc((min + max) / 2, (max - min) / 2, angle * MathF.PI / 180, sweep * MathF.PI / 180);
+                    i += 6;
+                    break;
                 case PathCommand.Close:
                     onCurve(current, PathCommand.LineTo, default, default, start);
                     current = start;
@@ -156,6 +221,31 @@ public sealed class CommandsPath
 
         // the last shape, when it was not closed
         onCurve(current, PathCommand.MoveTo, default, default, start);
+
+        // a line to its start, and a curve for each quarter
+        void AddArc(Vector2 center, Vector2 radius, float angle, float sweep)
+        {
+            var count = Math.Max(1, (int)MathF.Ceiling(MathF.Abs(sweep) / (MathF.PI / 2) - 0.001f));
+            var step = sweep / count;
+            var handle = 4f / 3 * MathF.Tan(step / 4);
+
+            var from = Unit(angle);
+            onCurve(current, PathCommand.LineTo, default, default, center + from * radius);
+
+            for (var quarter = 1; quarter <= count; quarter++)
+            {
+                var to = Unit(angle + quarter * step);
+                onCurve(
+                    center + from * radius, PathCommand.CubicTo,
+                    center + (from + handle * new Vector2(-from.Y, from.X)) * radius,
+                    center + (to - handle * new Vector2(-to.Y, to.X)) * radius, center + to * radius);
+                from = to;
+            }
+
+            current = center + from * radius;
+        }
+
+        static Vector2 Unit(float angle) => new(MathF.Cos(angle), MathF.Sin(angle));
     }
 
     private static Vector2 GetCubicPoint(Vector2 from, Vector2 a, Vector2 b, Vector2 to, float t)

@@ -31,7 +31,11 @@ using LiveChartsCore.Kernel.Observers;
 using LiveChartsCore.Kernel.Sketches;
 using LiveChartsCore.Measure;
 using LiveChartsCore.Painting;
+#if DRAW_COMMANDS_LVC
+using SKDefaultGeoTooltip = LiveChartsCore.DrawCommands.DefaultGeoTooltip;
+#else
 using LiveChartsCore.SkiaSharpView.SKCharts;
+#endif
 using LiveChartsCore.Themes;
 using LiveChartsCore.VisualElements;
 

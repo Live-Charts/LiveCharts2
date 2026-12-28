@@ -35,15 +35,13 @@ namespace LiveChartsCore.DrawCommands;
 public class DrawCommandsProvider : ChartEngine
 {
     /// <inheritdoc cref="ChartEngine.GetDefaultMapFactory"/>
-    public override IMapFactory GetDefaultMapFactory() =>
-        throw new NotSupportedException("The drawing commands do not support maps yet.");
+    public override IMapFactory GetDefaultMapFactory() => new MapFactory();
 
     /// <inheritdoc cref="ChartEngine.GetDefaultCartesianAxis"/>
     public override ICartesianAxis GetDefaultCartesianAxis() => new Axis();
 
     /// <inheritdoc cref="ChartEngine.GetDefaultPolarAxis"/>
-    public override IPolarAxis GetDefaultPolarAxis() =>
-        throw new NotSupportedException("The drawing commands do not support polar charts yet.");
+    public override IPolarAxis GetDefaultPolarAxis() => new PolarAxis();
 
     /// <inheritdoc cref="ChartEngine.GetSolidColorPaint(LvcColor)"/>
     public override Paint GetSolidColorPaint(LvcColor color) => new SolidColorPaint(color);

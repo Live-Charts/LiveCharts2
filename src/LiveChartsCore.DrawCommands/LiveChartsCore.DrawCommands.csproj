@@ -10,6 +10,7 @@
     <TargetFramework>net8.0</TargetFramework>
     <AssemblyName>LiveChartsCore.DrawCommands</AssemblyName>
     <RootNamespace>LiveChartsCore.DrawCommands</RootNamespace>
+    <DefineConstants>$(DefineConstants);DRAW_COMMANDS_LVC</DefineConstants>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <IsAotCompatible>true</IsAotCompatible>
     <IsPackable>false</IsPackable>
@@ -27,9 +28,7 @@
 
   <!-- the properties of the charts, the same files every view uses -->
   <ItemGroup>
-    <Compile Include="../skiasharp/_Shared/SourceGenDrawnView.*.cs" Link="Views/Shared/%(Filename).cs" />
-    <Compile Include="../skiasharp/_Shared/SourceGenChart.*.cs" Link="Views/Shared/%(Filename).cs" />
-    <Compile Include="../skiasharp/_Shared/SourceGenCartesianChart.*.cs" Link="Views/Shared/%(Filename).cs" />
+    <Compile Include="../skiasharp/_Shared/SourceGen*.cs" Link="Views/Shared/%(Filename).cs" />
   </ItemGroup>
 
 </Project>

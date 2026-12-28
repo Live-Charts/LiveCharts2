@@ -155,7 +155,11 @@ public partial class SourceGenMapChart
 
     static Paint GetPaint(LvcColor color, PaintStyle style)
     {
+#if DRAW_COMMANDS_LVC
+        var paint = new LiveChartsCore.DrawCommands.Painting.SolidColorPaint(color);
+#else
         var paint = LiveCharts.DefaultSettings.GetProvider().GetSolidColorPaint(color);
+#endif
         paint.PaintStyle = style;
         return paint;
     }
