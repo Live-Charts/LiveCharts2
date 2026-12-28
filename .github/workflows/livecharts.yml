@@ -159,6 +159,21 @@ jobs:
           livecharts-suffix: ${{ needs.prepare.outputs.suffix }}
           test-type: generator
 
+  test-draw-commands:
+    runs-on: windows-2025
+    needs: [prepare]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.0.1
+
+      - name: Run tests
+        uses: ./.github/actions/run-tests
+        with:
+          id: draw-commands
+          test-id: draw-commands
+          livecharts-suffix: ${{ needs.prepare.outputs.suffix }}
+          test-type: draw-commands
+
   report-code-coverage:
     runs-on: ubuntu-24.04
     if: ${{ needs.test-core.result == 'success' && needs.test-snapshot.result == 'success' }}

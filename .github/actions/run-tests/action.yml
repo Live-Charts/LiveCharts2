@@ -2,7 +2,7 @@ name: "Run tests"
 description: "Runs the specified tests using ui or core tests"
 inputs:
   test-type:
-    description: 'The type of tests to run (factos, factos-android, factos-ios, core, snapshot or generator)'
+    description: 'The type of tests to run (factos, factos-android, factos-ios, core, snapshot, generator or draw-commands)'
     required: true
   id:
     description: "Identifier for the test target"
@@ -162,6 +162,24 @@ runs:
         max_attempts: 1
         shell: pwsh
         command: dotnet run --project tests/GeneratorTests/GeneratorTests.csproj -c Debug --report-trx
+
+    - name: Run draw commands tests
+      uses: nick-fields/retry@v3.0.2
+      if : ${{ inputs.test-type == 'draw-commands' }}
+      with:
+        timeout_minutes: 8
+        max_attempts: 1
+        shell: pwsh
+        command: dotnet run --project tests/DrawCommandsTests/DrawCommandsTests.csproj -c Debug --report-trx
+
+    # the images of SkiaSharp and of the commands, only for the charts that are not the same
+    - name: Upload different images
+      if: failure() && inputs.test-type == 'draw-commands'
+      uses: actions/upload-artifact@v6.0.0
+      with:
+        name: draw-commands-images
+        path: tests/DrawCommandsTests/bin/Debug/net8.0/DifferentImages/**/*
+        overwrite: true
 
     - name: Upload snapshot diffs
       if: failure() && inputs.test-type == 'snapshot'
