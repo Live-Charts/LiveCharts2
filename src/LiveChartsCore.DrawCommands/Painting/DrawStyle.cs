@@ -21,6 +21,8 @@
 // SOFTWARE.
 
 using LiveChartsCore.Drawing;
+using LiveChartsCore.DrawCommands.Painting.Effects;
+using LiveChartsCore.DrawCommands.Painting.ImageFilters;
 
 namespace LiveChartsCore.DrawCommands.Painting;
 
@@ -36,4 +38,14 @@ namespace LiveChartsCore.DrawCommands.Painting;
 /// <param name="IsAntialias">Whether the edges are smooth.</param>
 public readonly record struct DrawStyle(
     bool IsStroke, LvcColor Color, float StrokeThickness, StrokeCap StrokeCap, StrokeJoin StrokeJoin, float StrokeMiter,
-    bool IsAntialias);
+    bool IsAntialias)
+{
+    /// <summary>Gets the gradient, null to use the color. The alpha of the color is the opacity of the gradient.</summary>
+    public Gradient? Gradient { get; init; }
+
+    /// <summary>Gets the shadow, or the blur.</summary>
+    public ImageFilter? ImageFilter { get; init; }
+
+    /// <summary>Gets the dashes, or other effect of the outline.</summary>
+    public PathEffect? PathEffect { get; init; }
+}

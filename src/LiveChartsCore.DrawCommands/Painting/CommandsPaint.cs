@@ -21,6 +21,9 @@
 // SOFTWARE.
 
 using LiveChartsCore.Drawing;
+using LiveChartsCore.DrawCommands.Painting.Effects;
+using LiveChartsCore.DrawCommands.Painting.ImageFilters;
+using LiveChartsCore.Generators;
 using LiveChartsCore.Painting;
 
 namespace LiveChartsCore.DrawCommands.Painting;
@@ -30,7 +33,7 @@ namespace LiveChartsCore.DrawCommands.Painting;
 /// </summary>
 /// <param name="strokeThickness">The stroke thickness.</param>
 /// <param name="strokeMiter">The stroke miter.</param>
-public abstract class CommandsPaint(float strokeThickness = 1f, float strokeMiter = 0f)
+public abstract partial class CommandsPaint(float strokeThickness = 1f, float strokeMiter = 0f)
     : Paint(strokeThickness, strokeMiter)
 {
     /// <summary>Gets or sets the end of the lines.</summary>
@@ -39,9 +42,21 @@ public abstract class CommandsPaint(float strokeThickness = 1f, float strokeMite
     /// <summary>Gets or sets the corners of the lines.</summary>
     public StrokeJoin StrokeJoin { get; set; }
 
+    /// <summary>Gets or sets the dashes, or other effect of the outline.</summary>
+    [MotionProperty]
+    public partial PathEffect? PathEffect { get; set; }
+
+    /// <summary>Gets or sets the shadow, or the blur.</summary>
+    [MotionProperty]
+    public partial ImageFilter? ImageFilter { get; set; }
+
     internal DrawStyle GetStyle(LvcColor color, IDrawnElement? element) =>
         new(PaintStyle.HasFlag(PaintStyle.Stroke), color, element?.StrokeThickness ?? StrokeThickness, StrokeCap, StrokeJoin,
-            StrokeMiter, IsAntialias);
+            StrokeMiter, IsAntialias)
+        {
+            PathEffect = PathEffect,
+            ImageFilter = ImageFilter
+        };
 
     internal void CopyTo(CommandsPaint other)
     {
@@ -51,6 +66,8 @@ public abstract class CommandsPaint(float strokeThickness = 1f, float strokeMite
         other.StrokeJoin = StrokeJoin;
         other.StrokeThickness = StrokeThickness;
         other.StrokeMiter = StrokeMiter;
+        other.PathEffect = PathEffect;
+        other.ImageFilter = ImageFilter;
     }
 
     internal override void OnPaintFinished(DrawingContext drawingContext, IDrawnElement? drawnElement) { }

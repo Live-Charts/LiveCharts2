@@ -231,6 +231,7 @@ namespace {containingType.ContainingNamespace};
             "double" => "LiveChartsCore.Motion.DoubleMotionProperty",
             "double?" => "LiveChartsCore.Motion.NullableDoubleMotionProperty",
             "LiveChartsCore.Drawing.LvcColor" => "LiveChartsCore.Motion.ColorMotionProperty",
+            "LiveChartsCore.Drawing.LvcColor[]" => "LiveChartsCore.Motion.ColorArrayMotionProperty",
             "LiveChartsCore.Drawing.LvcPoint" => "LiveChartsCore.Motion.PointMotionProperty",
             "LiveChartsCore.Drawing.LvcSize" => "LiveChartsCore.Motion.SizeMotionProperty",
             "LiveChartsCore.Drawing.Padding" => "LiveChartsCore.Motion.PaddingMotionProperty",
@@ -248,6 +249,10 @@ namespace {containingType.ContainingNamespace};
             "LiveChartsCore.SkiaSharpView.Painting.ImageFilters.ImageFilter?" => "LiveChartsCore.SkiaSharpView.Motion.ImageFilterMotionProperty",
             "LiveChartsCore.SkiaSharpView.Painting.Effects.PathEffect" => "LiveChartsCore.SkiaSharpView.Motion.PathEffectMotionProperty",
             "LiveChartsCore.SkiaSharpView.Painting.Effects.PathEffect?" => "LiveChartsCore.SkiaSharpView.Motion.PathEffectMotionProperty",
+            "LiveChartsCore.DrawCommands.Painting.ImageFilters.ImageFilter" => "LiveChartsCore.DrawCommands.Motion.ImageFilterMotionProperty",
+            "LiveChartsCore.DrawCommands.Painting.ImageFilters.ImageFilter?" => "LiveChartsCore.DrawCommands.Motion.ImageFilterMotionProperty",
+            "LiveChartsCore.DrawCommands.Painting.Effects.PathEffect" => "LiveChartsCore.DrawCommands.Motion.PathEffectMotionProperty",
+            "LiveChartsCore.DrawCommands.Painting.Effects.PathEffect?" => "LiveChartsCore.DrawCommands.Motion.PathEffectMotionProperty",
             _ => "UnsuportedType"
         };
     }
