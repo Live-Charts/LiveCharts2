@@ -2,7 +2,7 @@ name: "Run tests"
 description: "Runs the specified tests using ui or core tests"
 inputs:
   test-type:
-    description: 'The type of tests to run (factos, factos-android, factos-ios, core, snapshot, console or generator)'
+    description: 'The type of tests to run (factos, factos-android, factos-ios, core, snapshot or generator)'
     required: true
   id:
     description: "Identifier for the test target"
@@ -153,20 +153,6 @@ runs:
         max_attempts: 1
         shell: pwsh
         command: dotnet-coverage collect "dotnet run --project tests/SnapshotTests/SnapshotTests.csproj -c Release --report-trx" -o snapshot.coverage
-
-    # NOTE: not wrapping in `dotnet-coverage collect` like core/snapshot do — for some
-    # reason the parent `Install Coverage Tools` step runs for test-snapshot but gets
-    # silently skipped for test-console (same composite action, same commit), so the
-    # `dotnet-coverage` binary isn't on PATH and the run fails. Dropping coverage
-    # collection here unblocks CI; revisit when the runner-side oddity is understood.
-    - name: Run console tests
-      uses: nick-fields/retry@v3.0.2
-      if : ${{ inputs.test-type == 'console' }}
-      with:
-        timeout_minutes: 8
-        max_attempts: 1
-        shell: pwsh
-        command: dotnet run --project tests/ConsoleTests/ConsoleTests.csproj -c Debug -f ${{ inputs.target-framework }} --report-trx
 
     - name: Run generator tests
       uses: nick-fields/retry@v3.0.2

@@ -3,11 +3,6 @@
 ###############################################################################
 * text=auto
 
-# Console renderer goldens contain byte-exact ANSI escape sequences and Braille
-# codepoints — autocrlf normalization on Windows would change the bytes and
-# break the comparison. Treat as binary so they round-trip unchanged.
-tests/ConsoleTests/Goldens/*.txt -text
-
 ###############################################################################
 # Set default behavior for command prompt diff.
 #
