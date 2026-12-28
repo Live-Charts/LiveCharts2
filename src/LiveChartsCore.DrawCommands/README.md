@@ -3,7 +3,7 @@
 A backend that does not draw. It writes what must be drawn as a list of numbers, the *frame*, and a small *painter* draws
 it with the graphics library of a platform.
 
-> Work in progress, this package is not published. It supports the cartesian series, with their texts, tooltips, legends and themes.
+> Work in progress, this package is not published. It supports all the charts: cartesian, pie, polar, maps, sankeys and treemaps, with their tooltips, legends and themes.
 
 ## How it works
 
