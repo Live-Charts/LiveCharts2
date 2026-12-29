@@ -65,8 +65,8 @@ A painter that places the characters by itself, as a browser does, does not need
 ## A painter
 
 A painter reads the numbers in order and calls its graphics library. It knows nothing about series or axes, so it does not
-change when LiveCharts adds one. [SkiaPainter.cs](../../tests/DrawCommandsTests/SkiaPainter.cs), used by the tests, is a
-complete example.
+change when LiveCharts adds one. [SkiaPainter.cs](../LiveChartsCore.Cli/SkiaPainter.cs), of the
+command line tool, is a complete example.
 
 ## A chart
 
