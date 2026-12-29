@@ -110,7 +110,7 @@ public class SamePixelsTests
                 var actual = Draw(canvas => painter.Paint(canvas, writer.Frame));
 
                 var different = Enumerable.Range(0, expected.Length).Count(i => !IsSame(expected, actual, i, tolerance));
-                if (true) Save($"{type}.{method}.{time}", expected, actual);
+                if (different > allowed) Save($"{type}.{method}.{time}", expected, actual);
                 Assert.IsLessThanOrEqualTo(allowed, different, $"pixels that are not the same at {time} ms, see the images in {s_folder}");
 
                 first ??= actual;
