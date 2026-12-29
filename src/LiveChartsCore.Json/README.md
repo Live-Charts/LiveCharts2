@@ -241,7 +241,7 @@ A `visual` places an element in the chart. The `x` and the `y` are pixels, or va
             "type": "stackLayout", "orientation": "horizontal",
             "children": [
                 { "type": "starGeometry", "width": 20, "height": 20, "fill": "#ffc107" },
-                { "type": "labelGeometry", "text": "The best", "paint": "#333", "padding": 4 }
+                { "type": "labelGeometry", "text": "The best", "paint": "#333", "padding": 4, "horizontalAlign": "start", "verticalAlign": "start" }
             ]
         }
     }]
