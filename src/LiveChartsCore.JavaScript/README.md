@@ -3,7 +3,7 @@
 LiveCharts for JavaScript. It is the same C# code of the other platforms, compiled to a `.wasm`: a page gives it the
 [JSON of a chart](../LiveChartsCore.Json/README.md), and gets [what must be drawn](../LiveChartsCore.DrawCommands/README.md).
 
-> Work in progress, it is not published. It does not have its own API yet, a page uses the functions of the `.wasm`.
+> Work in progress, it is not published.
 
 ```
 JSON -> LiveCharts.wasm -> a frame of drawing commands -> js/painter.js, in a canvas
@@ -19,7 +19,7 @@ cd src/LiveChartsCore.JavaScript
 dotnet publish -c Release -o out
 ```
 
-The files are in `out/browser`. This project is not in the solutions, only who builds it needs that SDK and the compiler. NuGet
+The files are in `out/browser`, a page needs all of them. This project is not in the solutions, only who builds it needs that SDK and the compiler. NuGet
 downloads the compiler, it is free for small companies and open source, but it is not MIT: read
 [its license](https://github.com/zion-sati/netwasm) before you use it. The license is for who compiles, a page that uses the `.wasm`
 does not need it.
@@ -30,55 +30,84 @@ does not need it.
 <canvas id="canvas" style="width: 600px; height: 400px"></canvas>
 
 <script type="module">
-  import { open } from './LiveCharts.mjs';
-  import { paint } from './painter.js';
-  import { Texts } from './texts.js';
+  import { JsonChart } from './livecharts.js';
 
-  // the pixels of the screen
-  const canvas = document.getElementById('canvas');
-  canvas.width = 600 * devicePixelRatio;
-  canvas.height = 400 * devicePixelRatio;
-  const context = canvas.getContext('2d');
+  const chart = await JsonChart.load(document.getElementById('canvas'), {
+    series: [{ type: 'column', id: 'sales', values: [2, 5, 4] }],
+    yAxes: [{ labeler: '@money' }],
+    pointerPressed: '@pressed'
+  }, {
+    money: value => `$${value}`,
+    pressed: ({ chart, pointerPosition }) => console.log(chart.scalePixelsToData(pointerPosition))
+  });
 
-  const texts = new Texts();
-  const page = {
-    requestFrame: chart => requestAnimationFrame(() => draw(chart)),
-    setError: message => console.error(message),
-    getDefaultFamily: texts.getDefaultFamily,
-    hasFamily: texts.hasFamily,
-    getMetrics: texts.getMetrics,
-    getAdvances: texts.getAdvances
-  };
-
-  const lvc = await open({ modules: { livecharts: page } });
-
-  function draw(chart) {
-    const frame = lvc.GetFrame(chart);
-    if (!frame) return; // nothing moved, the last frame is still valid
-
-    paint(context, frame, devicePixelRatio);
-    requestAnimationFrame(() => draw(chart));
-  }
-
-  const chart = lvc.Load('{ "series": [{ "type": "column", "values": [2, 5, 4] }] }');
-  lvc.Resize(chart, 600, 400);
+  chart.get('sales').values.add(7);
 </script>
 ```
 
-[Charts.cs](Charts.cs) has all the functions: the pointer, `Apply` to change the chart, and `Unload`. A chart is a number, 0 when the
-JSON has an error.
+The chart has the size of the canvas, and follows it. A JSON with an error is an error of `load`, the message says the place.
+[livecharts.d.ts](js/livecharts.d.ts) has the types.
 
-`page` is what LiveCharts asks to the page, see [Page.cs](Page.cs):
+### Change the chart
 
-| | |
+`chart.get('id')` gives an object of the JSON by its `id`, and `chart.view` is the chart. The names are the ones of C#:
+
+```js
+const axis = chart.get('x');
+axis.minLimit = -0.5;
+axis.labelsPaint = '#f00';
+console.log(axis.minLimit);
+
+const { values } = chart.get('sales');
+values.add(5);              // also insert(index, item), removeAt(index), clear()
+values[0] = 3;
+values[1].value = 8;        // an object, when the values are objects
+console.log(values.length, values.map(x => x * 2)); // it is read as an array
+
+chart.view.series.add({ type: 'line', values: [1, 2] });
+```
+
+What is read of a list is a copy, `values.push(5)` is an error. `chart.unload()` removes the chart, when its canvas is not in the page
+anymore.
+
+### Functions
+
+The JSON names a function, `"@money"`, and the function goes with the chart. It receives the same as in C#:
+
+| In the JSON | In JavaScript |
 |---|---|
-| `requestFrame(chart)` | the chart changed, call `GetFrame` when the screen refreshes, until it returns null |
-| `setError(message)` | why the call that is running failed |
-| `getDefaultFamily()`, `hasFamily(family)` | the fonts of the page |
-| `getMetrics(family, weight, slant)` | the heights of a font at 2048 pixels: ascent, descent, leading and capital letter |
-| `getAdvances(family, weight, slant, text)` | the width of each character at 512 pixels |
+| `labeler`, `dateFormatter`, `timeFormatter` | `value => text`: a number, a `Date`, or milliseconds |
+| `dataLabelsFormatter`, `yToolTipLabelFormatter`, ... | `point => text` |
+| `pointMeasured`, `pointCreated`, ... | `point => { point.visual.fill = '#f00'; }` |
+| `mapping` | `(model, index) => ({ x: index, y: model.people })`, also `weight`, or `high`, `open`, `close`, `low`; null is a gap |
+| `easingFunction` | `progress => progress`, from 0 to 1 |
+| `pointerPressed`, `pointerMove`, `pointerReleased` | `({ chart, pointerPosition }) => { }` |
+| `dataPointerDown` | `points => { }` |
+| `hoveredPointsChanged` | `({ chart, newPoints, oldPoints }) => { }` |
+| `updateStarted` | `({ chart }) => { }` |
+| `visualElementsPointerDown` | `({ chart, pointerLocation, visualElements, closestToPointerVisualElement }) => { }` |
+| `pointerDown`, of a visual | `({ chart, pointerLocation, visualElement }) => { }` |
+| a text or a color of a tooltip, or of a `dataLabel` | `point => text`, or `points => text` in the `content` of a tooltip |
 
-The animations, the tooltips and the zoom use the timers of .NET, they work here as in any other platform.
+A point has `value`, `index`, `model` (the item of the values), `series`, `visual` (the shape) and `label`. The shape and the label are
+the real ones:
+
+```js
+point.visual.fill = '#f00';           // null is the paint of the series again
+point.visual.setState('Danger');      // one of the "visualStates" of the series, and clearState
+point.visual.setTransition({ duration: 800, easing: 'bounceOut' }); // or a function
+```
+
+When a function fails, the console has its error, only the first time, and the chart goes on without the result.
+
+### Dates and cultures
+
+A chart has no time zones, as in C#. A `Date` is the date and the hour that the user sees, when it is written and when it is read.
+
+The culture is the one of the browser, `"culture": "es-ES"` also sets the side where a tooltip starts. `getCulture('es-ES')` gives its
+texts, to change some of them.
+
+### Browsers
 
 It works in Chrome and Edge 137, Firefox 131, Safari 18.4, and newer: the `.wasm` uses the exceptions of WebAssembly, older browsers do
 not have them. For the same reason, the tests need Node.js 25 or newer.
@@ -94,10 +123,14 @@ with these differences:
 - Safari can not blur a shape with a gradient, it draws it without the blur. Its blurred shadow of a dashed line has other dashes in
   a screen with more than one pixel per unit.
 
-## What it does not do yet
+## How it works
 
-- Functions and events, `"@money"`, a chart with one is an error.
-- The name of a culture, `"es-ES"`, there are no cultures in the `.wasm`. The texts of a culture can be written in the JSON.
+A chart is a number in the `.wasm`, and [Charts.cs](Charts.cs) has the functions that use it. [Page.cs](Page.cs) has what LiveCharts asks
+to the page: a frame, the size of a text, or to call a function. The code of the charts is the same as in the other platforms, the
+animations, the tooltips and the zoom use the timers of .NET.
+
+When JavaScript reads an object, it gets the number of the object of C# ([Objects.cs](Objects.cs)), and
+[objects.js](js/objects.js) asks for each property. C# only keeps the object while it is in the chart.
 
 ## Tests
 
@@ -113,4 +146,10 @@ images. They need Chrome or Edge, but not the `.wasm`:
 
 ```bash
 dotnet run --project tests/JavaScriptPainterTests
+```
+
+[JavaScriptApiTests](../../tests/JavaScriptApiTests) use the API in a page, they need both:
+
+```bash
+dotnet run --project tests/JavaScriptApiTests
 ```
