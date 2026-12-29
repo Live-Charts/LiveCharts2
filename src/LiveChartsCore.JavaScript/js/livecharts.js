@@ -2,6 +2,7 @@
 import { getCulture } from './cultures.js';
 import { fromJson, toJson } from './dates.js';
 import { Functions } from './functions.js';
+import { addWorldMap } from './maps.js';
 import { ChartObjects, getId, toNumber } from './objects.js';
 import { Texts } from './texts.js';
 import { View } from './view.js';
@@ -84,8 +85,9 @@ export class JsonChart {
     let chart = typeof json === 'string' ? JSON.parse(json) : json;
     if (typeof chart?.culture === 'string') chart = { ...chart, culture: getCulture(chart.culture) };
 
-    const module = await (wasm ??= openWasm());
-    const number = functions.load(chartFunctions, () => module.Load(toJson(chart)));
+    // both downloads at the same time
+    const [module, complete] = await Promise.all([wasm ??= openWasm(), addWorldMap(chart)]);
+    const number = functions.load(chartFunctions, () => module.Load(toJson(complete)));
     return new JsonChart(number, canvas, chartFunctions, module);
   }
 
