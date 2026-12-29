@@ -74,13 +74,15 @@ internal sealed partial class JsonReader
 
         if (v.ValueKind == JsonValueKind.String)
         {
+            var name = v.GetString()!;
+
             try
             {
-                return (CultureInfo.GetCultureInfo(v.GetString()!, predefinedOnly: true), null);
+                return (GetCulture(name), null);
             }
-            catch (CultureNotFoundException)
+            catch (Exception e) when (e is CultureNotFoundException or MissingMethodException)
             {
-                throw Error($"there is no \"{v.GetString()}\" culture here, its texts can be written: {{ \"decimal\": \",\", \"group\": \".\" }}");
+                throw Error($"there is no \"{name}\" culture here, its texts can be written: {{ \"decimal\": \",\", \"group\": \".\" }}");
             }
         }
 
@@ -119,6 +121,9 @@ internal sealed partial class JsonReader
 
         string[] ReadDays(JsonElement x) => ReadNames(x, 7, "the 7 days, the first one is Sunday");
     }
+
+    // in its own method: a .wasm can have no cultures, then a call to this method fails, and the written ones still work
+    private static CultureInfo GetCulture(string name) => CultureInfo.GetCultureInfo(name, predefinedOnly: true);
 
     private string[] ReadNames(JsonElement v, int count, string expected) =>
         v.ValueKind == JsonValueKind.Array && v.GetArrayLength() == count
