@@ -14,16 +14,6 @@ globalThis.fetch = async url => {
   return new Response(await readFile(file), { headers: { 'content-type': type } });
 };
 
-// and one of its scripts is loaded from a blob, Node.js only imports files and data
-globalThis.Blob = class extends Blob {
-  constructor(parts, options) {
-    super(parts, options);
-    this.parts = parts;
-  }
-};
-URL.createObjectURL = blob =>
-  `data:text/javascript;base64,${Buffer.concat(blob.parts.map(x => Buffer.from(x))).toString('base64')}`;
-
 let error = null;
 
 const page = {
@@ -42,8 +32,8 @@ const page = {
     Array.from(text, x => 200 + (x.codePointAt(0) % 7) * 20 + (weight > 400 ? 15 : 0)),
 };
 
-const { open } = await import(pathToFileURL(path.join(wasm, 'LiveCharts.mjs')).href);
-const lvc = await open({ modules: { livecharts: page } });
+const { open } = await import(pathToFileURL(path.join(wasm, 'wasm.js')).href);
+const lvc = await open(page);
 
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
