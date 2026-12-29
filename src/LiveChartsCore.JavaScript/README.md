@@ -133,6 +133,10 @@ A chart is a number in the `.wasm`, and [Charts.cs](Charts.cs) has the functions
 to the page: a frame, the size of a text, or to call a function. The code of the charts is the same as in the other platforms, the
 animations, the tooltips and the zoom use the timers of .NET.
 
+[wasm.js](js/wasm.js) opens the `.wasm`. NetWasm also writes its own scripts next to it (`LiveCharts.mjs` and the `netwasm.*` files),
+but they are for any program and they are larger, a page does not need them. `wasm.js` follows the internal rules of a version of
+NetWasm: when the version changes in the project, run all the tests.
+
 When JavaScript reads an object, it gets the number of the object of C# ([Objects.cs](Objects.cs)), and
 [objects.js](js/objects.js) asks for each property. C# only keeps the object while it is in the chart.
 
