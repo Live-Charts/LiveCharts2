@@ -187,6 +187,10 @@
       <BuildType Solution="AppStore|*" Project="Release" />
     </Project>
   </Folder>
+  <Project Path="src/LiveChartsCore.Cli/LiveChartsCore.Cli.csproj">
+    <BuildType Solution="Ad-Hoc|*" Project="Release" />
+    <BuildType Solution="AppStore|*" Project="Release" />
+  </Project>
   <Project Path="src/LiveChartsCore.DrawCommands/LiveChartsCore.DrawCommands.csproj">
     <BuildType Solution="Ad-Hoc|*" Project="Release" />
     <BuildType Solution="AppStore|*" Project="Release" />

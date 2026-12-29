@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+  The command line tool, "livecharts": it draws the chart of a JSON in an image, for any language that can run a program.
+
+  It is not in publish.yml yet, so it is not published.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>livecharts</AssemblyName>
+    <RootNamespace>LiveChartsCore.Cli</RootNamespace>
+    <IsAotCompatible>true</IsAotCompatible>
+    <!-- dotnet publish makes a native program -->
+    <PublishAot Condition="'$(_IsPublishing)' == 'true'">true</PublishAot>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../LiveChartsCore.Json/LiveChartsCore.Json.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="SkiaSharp" Version="$(MinSkiaSharpVersion)" />
+    <PackageReference Include="SkiaSharp.HarfBuzz" Version="$(MinSkiaSharpVersion)" />
+    <!-- a server can have no fontconfig, this one does not need it, see FontLibrary -->
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="$(MinSkiaSharpVersion)" />
+    <PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" Version="7.3.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Fonts/*.ttf" LogicalName="%(Filename)" />
+  </ItemGroup>
+
+</Project>
