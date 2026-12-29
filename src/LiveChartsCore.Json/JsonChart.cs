@@ -63,12 +63,16 @@ public sealed class JsonChart
     /// Creates the chart of a JSON.
     /// </summary>
     /// <param name="json">The JSON.</param>
+    /// <param name="functions">
+    /// The functions that the JSON names, each one is the delegate that the property takes in C#: for "labeler": "@money",
+    /// <c>["money"] = (double value) => $"${value:N0}"</c>.
+    /// </param>
     /// <returns>The chart.</returns>
     /// <exception cref="JsonChartException">The JSON does not describe a chart, for example it has an unknown name.</exception>
-    public static JsonChart Load(string json)
+    public static JsonChart Load(string json, IReadOnlyDictionary<string, Delegate>? functions = null)
     {
         using var document = Parse(json);
-        return new(new JsonReader(document.RootElement));
+        return new(new JsonReader(document.RootElement, functions));
     }
 
     /// <summary>

@@ -162,6 +162,11 @@ internal sealed partial class JsonReader
         if (name is "id" or "type" or "chart" or "modelType" or "mapping" or "key" or "resources" or "defaults" && target is not IList)
             throw Error($"\"{name}\" can not change, set a new object");
 
+        if (target is Axis && name is "interval" or "dateFormatter" or "timeFormatter" or "logBase")
+            throw Error($"\"{name}\" can not change, set a new axis");
+
+        if (name == "pointerDown") throw Error("\"pointerDown\" can not change, set a new object");
+
         // the data has no ids
         if (name != "values" && CanHaveIds(target, name)) _replaced = Get(target, part);
 

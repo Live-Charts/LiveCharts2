@@ -96,13 +96,13 @@ public class JsonTypesGenerator : IIncrementalGenerator
             """;
     }
 
-    /// <summary>The methods of JsonReader, by the type they return: LvcColor ReadColor(JsonElement).</summary>
+    /// <summary>The public methods of JsonReader, by the type they return: LvcColor ReadColor(JsonElement).</summary>
     private static Dictionary<ISymbol, string> GetReaders(Compilation compilation)
     {
         var readers = new Dictionary<ISymbol, string>(SymbolEqualityComparer.Default);
 
         foreach (var method in compilation.GetTypeByMetadataName("LiveChartsCore.Json.JsonReader")!.GetMembers().OfType<IMethodSymbol>())
-            if (method.Name.StartsWith("Read") && !method.IsGenericMethod && method.Parameters.Length == 1 && method.Parameters[0].Type.Name == "JsonElement")
+            if (method.DeclaredAccessibility == Accessibility.Public && method.Name.StartsWith("Read") && !method.IsGenericMethod && method.Parameters.Length == 1 && method.Parameters[0].Type.Name == "JsonElement")
                 readers[method.ReturnType] = method.Name;
 
         return readers;
@@ -144,7 +144,8 @@ public class JsonTypesGenerator : IIncrementalGenerator
             }
 
             _ = setters.AppendLine($"            case \"{key}\": o.{property.Name} = {value}; return true;");
-            if (property.GetMethod is { DeclaredAccessibility: Accessibility.Public })
+            // a function can not be written as a JSON
+            if (property.GetMethod is { DeclaredAccessibility: Accessibility.Public } && property.Type.TypeKind != TypeKind.Delegate)
                 _ = getters.AppendLine($"            case \"{key}\": value = o.{property.Name}; return true;");
         }
 
@@ -189,6 +190,8 @@ public class JsonTypesGenerator : IIncrementalGenerator
         var name = type.WithNullableAnnotation(NullableAnnotation.NotAnnotated).ToDisplayString(s_format);
         if (type.TypeKind == TypeKind.Enum) return $"r.ReadEnum<{name}>(v)";
 
+        if (type.TypeKind == TypeKind.Delegate) return $"r.ReadFunction<{name}>(v)";
+
         if (type is IArrayTypeSymbol array)
             return GetListItem(array.ElementType, key, readers) is { } x ? $"r.ReadList({x}, v).ToArray()" : null;
 
@@ -212,5 +215,17 @@ public class JsonTypesGenerator : IIncrementalGenerator
         "ISeries", "IGeoSeries", "ICartesianAxis", "IPolarAxis", "IChartElement", "IChartLegend", "PathEffect", "ImageFilter", "DrawnMap", "HeatLand"
     ];
 
-    private static string ToCamelCase(string name) => char.ToLowerInvariant(name[0]) + name.Substring(1);
+    /// <summary>The names of System.Text.Json: SVGPath is "svgPath".</summary>
+    private static string ToCamelCase(string name)
+    {
+        var chars = name.ToCharArray();
+
+        for (var i = 0; i < chars.Length && char.IsUpper(chars[i]); i++)
+        {
+            if (i > 0 && i + 1 < chars.Length && !char.IsUpper(chars[i + 1])) break;
+            chars[i] = char.ToLowerInvariant(chars[i]);
+        }
+
+        return new string(chars);
+    }
 }

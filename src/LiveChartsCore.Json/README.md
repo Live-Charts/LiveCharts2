@@ -2,8 +2,8 @@
 
 Creates a chart from a JSON.
 
-> Work in progress, this package is not published. A chart has no functions (formatters, events) and no formats for the
-> numbers and the dates yet.
+> Work in progress, this package is not published. A chart has no formats for the numbers and the dates yet, and a tooltip or a
+> legend can not have its own content.
 
 ```csharp
 var chart = JsonChart.Load(
@@ -102,6 +102,66 @@ values moves each bar to its new place, as sorting the same objects does in C#:
 
 ```json
 { "series": [{ "type": "row", "key": "name", "mapping": { "y": "model.value" }, "values": [{ "name": "Ana", "value": 5 }] }] }
+```
+
+## Functions and events
+
+A JSON has no code. When a property is a function, the JSON has its name, and the function goes next to it:
+
+```csharp
+var chart = JsonChart.Load(
+    """
+    {
+        "series": [{ "type": "column", "values": [2000, 5000], "pointMeasured": "@paint" }],
+        "yAxes": [{ "labeler": "@money" }],
+        "pointerPressed": "@pressed"
+    }
+    """,
+    new Dictionary<string, Delegate>
+    {
+        ["money"] = (double value) => $"${value:N0}",
+        ["paint"] = (ChartPoint point) => { if (point.Index == 1) ((DrawnGeometry)point.Context.Visual!).Fill = red; },
+        ["pressed"] = (PointerCommandArgs args) => Console.WriteLine(args.PointerPosition.X)
+    });
+```
+
+Each function is the delegate that the property takes in C#. A name that is missing, or a function with other types, is an
+error when the chart loads.
+
+| In the JSON | In C# |
+|---|---|
+| `labeler`, of an axis | `Func<double, string>` |
+| `dateFormatter`, `timeFormatter`, of a date or a time axis | `Func<DateTime, string>`, `Func<TimeSpan, string>` |
+| `dataLabelsFormatter`, `yToolTipLabelFormatter`, ... | `Func<ChartPoint, string>` |
+| `easingFunction` | `Func<float, float>`, or the name of one of LiveCharts: `"bounceOut"` |
+| `mapping` | `Func<SpecModel, int, Coordinate>`, or `Func<double, int, Coordinate>` when the values are numbers |
+| `pointMeasured`, `pointCreated`, the events of a series | `Action<ChartPoint>` |
+| `pointerPressed`, `pointerMove`, `pointerReleased` | `Action<PointerCommandArgs>` |
+| `dataPointerDown` | `Action<IEnumerable<ChartPoint>>` |
+| `hoveredPointsChanged` | `Action<HoverCommandArgs>` |
+| `updateStarted` | `Action<ChartCommandArgs>` |
+| `visualElementsPointerDown` | `Action<VisualElementsEventArgs>` |
+| `pointerDown`, of a title or a visual element | `Action<IInteractable, VisualElementEventArgs>` |
+
+The events of a chart are its commands in C#, `PointerPressedCommand`, without "Command".
+
+The visual states of a series are also in the JSON. LiveCharts uses the one with the name `Hover`, and a function can use any:
+
+```json
+{
+    "series": [{
+        "type": "column", "values": [2, 5, 4],
+        "visualStates": {
+            "Hover": { "set": { "opacity": 0.5 } },
+            "Danger": { "set": { "fill": "#f00" } },
+            "BigLabel": { "element": "label", "set": { "textSize": 30 } }
+        }
+    }]
+}
+```
+
+```csharp
+point.Context.Series.VisualStates.SetState("Danger", point.Context.Visual);
 ```
 
 ## Values with a name

@@ -22,7 +22,7 @@ public static class TestsInitializer
         public string DefaultFamily => "Test";
 
         public FontMetrics GetMetrics(string family, int weight, int slant) =>
-            new(-0.8f * LabelFont.MetricsSize, 0.2f * LabelFont.MetricsSize, 0, 0.7f * LabelFont.MetricsSize);
+            new(0.8f * LabelFont.MetricsSize, 0.2f * LabelFont.MetricsSize, 0, 0.7f * LabelFont.MetricsSize);
 
         // a bold text is wider
         public int[] GetAdvances(string family, int weight, int slant, string text) =>
