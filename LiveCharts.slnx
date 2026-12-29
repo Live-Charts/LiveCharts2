@@ -17,6 +17,10 @@
       <BuildType Solution="Ad-Hoc|*" Project="Release" />
       <BuildType Solution="AppStore|*" Project="Release" />
     </Project>
+    <Project Path="generators/LiveChartsJsonGenerator/LiveChartsJsonGenerator.csproj">
+      <BuildType Solution="Ad-Hoc|*" Project="Release" />
+      <BuildType Solution="AppStore|*" Project="Release" />
+    </Project>
   </Folder>
   <Folder Name="/Samples/">
     <Project Path="samples/ViewModelsSamples/ViewModelsSamples.csproj">
@@ -169,6 +173,10 @@
       <BuildType Solution="Ad-Hoc|*" Project="Release" />
       <BuildType Solution="AppStore|*" Project="Release" />
     </Project>
+    <Project Path="tests/JsonTests/JsonTests.csproj">
+      <BuildType Solution="Ad-Hoc|*" Project="Release" />
+      <BuildType Solution="AppStore|*" Project="Release" />
+    </Project>
     <Project Path="tests/SharedUITests/SharedUITests.shproj" Id="730ba90c-a574-4b17-9eeb-c28a4d782449" />
     <Project Path="tests/SnapshotTests/SnapshotTests.csproj" Id="12006a54-fa9e-4c2c-8e52-a53eb02cb45b">
       <BuildType Solution="Ad-Hoc|*" Project="Release" />
@@ -180,6 +188,10 @@
     </Project>
   </Folder>
   <Project Path="src/LiveChartsCore.DrawCommands/LiveChartsCore.DrawCommands.csproj">
+    <BuildType Solution="Ad-Hoc|*" Project="Release" />
+    <BuildType Solution="AppStore|*" Project="Release" />
+  </Project>
+  <Project Path="src/LiveChartsCore.Json/LiveChartsCore.Json.csproj">
     <BuildType Solution="Ad-Hoc|*" Project="Release" />
     <BuildType Solution="AppStore|*" Project="Release" />
   </Project>
