@@ -115,12 +115,10 @@ export class JsonChart {
   unload() {
     if (!charts.delete(this.#number)) return;
     this.#view?.unload();
-    this.#objects.wasm.Unload(this.#number);
+    this.#wasm.Unload(this.#number);
+    this.#objects.isUnloaded = true;
     functions.remove(this.#number);
   }
 
-  get #wasm() {
-    if (!charts.has(this.#number)) throw new Error('the chart was unloaded');
-    return this.#objects.wasm;
-  }
+  get #wasm() { return this.#objects.wasm; }
 }

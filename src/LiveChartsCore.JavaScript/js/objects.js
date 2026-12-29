@@ -6,12 +6,20 @@ const CHANGES_OF_AN_ARRAY = ['push', 'pop', 'shift', 'unshift', 'splice', 'sort'
 
 /** The objects of a chart. The number of each one is in Objects.cs. */
 export class ChartObjects {
+  #wasm;
+
   /** @param owner The JsonChart, what the events receive. */
   constructor(owner, number, wasm, functions) {
     this.owner = owner;
     this.number = number;
-    this.wasm = wasm;
+    this.#wasm = wasm;
     this.functions = functions;
+    this.isUnloaded = false;
+  }
+
+  get wasm() {
+    if (this.isUnloaded) throw new Error('the chart was unloaded');
+    return this.#wasm;
   }
 
   getPoint = id => new ChartPoint(this, id);
