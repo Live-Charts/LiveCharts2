@@ -83,10 +83,13 @@ public enum DrawCommand
     /// </summary>
     Font = 17,
 
+    /// <summary>Defines an effect that rounds the corners of a path: id, radius.</summary>
+    RoundCorners = 18,
+
     /// <summary>
     /// The paint of the next shapes, written only when it changes: 1 for the outline or 0 to fill, r, g, b, a, thickness of
     /// the outline, <see cref="Painting.StrokeCap"/>, <see cref="Painting.StrokeJoin"/>, miter limit, 1 for smooth edges, and the ids of its
-    /// gradient, its filter and its dashes, -1 when it has none. A gradient replaces the color, it only uses its alpha.
+    /// gradient, its filter and its dashes (or its round corners), -1 when it has none. A gradient replaces the color, it only uses its alpha.
     /// </summary>
     Paint = 20,
 

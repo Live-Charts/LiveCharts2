@@ -116,6 +116,31 @@ public class ViewTests
     }
 
     [TestMethod]
+    public void APathKnowsThePointsInside()
+    {
+        var circle = new CommandsPath();
+        circle.Circle(50, 40, 20);
+
+        // the square around the circle has corners, the circle does not
+        Assert.IsTrue(circle.Contains(50, 40) && circle.Contains(69, 40) && circle.Contains(50, 21) && circle.Contains(63, 53));
+        Assert.IsFalse(circle.Contains(71, 40) || circle.Contains(50, 19) || circle.Contains(66, 56) || circle.Contains(34, 24));
+
+        var (left, top, right, bottom) = circle.Bounds;
+        Assert.AreEqual(30, left, 0.02);
+        Assert.AreEqual(20, top, 0.02);
+        Assert.AreEqual(70, right, 0.02);
+        Assert.AreEqual(60, bottom, 0.02);
+
+        // the direction of a shape does not matter
+        Assert.IsTrue(CommandsPath.Parse("M0 0V30H30V0Z")!.Contains(5, 15));
+
+        // a hole, it is written in the other direction
+        var ring = CommandsPath.Parse("M0 0H30V30H0ZM10 10V20H20V10Z")!;
+        Assert.IsTrue(ring.Contains(5, 15));
+        Assert.IsFalse(ring.Contains(15, 15));
+    }
+
+    [TestMethod]
     public void ThePointerFindsThePoints()
     {
         var chart = GetChart();

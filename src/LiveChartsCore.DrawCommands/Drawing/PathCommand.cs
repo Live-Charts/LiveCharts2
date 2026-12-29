@@ -47,4 +47,10 @@ public enum PathCommand
     /// degrees. 0 is at the right, the angles grow clockwise.
     /// </summary>
     Arc = 6,
+
+    /// <summary>
+    /// A round corner: x and y of the corner, x and y of a point after it, radius. It is a line to the start of the arc, and
+    /// the arc, that touches the line to the corner and the line after it.
+    /// </summary>
+    ArcToTangent = 7,
 }

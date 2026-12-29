@@ -90,6 +90,10 @@ public sealed class SkiaPainter : IDisposable
                     _resources[dashId] = SKPathEffect.CreateDash(reader.Next((int)reader.Next()).ToArray(), phase);
                     break;
 
+                case DrawCommand.RoundCorners:
+                    _resources[(int)reader.Next()] = SKPathEffect.CreateCorner(reader.Next());
+                    break;
+
                 case DrawCommand.Path:
                     _resources[(int)reader.Next()] = GetPath(reader.Next((int)reader.Next()));
                     break;
@@ -200,6 +204,7 @@ public sealed class SkiaPainter : IDisposable
                 case PathCommand.QuadTo: path.QuadTo(reader.NextPoint(), reader.NextPoint()); break;
                 case PathCommand.CubicTo: path.CubicTo(reader.NextPoint(), reader.NextPoint(), reader.NextPoint()); break;
                 case PathCommand.Arc: path.ArcTo(reader.NextRectangle(), reader.Next(), reader.Next(), false); break;
+                case PathCommand.ArcToTangent: path.ArcTo(reader.NextPoint(), reader.NextPoint(), reader.Next()); break;
                 case PathCommand.Close: path.Close(); break;
                 default: throw new NotSupportedException($"Unknown step {step}.");
             }

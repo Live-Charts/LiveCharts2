@@ -187,6 +187,13 @@ public sealed class CommandsWriter
         return _nextId++;
     }
 
+    /// <summary>Defines an effect that rounds the corners of a path, and returns its id.</summary>
+    public int RoundCorners(float radius)
+    {
+        Write(DrawCommand.RoundCorners, _nextId, radius);
+        return _nextId++;
+    }
+
     /// <summary>Draws a rectangle.</summary>
     public void Rectangle(float x, float y, float width, float height) =>
         Write(DrawCommand.Rectangle, x, y, x + width, y + height);
@@ -225,6 +232,15 @@ public sealed class CommandsWriter
     /// <summary>Adds an arc of an ellipse to the path, the angles are in degrees.</summary>
     public void Arc(float x, float y, float width, float height, float startAngle, float sweepAngle) =>
         Write(PathCommand.Arc, x, y, x + width, y + height, startAngle, sweepAngle);
+
+    /// <summary>Adds a round corner to the path.</summary>
+    /// <param name="cornerX">The x coordinate of the corner.</param>
+    /// <param name="cornerY">The y coordinate of the corner.</param>
+    /// <param name="x">The x coordinate of a point after the corner.</param>
+    /// <param name="y">The y coordinate of a point after the corner.</param>
+    /// <param name="radius">The radius.</param>
+    public void ArcToTangent(float cornerX, float cornerY, float x, float y, float radius) =>
+        Write(PathCommand.ArcToTangent, cornerX, cornerY, x, y, radius);
 
     /// <summary>Closes the shape of the path.</summary>
     public void Close() => Write(PathCommand.Close);

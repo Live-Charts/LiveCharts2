@@ -52,6 +52,11 @@ public class CommandsDrawingContext(CommandsWriter commands, LvcColor background
         return Commands;
     }
 
+    /// <summary>Gets the active paint, with the color of an element when it has one.</summary>
+    /// <param name="color">The color of the element.</param>
+    public DrawStyle GetStyle(LvcColor color) =>
+        color == LvcColor.Empty ? ActiveStyle : ActiveStyle with { Color = color };
+
     /// <inheritdoc cref="DrawingContext.LogOnCanvas(string)"/>
     public override void LogOnCanvas(string log) { }
 

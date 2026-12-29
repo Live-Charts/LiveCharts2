@@ -1092,6 +1092,12 @@ public static class ThemePresetsExtensions
                     map.Fill = new SolidColorPaint(land());
                 if (map.Stroke is not SolidColorPaint stroke || stroke.Color != surface())
                     map.Stroke = new SolidColorPaint(surface());
+
+                // the map does not theme its series: the heat of the lands follows the feeling while it is the
+                // library's own
+                foreach (var series in map.Series ?? [])
+                    if (series is CoreHeatLandSeries<HeatLand> lands && IsLibraryHeat(lands.HeatMap))
+                        lands.HeatMap = Heat();
             })
             .HasRuleForAxes(axis =>
             {
@@ -1107,4 +1113,10 @@ public static class ThemePresetsExtensions
                 ticks.LabelsPaint = new SolidColorPaint(ink());
             });
     }
+
+    // the two colors HeatLandSeries starts with
+    private static bool IsLibraryHeat(LvcColor[] heat) =>
+        heat.Length == 2 &&
+        heat[0] == LvcColor.FromArgb(255, 179, 229, 252) &&
+        heat[1] == LvcColor.FromArgb(255, 2, 136, 209);
 }
