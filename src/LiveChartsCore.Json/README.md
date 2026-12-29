@@ -2,7 +2,7 @@
 
 Creates a chart from a JSON.
 
-> Work in progress, this package is not published. A tooltip or a legend can not have its own content yet.
+> Work in progress, this package is not published.
 
 ```csharp
 var chart = JsonChart.Load(
@@ -193,6 +193,8 @@ error when the chart loads.
 | `updateStarted` | `Action<ChartCommandArgs>` |
 | `visualElementsPointerDown` | `Action<VisualElementsEventArgs>` |
 | `pointerDown`, of a title or a visual element | `Action<IInteractable, VisualElementEventArgs>` |
+| a text or a color in the `itemTemplate` of a tooltip, or in a `dataLabel` | `Func<ChartPoint, string>`, `Func<ChartPoint, Paint>` |
+| a text or a color in the `content` of a tooltip | `Func<IEnumerable<ChartPoint>, string>`, `Func<IEnumerable<ChartPoint>, Paint>` |
 
 The events of a chart are its commands in C#, `PointerPressedCommand`, without "Command".
 
@@ -214,6 +216,131 @@ The visual states of a series are also in the JSON. LiveCharts uses the one with
 ```csharp
 point.Context.Series.VisualStates.SetState("Danger", point.Context.Visual);
 ```
+
+## Elements
+
+An element is a shape, a text or a layout, with the name of its class in C#. They can be in the chart, in a tooltip, in a legend or
+in the labels of a series.
+
+| | |
+|---|---|
+| shapes | `circleGeometry`, `crossGeometry`, `diamondGeometry`, `heartGeometry`, `ovalGeometry`, `rectangleGeometry`, `roundedRectangleGeometry`, `starGeometry`, `lineGeometry`, `arcGeometry`, and any other with a path: `variableSVGPathGeometry` |
+| texts | `labelGeometry`, it needs a `paint` |
+| layouts | `stackLayout` and `absoluteLayout`, with `children`; `tableLayout`, with `cells`; `container`, with one `content` and its box, `geometry` |
+
+### In the chart
+
+A `visual` places an element in the chart. The `x` and the `y` are pixels, or values of the axes with `"locationUnit": "chartValues"`:
+
+```json
+{
+    "series": [{ "type": "column", "values": [2, 5, 4] }],
+    "visualElements": [{
+        "type": "visual", "id": "mark", "x": 1, "y": 5, "locationUnit": "chartValues",
+        "element": {
+            "type": "stackLayout", "orientation": "horizontal",
+            "children": [
+                { "type": "starGeometry", "width": 20, "height": 20, "fill": "#ffc107" },
+                { "type": "labelGeometry", "text": "The best", "paint": "#333", "padding": 4 }
+            ]
+        }
+    }]
+}
+```
+
+Its element can change: `{ "op": "set", "target": "mark", "path": "element.children[1].text", "value": "The second" }`.
+
+In a map, a `geoVisual` places a `visual`:
+
+```json
+{
+    "chart": "map",
+    "visualElements": [{
+        "type": "geoVisual", "longitude": -74, "latitude": 40.7,
+        "visual": { "type": "visual", "element": { "type": "circleGeometry", "width": 14, "height": 14, "fill": "#f00", "translateTransform": [-7, -7] } }
+    }]
+}
+```
+
+### In a tooltip or a legend
+
+The `itemTemplate` is created for each point of the tooltip, or for each series of the legend. The `content` is the layout around
+them, and `{ "type": "items" }` is the place of the items in it. Without a `content` the items are one below the other.
+
+```json
+{
+    "series": [{ "type": "column", "name": "Mary", "values": [2, 5, 4] }, { "type": "column", "name": "Ana", "values": [3, 1, 6] }],
+    "tooltip": {
+        "content": {
+            "type": "stackLayout", "orientation": "vertical",
+            "children": [{ "type": "labelGeometry", "text": "Sales", "paint": "$theme.tooltipTextPaint" }, { "type": "items" }]
+        },
+        "itemTemplate": {
+            "type": "stackLayout", "orientation": "horizontal",
+            "children": [{ "type": "miniature" }, { "type": "labelGeometry", "text": "{series}: {value:N2}", "paint": "$theme.tooltipTextPaint" }]
+        }
+    }
+}
+```
+
+- The texts have the values of the point, as in [the texts with values](#texts-with-values), and the ones of the `content` have the values of the first
+  point. In a legend the names are `{series}`, `{index}` and `{visible}`, only in the `itemTemplate`.
+- A `miniature` is the symbol of the series.
+- `$theme.tooltipTextPaint`, `$theme.tooltipBackgroundPaint`, `$theme.legendTextPaint` and `$theme.legendBackgroundPaint` are the paints of the
+  theme, then the texts are readable in a light and in a dark theme.
+- A text or a color can be a function, `"@tone"`. It takes the point, or all the points when it is in the `content`: a total, for example. When a
+  function returns no color, a text has the one of the theme.
+- The box of a tooltip has `fill`, `stroke`, `wedge`, `wedgeThickness` and `borderRadius`; `easing` and `animationsSpeed` are how it moves. The
+  `padding` of its first layout is replaced by the one of the tooltip, as in C#.
+
+In a table each item is a row, and the rows below the items move down:
+
+```json
+{
+    "series": [{ "type": "column", "name": "Mary", "values": [2, 5, 4] }, { "type": "column", "name": "Ana", "values": [3, 1, 6] }],
+    "defaults": { "labelGeometry": { "paint": "#333", "padding": [6, 2], "horizontalAlign": "start", "verticalAlign": "start" } },
+    "tooltip": {
+        "content": {
+            "type": "tableLayout",
+            "cells": [
+                { "row": 0, "column": 1, "content": { "type": "labelGeometry", "text": "Sales" } },
+                { "row": 1, "type": "items" },
+                { "row": 2, "column": 1, "content": { "type": "labelGeometry", "text": "from the web" } }
+            ]
+        },
+        "itemTemplate": {
+            "type": "tableRow",
+            "cells": [
+                { "column": 0, "content": { "type": "miniature" } },
+                { "column": 1, "content": { "type": "labelGeometry", "text": "{series}" }, "horizontalAlign": "start" },
+                { "column": 2, "content": { "type": "labelGeometry", "text": "{value:N2}" }, "horizontalAlign": "end" }
+            ]
+        }
+    }
+}
+```
+
+### In the labels of a series
+
+The `content` of a `dataLabel` is drawn in the place of the text of each label, and the other names are the properties of the label:
+
+```json
+{
+    "chart": "pie",
+    "series": [{
+        "type": "pie", "name": "Mary", "values": [5], "dataLabelsPaint": "#fff",
+        "dataLabel": {
+            "translateTransform": [-15, -15],
+            "content": {
+                "type": "stackLayout", "orientation": "vertical",
+                "children": [{ "type": "heartGeometry", "width": 30, "height": 30, "fill": "#fff" }, { "type": "labelGeometry", "text": "{series}" }]
+            }
+        }
+    }]
+}
+```
+
+A tooltip, a legend and a `dataLabel` are checked when the chart loads, not when they are shown.
 
 ## Values with a name
 

@@ -167,6 +167,10 @@ internal sealed partial class JsonReader
 
         if (name == "pointerDown") throw Error("\"pointerDown\" can not change, set a new object");
 
+        if ((target is ISeries && name == "dataLabel") || (target is JsonVisual && name == "element") || (target is GeoVisualElement && name == "visual") ||
+            (target is JsonTooltip or JsonLegend && (name is "content" or "itemTemplate" || Array.IndexOf(s_box, name) >= 0)))
+            throw Error($"\"{name}\" can not change, set a new object");
+
         // the data has no ids
         if (name != "values" && CanHaveIds(target, name)) _replaced = Get(target, part);
 
@@ -249,7 +253,7 @@ internal sealed partial class JsonReader
 
     #region ids
 
-    private static bool CanHaveId(object target) => target is IChartElement or IChartLegend or IGeoSeries or SourceGenDrawnView;
+    private static bool CanHaveId(object target) => target is IChartElement or IChartLegend or IChartTooltip or IGeoSeries or SourceGenDrawnView;
 
     private bool CanHaveIds(object target, string name) =>
         target is SourceGenDrawnView && FindType(target).Get(target, name, out var value) && (value is IList || (value is not null && CanHaveId(value)));
@@ -279,7 +283,17 @@ internal sealed partial class JsonReader
     }
 
     private bool IsReplaced(object target) =>
-        ReferenceEquals(_replaced, target) || (_replaced is IList list && list.Contains(target));
+        Has(_replaced, target) || (_replaced is IList list && HasAny(list, target));
+
+    private static bool HasAny(IList list, object target)
+    {
+        foreach (var item in list) if (Has(item, target)) return true;
+        return false;
+    }
+
+    // the visual of a place of a map can also have an id
+    private static bool Has(object? item, object target) =>
+        ReferenceEquals(item, target) || (item is GeoVisualElement place && ReferenceEquals(place.Visual, target));
 
     #endregion
 }

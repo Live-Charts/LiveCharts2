@@ -4,6 +4,7 @@ using LiveChartsCore.Defaults;
 using LiveChartsCore.DrawCommands;
 using LiveChartsCore.DrawCommands.Drawing;
 using LiveChartsCore.DrawCommands.Painting;
+using LiveChartsCore.Geo;
 using LiveChartsCore.Json;
 using LiveChartsCore.Kernel.Sketches;
 using LiveChartsCore.Measure;
@@ -115,6 +116,10 @@ public class PropertiesTests
         : type == typeof(LogarithmicAxis) ? new LogarithmicAxis(10)
         : type == typeof(LinearGradientPaint) ? new LinearGradientPaint([])
         : type == typeof(RadialGradientPaint) ? new RadialGradientPaint([])
+        : type == typeof(JsonVisual) ? new JsonVisual(new LiveChartsCore.DrawCommands.Drawing.Geometries.CircleGeometry())
+        : type == typeof(GeoVisualElement) ? new GeoVisualElement(new JsonVisual(new LiveChartsCore.DrawCommands.Drawing.Geometries.CircleGeometry()))
+        : type == typeof(JsonTooltip) ? new JsonTooltip(new JsonReader(s_json), s_json, [])
+        : type == typeof(JsonLegend) ? new JsonLegend(new JsonReader(s_json), s_json, [])
         : type == typeof(ErrorPoint) ? new ErrorPoint(0, 0, 0, 0)
         : type == typeof(ErrorDateTimePoint) ? new ErrorDateTimePoint(default, 0, 0, 0)
         : Activator.CreateInstance(type)!;

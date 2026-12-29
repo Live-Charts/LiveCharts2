@@ -28,8 +28,10 @@ using LiveChartsCore.Defaults;
 using LiveChartsCore.Drawing;
 using LiveChartsCore.DrawCommands;
 using LiveChartsCore.DrawCommands.Drawing.Geometries;
+using LiveChartsCore.DrawCommands.Drawing.Layouts;
 using LiveChartsCore.DrawCommands.Painting;
 using LiveChartsCore.DrawCommands.VisualElements;
+using LiveChartsCore.Geo;
 using LiveChartsCore.Kernel;
 using LiveChartsCore.Kernel.Sketches;
 using LiveChartsCore.Measure;
@@ -82,6 +84,26 @@ internal sealed partial class JsonReader
 
             case DrawnLabelVisual label when name == "paint":
                 value = label.Paint;
+                return true;
+
+            case JsonVisual visual when name == "element":
+                value = visual.GetElement();
+                return true;
+
+            case GeoVisualElement place when name == "visual":
+                value = place.Visual;
+                return true;
+
+            case StackLayout stack when name == "children":
+                value = stack.Children;
+                return true;
+
+            case AbsoluteLayout absolute when name == "children":
+                value = absolute.Children;
+                return true;
+
+            case Container container when name is "content" or "geometry":
+                value = name == "content" ? container.Content : container.Geometry;
                 return true;
 
             case BoxValue box when name == "firstQuartile":

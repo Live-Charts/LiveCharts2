@@ -25,12 +25,15 @@ using System.Text.Json;
 using LiveChartsCore.Defaults;
 using LiveChartsCore.Drawing;
 using LiveChartsCore.DrawCommands;
+using LiveChartsCore.DrawCommands.Drawing;
 using LiveChartsCore.DrawCommands.Drawing.Geometries;
+using LiveChartsCore.DrawCommands.Drawing.Layouts;
 using LiveChartsCore.DrawCommands.Painting;
 using LiveChartsCore.DrawCommands.Painting.Effects;
 using LiveChartsCore.DrawCommands.Painting.ImageFilters;
 using LiveChartsCore.DrawCommands.VisualElements;
 using LiveChartsCore.Geo;
+using LiveChartsCore.Measure;
 using LiveChartsCore.Painting;
 using LiveChartsCore.VisualElements;
 using LiveChartsGeneratedCode;
@@ -150,6 +153,34 @@ internal sealed partial class JsonReader
                 CheckNames(v, "data");
                 return Maps.GetMapFromGeoJson(Read(v, "data", static x => x.GetRawText()));
 
+            case "tooltip":
+                return SetProperties(type, CreateTooltip(v), v, ["content", "itemTemplate", .. s_box]);
+
+            case "legend":
+                return SetProperties(type, CreateLegend(v), v, "content", "itemTemplate");
+
+            case "visual":
+                return CreateVisual(v);
+
+            case "geoVisual":
+                return CreateGeoVisual(v);
+
+            case "labelGeometry":
+                return CreateLabel(v);
+
+            case "miniature":
+                return CreateMiniature(v);
+
+            case "container":
+                if (!v.TryGetProperty("content", out _)) throw Error("it needs \"content\"");
+                return SetProperties(type, new Container(), v);
+
+            case "items":
+                throw Error("\"items\" is one of the \"children\" of a layout, or of the \"cells\" of a table");
+
+            case "tableRow":
+                throw Error("a \"tableRow\" is the \"itemTemplate\" when the \"items\" are in a \"tableLayout\"");
+
             case "gauge":
             case "gaugeBackground":
             case "angularGauge":
@@ -222,6 +253,35 @@ internal sealed partial class JsonReader
             case IInteractable visual when name == "pointerDown":
                 SetPointerDown(visual, v);
                 return true;
+
+            case StackLayout stack when name == "children":
+                stack.Children = ReadChildren(v);
+                return true;
+
+            case AbsoluteLayout absolute when name == "children":
+                absolute.Children = ReadChildren(v);
+                return true;
+
+            case TableLayout table when name == "cells":
+                ReadCells(table, v);
+                return true;
+
+            case Container container when name == "content":
+                container.Content = ReadElement(v);
+                return true;
+
+            case Container container when name == "geometry":
+                SetProperties(container.Geometry, v);
+                return true;
+
+            // a wrong path draws nothing, the one of a template is not known yet
+            case VariableSVGPathGeometry when name == "svgPath" && v.ValueKind == JsonValueKind.String:
+                var svg = v.GetString()!;
+                if (_scope is not null && (svg.Contains('{') || svg.StartsWith('@'))) return false;
+                return CommandsPath.Parse(svg) is null ? throw NotA("a SVG path", v) : false;
+
+            case JsonVisual when name == "locationUnit" && _kind != "cartesian" && ReadEnum<MeasureUnit>(v) == MeasureUnit.ChartValues:
+                throw Error($"the values of a chart are a place only in a cartesian chart, this one is \"{_kind}\"");
 
             case SourceGenDrawnView chart when name == "culture":
                 (_culture, chart.StartsAtTheRight) = ReadCulture(v);

@@ -174,13 +174,13 @@ internal sealed partial class JsonReader
 
     private Animatable CreateShape(ISeries series) => series switch
     {
-        Series<object, ShapeGeometry, LabelGeometry> => new ShapeGeometry(),
-        Series<object, CircleGeometry, LabelGeometry> => new CircleGeometry(),
-        Series<object, CandlestickGeometry, LabelGeometry> => new CandlestickGeometry(),
-        Series<object, OhlcGeometry, LabelGeometry> => new OhlcGeometry(),
-        Series<object, BoxGeometry, LabelGeometry> => new BoxGeometry(),
-        Series<object, ColoredRectangleGeometry, LabelGeometry> => new ColoredRectangleGeometry(),
-        Series<object, DoughnutGeometry, LabelGeometry> => new DoughnutGeometry(),
+        Series<object, ShapeGeometry, PointLabel> => new ShapeGeometry(),
+        Series<object, CircleGeometry, PointLabel> => new CircleGeometry(),
+        Series<object, CandlestickGeometry, PointLabel> => new CandlestickGeometry(),
+        Series<object, OhlcGeometry, PointLabel> => new OhlcGeometry(),
+        Series<object, BoxGeometry, PointLabel> => new BoxGeometry(),
+        Series<object, ColoredRectangleGeometry, PointLabel> => new ColoredRectangleGeometry(),
+        Series<object, DoughnutGeometry, PointLabel> => new DoughnutGeometry(),
         _ => throw Error("this series has no visual states")
     };
 

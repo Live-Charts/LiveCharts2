@@ -24,8 +24,10 @@ using System.Text.Json;
 using LiveChartsCore.Defaults;
 using LiveChartsCore.DrawCommands;
 using LiveChartsCore.DrawCommands.Drawing.Geometries;
+using LiveChartsCore.DrawCommands.Drawing.Layouts;
 using LiveChartsCore.DrawCommands.Painting;
 using LiveChartsCore.DrawCommands.VisualElements;
+using LiveChartsCore.Geo;
 
 namespace LiveChartsCore.Json;
 
@@ -43,26 +45,26 @@ namespace LiveChartsCore.Json;
 [JsonType(typeof(TreemapChart))]
 [JsonType(typeof(SankeyChart))]
 
-[JsonType(typeof(LineSeries<object, ShapeGeometry, LabelGeometry>), "line")]
-[JsonType(typeof(StepLineSeries<object, ShapeGeometry, LabelGeometry>), "stepLine")]
-[JsonType(typeof(ScatterSeries<object, ShapeGeometry, LabelGeometry>), "scatter")]
-[JsonType(typeof(PolarLineSeries<object, ShapeGeometry, LabelGeometry>), "polarLine")]
-[JsonType(typeof(StackedAreaSeries<object, ShapeGeometry, LabelGeometry>), "stackedArea")]
-[JsonType(typeof(StackedStepAreaSeries<object, ShapeGeometry, LabelGeometry>), "stackedStepArea")]
-[JsonType(typeof(ColumnSeries<object, ShapeGeometry, LabelGeometry>), "column")]
-[JsonType(typeof(RowSeries<object, ShapeGeometry, LabelGeometry>), "row")]
-[JsonType(typeof(RangeColumnSeries<object, ShapeGeometry, LabelGeometry>), "rangeColumn")]
-[JsonType(typeof(RangeRowSeries<object, ShapeGeometry, LabelGeometry>), "rangeRow")]
-[JsonType(typeof(StackedColumnSeries<object, ShapeGeometry, LabelGeometry>), "stackedColumn")]
-[JsonType(typeof(StackedRowSeries<object, ShapeGeometry, LabelGeometry>), "stackedRow")]
-[JsonType(typeof(RangeLineSeries<object, CircleGeometry, LabelGeometry>), "rangeLine")]
-[JsonType(typeof(CandlesticksSeries<object, CandlestickGeometry, LabelGeometry>), "candlesticks")]
-[JsonType(typeof(OhlcSeries<object, OhlcGeometry, LabelGeometry>), "ohlc")]
-[JsonType(typeof(BoxSeries<object, BoxGeometry, LabelGeometry>), "box")]
-[JsonType(typeof(HeatSeries<object, ColoredRectangleGeometry, LabelGeometry>), "heat")]
-[JsonType(typeof(PieSeries<object, DoughnutGeometry, LabelGeometry>), "pie")]
-[JsonType(typeof(TreemapSeries<object, RoundedRectangleGeometry, LabelGeometry>), "treemap")]
-[JsonType(typeof(SankeySeries<SankeyNode, ColoredRoundedRectangleGeometry, LabelGeometry>), "sankey")]
+[JsonType(typeof(LineSeries<object, ShapeGeometry, PointLabel>), "line")]
+[JsonType(typeof(StepLineSeries<object, ShapeGeometry, PointLabel>), "stepLine")]
+[JsonType(typeof(ScatterSeries<object, ShapeGeometry, PointLabel>), "scatter")]
+[JsonType(typeof(PolarLineSeries<object, ShapeGeometry, PointLabel>), "polarLine")]
+[JsonType(typeof(StackedAreaSeries<object, ShapeGeometry, PointLabel>), "stackedArea")]
+[JsonType(typeof(StackedStepAreaSeries<object, ShapeGeometry, PointLabel>), "stackedStepArea")]
+[JsonType(typeof(ColumnSeries<object, ShapeGeometry, PointLabel>), "column")]
+[JsonType(typeof(RowSeries<object, ShapeGeometry, PointLabel>), "row")]
+[JsonType(typeof(RangeColumnSeries<object, ShapeGeometry, PointLabel>), "rangeColumn")]
+[JsonType(typeof(RangeRowSeries<object, ShapeGeometry, PointLabel>), "rangeRow")]
+[JsonType(typeof(StackedColumnSeries<object, ShapeGeometry, PointLabel>), "stackedColumn")]
+[JsonType(typeof(StackedRowSeries<object, ShapeGeometry, PointLabel>), "stackedRow")]
+[JsonType(typeof(RangeLineSeries<object, CircleGeometry, PointLabel>), "rangeLine")]
+[JsonType(typeof(CandlesticksSeries<object, CandlestickGeometry, PointLabel>), "candlesticks")]
+[JsonType(typeof(OhlcSeries<object, OhlcGeometry, PointLabel>), "ohlc")]
+[JsonType(typeof(BoxSeries<object, BoxGeometry, PointLabel>), "box")]
+[JsonType(typeof(HeatSeries<object, ColoredRectangleGeometry, PointLabel>), "heat")]
+[JsonType(typeof(PieSeries<object, DoughnutGeometry, PointLabel>), "pie")]
+[JsonType(typeof(TreemapSeries<object, RoundedRectangleGeometry, PointLabel>), "treemap")]
+[JsonType(typeof(SankeySeries<SankeyNode, ColoredRoundedRectangleGeometry, PointLabel>), "sankey")]
 [JsonType(typeof(HeatLandSeries), "heatLand")]
 [JsonType(typeof(HeatLand))]
 
@@ -75,9 +77,31 @@ namespace LiveChartsCore.Json;
 [JsonType(typeof(DrawMarginFrame), "drawMarginFrame")]
 [JsonType(typeof(HeatLegend), "heatLegend")]
 
-[JsonType(typeof(LabelGeometry))]
+[JsonType(typeof(JsonVisual))]
+[JsonType(typeof(GeoVisualElement))]
+[JsonType(typeof(JsonTooltip))]
+[JsonType(typeof(JsonLegend))]
+[JsonType(typeof(PopUpGeometry))]
+
+[JsonType(typeof(StackLayout), "stackLayout")]
+[JsonType(typeof(AbsoluteLayout), "absoluteLayout")]
+[JsonType(typeof(TableLayout), "tableLayout")]
+[JsonType(typeof(Container), "container")]
+
+[JsonType(typeof(LabelGeometry), "labelGeometry")]
+[JsonType(typeof(CircleGeometry), "circleGeometry")]
+[JsonType(typeof(CrossGeometry), "crossGeometry")]
+[JsonType(typeof(DiamondGeometry), "diamondGeometry")]
+[JsonType(typeof(HeartGeometry), "heartGeometry")]
+[JsonType(typeof(OvalGeometry), "ovalGeometry")]
+[JsonType(typeof(RectangleGeometry), "rectangleGeometry")]
+[JsonType(typeof(RoundedRectangleGeometry), "roundedRectangleGeometry")]
+[JsonType(typeof(StarGeometry), "starGeometry")]
+[JsonType(typeof(VariableSVGPathGeometry), "variableSVGPathGeometry")]
+[JsonType(typeof(LineGeometry), "lineGeometry")]
+[JsonType(typeof(ArcGeometry), "arcGeometry")]
+[JsonType(typeof(PointLabel))]
 [JsonType(typeof(ShapeGeometry))]
-[JsonType(typeof(CircleGeometry))]
 [JsonType(typeof(CandlestickGeometry))]
 [JsonType(typeof(OhlcGeometry))]
 [JsonType(typeof(BoxGeometry))]
