@@ -1,0 +1,90 @@
+"""A chart in a notebook. Python has its JSON and says what changes, the page calculates it and draws it."""
+
+import threading
+
+import anywidget
+import ipywidgets
+import traitlets
+
+from . import _elements, _json, _page
+
+__all__ = ["JsonChart"]
+
+
+class _LiveCharts(ipywidgets.Widget):
+    """The files of LiveCharts. All the charts point to the same object, so the page receives them once."""
+
+    files = traitlets.Dict().tag(sync=True)
+
+    _lock = threading.Lock()
+    _shared = None
+
+    @classmethod
+    def share(cls):
+        with cls._lock:
+            if cls._shared is None or cls._shared.comm is None:  # the first chart, or the notebook closed all its widgets
+                cls._shared = cls(files=_page.get_files())
+            return {"id": cls._shared.model_id, "version": _page.get_version()}
+
+
+class JsonChart(anywidget.AnyWidget):
+    """A chart from its JSON.
+
+    json: the chart, a dictionary with the JSON of LiveCharts.
+    functions: the functions of its events, by the name that the JSON uses: "pointerPressed": "@on_pressed".
+    """
+
+    # a notebook has no addresses, a script can not import another one
+    _esm = "\n".join((_page.FOLDER / name).read_text("utf-8") for name in ("files.js", "notebook.js"))
+    _livecharts = traitlets.Dict().tag(sync=True)
+    _state = traitlets.Dict().tag(sync=True)
+    _size = traitlets.Dict().tag(sync=True)
+
+    def __init__(self, json, functions=None, width="100%", height="400px"):
+        self._functions = functions or {}
+        self._json = _json.to_json(json)
+        _json.check_functions(self._json, self._functions)
+        self._number = 0  # of the last change, the page knows with it when it lost one
+        self._lock = threading.RLock()  # a chart can change from any thread
+
+        super().__init__(_livecharts=_LiveCharts.share(), _state=self._get_state(), _size={"width": width, "height": height})
+        self.on_msg(self._receive)
+
+    @property
+    def view(self):
+        """The chart itself: chart.view.series.add({ ... })."""
+        return _elements.ChartElement(self, self._json, lambda: (None, ""))
+
+    def get(self, id):
+        """The object that has an "id" in the JSON: chart.get("x").minLimit = 5."""
+        node = _elements.find(self._json, id)
+        if node is None:
+            raise KeyError(f'nothing in the chart has the id "{id}"')
+        return _elements.ChartElement(self, node, lambda: (id, ""))
+
+    def _get_state(self):
+        return {"number": self._number, "json": self._json, "functions": list(self._functions)}
+
+    def _change(self, operation, change):
+        """Changes the JSON, and sends the change to the page."""
+        _json.check_functions(operation.get("value"), self._functions, operation["path"].split(".")[-1])
+        if operation["target"] is None:
+            del operation["target"]
+        with self._lock:
+            change()
+            self._number += 1
+            self.send({"type": "change", "number": self._number, "operation": operation})
+
+    def _receive(self, _, message, buffers):
+        if message["type"] == "state":  # the page lost a change
+            with self._lock:
+                self.send_state("_state")
+        elif message["type"] == "event":
+            self._functions[message["name"]](_json.get_argument(message, lambda: self, self.get))
+
+    def get_state(self, *args, **kwargs):
+        # a page that opens again needs the chart as it is now
+        with self._lock:
+            if self._trait_values.get("_state"):
+                self._trait_values["_state"] = self._get_state()
+            return super().get_state(*args, **kwargs)
