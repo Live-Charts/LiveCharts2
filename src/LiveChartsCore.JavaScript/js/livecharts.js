@@ -1,11 +1,11 @@
 // LiveCharts for JavaScript, livecharts.d.ts has the types.
-import { open } from './LiveCharts.mjs';
 import { getCulture } from './cultures.js';
 import { fromJson, toJson } from './dates.js';
 import { Functions } from './functions.js';
 import { ChartObjects, getId, toNumber } from './objects.js';
 import { Texts } from './texts.js';
 import { View } from './view.js';
+import { open } from './wasm.js';
 
 export { getCulture };
 
@@ -35,14 +35,13 @@ function openWasm() {
     callEasing: functions.callEasing
   };
 
-  return open({ modules: { livecharts: page } }).then(module => opened = withErrors(module));
+  return open(page).then(module => opened = withErrors(module));
 }
 
 // an error of C# can not carry its message, so C# writes it before
 function withErrors(module) {
   const calls = {};
   for (const name of Object.keys(module)) {
-    if (typeof module[name] !== 'function') continue;
     calls[name] = (...args) => {
       const result = module[name](...args);
       if (lastError === null) return result;
