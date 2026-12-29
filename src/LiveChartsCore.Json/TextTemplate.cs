@@ -93,6 +93,9 @@ internal sealed class TextTemplate
     /// <summary>Writes the text.</summary>
     public string Write(object source, CultureInfo culture)
     {
+        // the point of a null value, the chart does not show its text
+        if (source is ChartPoint { Context.Series: null }) return string.Empty;
+
         var text = new StringBuilder();
 
         foreach (var (name, content) in _parts)
