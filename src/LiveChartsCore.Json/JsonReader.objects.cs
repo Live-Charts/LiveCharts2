@@ -32,6 +32,7 @@ using LiveChartsCore.DrawCommands.Painting.ImageFilters;
 using LiveChartsCore.DrawCommands.VisualElements;
 using LiveChartsCore.Geo;
 using LiveChartsCore.Painting;
+using LiveChartsCore.VisualElements;
 using LiveChartsGeneratedCode;
 
 namespace LiveChartsCore.Json;
@@ -102,12 +103,14 @@ internal sealed partial class JsonReader
             case "dateTimeAxis":
                 return SetProperties(type, new DateTimeAxis(
                     Read(v, "interval", ReadTime, TimeSpan.FromDays(1)),
-                    static date => date.ToString("d", CultureInfo.InvariantCulture)), v, "interval");
+                    Read(v, "dateFormatter", ReadFunction<Func<DateTime, string>>, static date => date.ToString("d", CultureInfo.InvariantCulture))),
+                    v, "interval", "dateFormatter");
 
             case "timeSpanAxis":
                 return SetProperties(type, new TimeSpanAxis(
                     Read(v, "interval", ReadTime, TimeSpan.FromMilliseconds(1)),
-                    static time => time.ToString("fff", CultureInfo.InvariantCulture) + "ms"), v, "interval");
+                    Read(v, "timeFormatter", ReadFunction<Func<TimeSpan, string>>, static time => time.ToString("fff", CultureInfo.InvariantCulture) + "ms")),
+                    v, "interval", "timeFormatter");
 
             case "logarithmicAxis":
                 return SetProperties(type, new LogarithmicAxis(Read(v, "logBase", ReadDouble, 10)), v, "logBase");
@@ -213,6 +216,13 @@ internal sealed partial class JsonReader
             case BoxValue box when name == "firstQuartile":
                 box.FirtQuartile = ReadDouble(v);
                 return true;
+
+            case IInteractable visual when name == "pointerDown":
+                SetPointerDown(visual, v);
+                return true;
+
+            case SourceGenChart chart:
+                return TrySetCommand(chart, name, v);
 
             case ISeries series:
                 return TrySetSeries(series, name, v);

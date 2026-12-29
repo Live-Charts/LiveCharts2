@@ -105,8 +105,26 @@ internal sealed partial class JsonReader
                 return true;
 
             case "mapping":
-                data.Mapping = new PointMapping(v, this);
+                data.Mapping = ReadMapping(v);
                 return true;
+
+            // the events of a series in C#
+            case "pointMeasured":
+                if (data.PointMeasured is null) series.PointMeasured += point => data.PointMeasured!(point);
+                data.PointMeasured = IsNull(v) ? static _ => { } : ReadFunction<Action<ChartPoint>>(v);
+                return true;
+
+            case "pointCreated":
+                if (data.PointCreated is null) series.PointCreated += point => data.PointCreated!(point);
+                data.PointCreated = IsNull(v) ? static _ => { } : ReadFunction<Action<ChartPoint>>(v);
+                return true;
+
+            case "visualStates":
+                ReadVisualStates(series, v);
+                return true;
+
+            case "valueMapper" or "childrenMapper" or "labelMapper" when series is TreemapSeries<object, RoundedRectangleGeometry, LabelGeometry>:
+                throw Error("the values of a treemap are nodes, { \"name\", \"value\", \"children\" }, they do not need it");
 
             case "key":
                 data.Key = ReadString(v);
@@ -191,7 +209,7 @@ internal sealed partial class JsonReader
         switch (kind)
         {
             case JsonValueKind.Number when mapping is not null:
-                ((ISeries<object>)series).Mapping = mapping.GetCoordinate!;
+                ((ISeries<object>)series).Mapping = mapping!;
                 return ReadList(static (r, x) => IsNull(x) ? null : (object?)r.ReadDouble(x), v);
 
             case JsonValueKind.Number:
@@ -205,7 +223,7 @@ internal sealed partial class JsonReader
             case JsonValueKind.Object:
                 if (mapping is null)
                     throw Error("an object needs the \"modelType\" of the series, for the types of LiveCharts, or a \"mapping\", for your own objects");
-                return ReadList((r, x) => IsNull(x) ? null : new SpecModel(x, mapping.GetCoordinate), v);
+                return ReadList((r, x) => IsNull(x) ? null : new SpecModel(x, mapping), v);
 
             default:
                 throw Error("the values are numbers, [x, y] points or objects");
@@ -454,7 +472,11 @@ internal sealed partial class JsonReader
     {
         public string? ModelType { get; set; }
 
-        public PointMapping? Mapping { get; set; }
+        public Func<object?, int, Coordinate>? Mapping { get; set; }
+
+        public Action<ChartPoint>? PointMeasured { get; set; }
+
+        public Action<ChartPoint>? PointCreated { get; set; }
 
         /// <summary>The property that says which object is which, see <see cref="KeepObjects"/>.</summary>
         public string? Key { get; set; }

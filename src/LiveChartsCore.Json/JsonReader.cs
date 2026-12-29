@@ -37,6 +37,7 @@ namespace LiveChartsCore.Json;
 internal sealed partial class JsonReader
 {
     private readonly JsonElement _root;
+    private readonly IReadOnlyDictionary<string, Delegate>? _functions;
     private readonly Dictionary<string, JsonElement> _defaults = [];
 
     // where the reader is, for the errors: the name of a property, or a position in a list
@@ -45,9 +46,10 @@ internal sealed partial class JsonReader
     /// <summary>
     /// Initializes a new instance of the <see cref="JsonReader"/> class.
     /// </summary>
-    public JsonReader(JsonElement root)
+    public JsonReader(JsonElement root, IReadOnlyDictionary<string, Delegate>? functions = null)
     {
         _root = root;
+        _functions = functions;
     }
 
     public static bool IsNull(JsonElement v) => v.ValueKind == JsonValueKind.Null;
@@ -65,7 +67,9 @@ internal sealed partial class JsonReader
 
     /// <summary>A property that C# has, but its values can not be written in a JSON.</summary>
     public JsonChartException NotInJson(string name, string type) =>
-        Error($"\"{name}\" is a {type}, it can not be written in a JSON");
+        Error(type == "ICommand"
+            ? $"the function of a command is \"{name.Replace("Command", string.Empty)}\""
+            : $"\"{name}\" is a {type}, it can not be written in a JSON");
 
     #region simple values
 

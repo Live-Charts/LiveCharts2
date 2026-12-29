@@ -76,6 +76,13 @@ namespace LiveChartsCore.Json;
 [JsonType(typeof(HeatLegend), "heatLegend")]
 
 [JsonType(typeof(LabelGeometry))]
+[JsonType(typeof(ShapeGeometry))]
+[JsonType(typeof(CircleGeometry))]
+[JsonType(typeof(CandlestickGeometry))]
+[JsonType(typeof(OhlcGeometry))]
+[JsonType(typeof(BoxGeometry))]
+[JsonType(typeof(ColoredRectangleGeometry))]
+[JsonType(typeof(DoughnutGeometry))]
 [JsonType(typeof(NeedleVisual), "needle")]
 [JsonType(typeof(AngularTicksVisual), "angularTicks")]
 
