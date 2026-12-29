@@ -26,6 +26,7 @@ with the result of the function.
 | winui                  | true if the current platform is WinUI, false otherwise                                          |
 | uno                    | true if the current platform is Uno, false otherwise                                            |
 | eto                    | true if the current platform is Eto.Forms, false otherwise                                      |
+| javascript             | true if the current platform is JavaScript, false otherwise                                     |
 | desktop                | true if the current platform is a desktop platform (WPF, WinForms, Avalonia, Uno, WinUI, Eto)   |
 | mobile                 | true if the current platform is a mobile platform (Maui, Uno, Avalonia), false otherwise        |
 | mvvm                   | true if the current sample uses MVVM, false otherwise                                           |
@@ -42,3 +43,19 @@ with the result of the function.
 | render "path/to/file.md"            | Renders the content of the specified file.                                         |
 | render_current_directory_view       | Simiar to render but uses the sample directory as parameter and gets the view file |
 | render_current_directory_view_model | Simiar to render but uses the sample directory as parameter and gets the viewmodel |
+| render_sample "lines/basic"         | The image of a sample with its files. In the JavaScript docs the website opens the sample in place of the image. |
+
+## The JSON docs
+
+The articles in `docs/json` are for the platforms that use the JSON instead of C#, for example JavaScript. A small example does not need
+a sample: the website draws the JSON inside a `live` block, in place of the image.
+
+~~~
+::: live
+![What the chart shows]({{ assets_url }}docs/_assets/linestroke.png)
+
+```json
+{ "series": [{ "type": "line", "values": [4, 4, 7, 2, 8] }] }
+```
+:::
+~~~
