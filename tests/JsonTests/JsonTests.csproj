@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../../src/LiveChartsCore.Json/LiveChartsCore.Json.csproj" />
+    <ProjectReference Include="../../src/LiveChartsCore.Cli/LiveChartsCore.Cli.csproj" />
   </ItemGroup>
 
 </Project>
