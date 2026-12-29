@@ -2,8 +2,8 @@
 
 Creates a chart from a JSON.
 
-> Work in progress, this package is not published. A chart can not change after it is created yet, and it has no functions
-> (formatters, events) and no formats for the numbers and the dates.
+> Work in progress, this package is not published. A chart has no functions (formatters, events) and no formats for the
+> numbers and the dates yet.
 
 ```csharp
 var chart = JsonChart.Load(
@@ -58,6 +58,52 @@ series[1].lineSmothness: there is no property with this name in "line"
 What an object is, is never guessed from its names. Your own objects are for the information that a point carries, a name
 for example; in C# each one is a `SpecModel`, a dictionary: `(double)model["people"]`. The other types are faster.
 
+## Changing the chart
+
+An object with an `"id"` can be found later: a series, an axis, a section, a visual or the chart.
+
+```json
+{
+    "series": [{ "type": "line", "id": "mary", "values": [2, 5, 4] }],
+    "xAxes": [{ "id": "x" }]
+}
+```
+
+In C#, `Get` returns the object of LiveCharts, there is nothing new to learn:
+
+```csharp
+chart.Get<Axis>("x").MinLimit = 1;
+```
+
+Other languages do not have that object, they send a message to `Apply`, with the names of the JSON. It can be called from any
+thread, and the changes are animated as in C#:
+
+| C# | `chart.Apply(...)` |
+|---|---|
+| `x.MinLimit = 1` | `{ "op": "set", "target": "x", "path": "minLimit", "value": 1 }` |
+| `mary.Values[2] = 8` | `{ "op": "set", "target": "mary", "path": "values[2]", "value": 8 }` |
+| `mary.Values.Add(5)` | `{ "op": "add", "target": "mary", "path": "values", "value": 5 }` |
+| `mary.Values.Insert(0, 5)` | `{ "op": "insert", "target": "mary", "path": "values", "index": 0, "value": 5 }` |
+| `mary.Values.RemoveAt(0)` | `{ "op": "removeAt", "target": "mary", "path": "values", "index": 0 }` |
+| `mary.Values.Clear()` | `{ "op": "clear", "target": "mary", "path": "values" }` |
+| `chart.Series.Add(new LineSeries...)` | `{ "op": "add", "path": "series", "value": { "type": "line", "values": [1, 2] } }` |
+| `x.MinLimit` | `{ "op": "get", "target": "x", "path": "minLimit" }`, returns `1` |
+| `mary.Values.Count` | `{ "op": "get", "target": "mary", "path": "values.count" }`, returns `3` |
+
+- Without a `"target"` it is the chart: `"path": "title.text"`, or `"path": "series[0].name"`.
+- The same operations work in any list: the values, the series, the axes, the sections, the labels of an axis.
+- An array of operations runs them in order. One with an error does nothing and stops, the ones before it are already done.
+- What `get` returns is written as in the JSON. An object, as a series or a paint, can only be read property by property.
+- Some things can not change alone: the `"id"`, the `"modelType"` and the `"mapping"` of a series, the path effect of a paint,
+  or the links of a sankey. The error says what to replace.
+
+When the objects of a series change their order, as in a race of bars, `"key"` says which one is which. Then a new list of
+values moves each bar to its new place, as sorting the same objects does in C#:
+
+```json
+{ "series": [{ "type": "row", "key": "name", "mapping": { "y": "model.value" }, "values": [{ "name": "Ana", "value": 5 }] }] }
+```
+
 ## Values with a name
 
 The `resources` are pieces of JSON that are used in many places, and the `defaults` are the properties of all the objects of
@@ -70,6 +116,8 @@ a type, or of all the `series`:
     "series": [{ "type": "column", "values": [2, 5, 4], "fill": "$accent" }]
 }
 ```
+
+Both are also used by the objects that are added later.
 
 ## How it works
 

@@ -22,6 +22,7 @@
 
 using System.Globalization;
 using System.Text.Json;
+using LiveChartsCore.Defaults;
 using LiveChartsCore.Drawing;
 using LiveChartsCore.DrawCommands;
 using LiveChartsCore.DrawCommands.Drawing.Geometries;
@@ -30,7 +31,6 @@ using LiveChartsCore.DrawCommands.Painting.Effects;
 using LiveChartsCore.DrawCommands.Painting.ImageFilters;
 using LiveChartsCore.DrawCommands.VisualElements;
 using LiveChartsCore.Geo;
-using LiveChartsCore.Kernel.Sketches;
 using LiveChartsCore.Painting;
 using LiveChartsGeneratedCode;
 
@@ -42,15 +42,26 @@ internal sealed partial class JsonReader
     private static readonly string[] s_weights =
         ["thin", "extraLight", "light", "normal", "medium", "semiBold", "bold", "extraBold", "black", "extraBlack"];
 
+    private static readonly string[] s_slants = ["upright", "italic", "oblique"];
+
+    // the document of the JSON is not kept, these are copies
+    private JsonElement? _resources;
+    private string _kind = string.Empty;
+
+    /// <summary>The chart.</summary>
+    public SourceGenDrawnView? View { get; private set; }
+
     /// <summary>Creates the chart.</summary>
     public SourceGenDrawnView ReadChart()
     {
         if (_root.ValueKind != JsonValueKind.Object) throw NotA("an object", _root);
 
-        var root = Resources.Replace(_root, this);
-        var kind = Read(root, "chart", ReadString, "cartesian");
+        if (_root.TryGetProperty("resources", out var resources)) _resources = resources.Clone();
 
-        SourceGenDrawnView chart = kind switch
+        var root = ReplaceResources(_root);
+        _kind = Read(root, "chart", ReadString, "cartesian");
+
+        SourceGenDrawnView chart = _kind switch
         {
             "cartesian" => new CartesianChart(),
             "pie" => new PieChart(),
@@ -58,7 +69,7 @@ internal sealed partial class JsonReader
             "map" => new GeoMap(),
             "treemap" => new TreemapChart(),
             "sankey" => new SankeyChart(),
-            _ => throw Error($"\"{kind}\" is not a kind of chart: cartesian, pie, polar, map, treemap, sankey")
+            _ => throw Error($"\"{_kind}\" is not a kind of chart: cartesian, pie, polar, map, treemap, sankey")
         };
 
         // a chart has a "chart", not a "type"; SetProperties skips that name in the other objects
@@ -68,16 +79,21 @@ internal sealed partial class JsonReader
         if (root.TryGetProperty("defaults", out var defaults))
         {
             if (defaults.ValueKind != JsonValueKind.Object) throw NotA("an object", defaults);
-            foreach (var item in defaults.EnumerateObject()) _defaults[item.Name] = item.Value;
+            foreach (var item in defaults.EnumerateObject()) _defaults[item.Name] = item.Value.Clone();
         }
 
         SetProperties(chart, root, "chart", "resources", "defaults");
 
-        if (chart is IChartView { Series: { } all }) CheckSeries(kind, all);
         if (chart is PieChart pie) SetGaugeRings(pie);
+
+        View = chart;
+        SetIds();
 
         return chart;
     }
+
+    private JsonElement ReplaceResources(JsonElement v) =>
+        _resources is { } resources ? Resources.Replace(v, resources, this) : v;
 
     private object Create(string type, JsonElement v)
     {
@@ -98,11 +114,7 @@ internal sealed partial class JsonReader
 
             case "label":
                 // as the label of XAML, its properties are the ones of the geometry
-                var label = new DrawnLabelVisual();
-                _ = SetProperties(type, label.Label, v);
-                // the theme paints a label when its visual has no paint
-                if (label.Label.Paint is { } paint) label.Paint = paint;
-                return label;
+                return SetProperties(type, new DrawnLabelVisual(), v);
 
             case "linearGradient":
             case "radialGradient":
@@ -168,26 +180,45 @@ internal sealed partial class JsonReader
         }
     }
 
-    /// <summary>The weight and the slant are numbers in C#, in the JSON they are the names that XAML has.</summary>
-    private bool TrySetFont(CommandsPaint paint, string name, JsonElement v)
+    /// <summary>The names that are not a property in C#, or that are written in other way.</summary>
+    private bool TrySetOther(object target, string name, JsonElement v)
     {
-        if (name is not ("fontWeight" or "fontSlant")) return false;
-
-        var text = v.ValueKind == JsonValueKind.String ? v.GetString() : null;
-
-        if (name == "fontSlant")
+        switch (target)
         {
-            paint.FontSlant = Array.IndexOf(["upright", "italic", "oblique"], text) is >= 0 and var slant
-                ? slant
-                : throw NotA("upright, italic, oblique", v);
-            return true;
+            case var _ when name == "id" && CanHaveId(target):
+                AddId(target, v);
+                return true;
+
+            // the weight and the slant are numbers in C#, in the JSON they are the names that XAML has
+            case CommandsPaint paint when name == "fontWeight":
+                var text = v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+                paint.FontWeight =
+                    Array.IndexOf(s_weights, text) is >= 0 and var index ? (index + 1) * 100
+                    : v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out var weight) && weight is >= 1 and <= 1000 ? weight
+                    : throw NotA($"{string.Join(", ", s_weights)}, or a number from 1 to 1000", v);
+                return true;
+
+            case CommandsPaint paint when name == "fontSlant":
+                paint.FontSlant = v.ValueKind == JsonValueKind.String && Array.IndexOf(s_slants, v.GetString()) is >= 0 and var slant
+                    ? slant
+                    : throw NotA(string.Join(", ", s_slants), v);
+                return true;
+
+            // the theme paints a label when its visual has no paint, the other properties are the ones of the geometry
+            case DrawnLabelVisual label when name == "paint":
+                label.Paint = IsNull(v) ? null : ReadPaint(v);
+                return true;
+
+            // the name in C# is not well written
+            case BoxValue box when name == "firstQuartile":
+                box.FirtQuartile = ReadDouble(v);
+                return true;
+
+            case ISeries series:
+                return TrySetSeries(series, name, v);
+
+            default:
+                return false;
         }
-
-        paint.FontWeight =
-            Array.IndexOf(s_weights, text) is >= 0 and var index ? (index + 1) * 100
-            : v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out var weight) && weight is >= 1 and <= 1000 ? weight
-            : throw NotA($"{string.Join(", ", s_weights)}, or a number from 1 to 1000", v);
-
-        return true;
     }
 }

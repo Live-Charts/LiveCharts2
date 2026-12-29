@@ -20,11 +20,11 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Text.Json;
 using LiveChartsCore.Drawing;
 using LiveChartsCore.DrawCommands.Painting;
+using LiveChartsCore.DrawCommands.VisualElements;
 using LiveChartsCore.Measure;
 using LiveChartsCore.Painting;
 
@@ -173,12 +173,12 @@ internal sealed partial class JsonReader
 
     #region lists and objects
 
-    /// <summary>A list, the chart sees the items that are added to it later.</summary>
-    public ObservableCollection<T> ReadList<T>(Func<JsonReader, JsonElement, T> read, JsonElement v)
+    /// <summary>A list, the chart sees the items that are added to it later, see <see cref="Apply"/>.</summary>
+    public JsonList<T> ReadList<T>(Func<JsonReader, JsonElement, T> read, JsonElement v)
     {
         if (v.ValueKind != JsonValueKind.Array) throw NotA("a list", v);
 
-        var list = new ObservableCollection<T>();
+        var list = new JsonList<T>(this, read);
 
         foreach (var item in v.EnumerateArray())
         {
@@ -230,7 +230,10 @@ internal sealed partial class JsonReader
             SetProperties(result, v);
         }
 
-        return result as T ?? throw Error($"a \"{type}\" can not be here");
+        if (result is not T) throw Error($"a \"{type}\" can not be here");
+        if (result is ISeries series) CheckSeries(series);
+
+        return (T)result;
     }
 
     /// <summary>Sets the properties of an object, a name that it does not have is an error.</summary>
@@ -241,7 +244,6 @@ internal sealed partial class JsonReader
     {
         if (v.ValueKind != JsonValueKind.Object) throw NotA("an object", v);
 
-        var set = JsonTypes.GetSetter(target);
 
         foreach (var property in v.EnumerateObject())
         {
@@ -252,8 +254,7 @@ internal sealed partial class JsonReader
 
             try
             {
-                if (target is CommandsPaint paint && TrySetFont(paint, name, property.Value)) { }
-                else if (!set(target, name, property.Value, this))
+                if (!TrySetProperty(target, name, property.Value))
                     throw Error($"there is no property with this name{(v.TryGetProperty("type", out var type) ? $" in \"{type}\"" : string.Empty)}");
             }
             catch (Exception e) when (e is not JsonChartException)
@@ -265,6 +266,18 @@ internal sealed partial class JsonReader
             _path.RemoveAt(_path.Count - 1);
         }
     }
+
+    /// <summary>Sets a property, false when the object does not have it.</summary>
+    private bool TrySetProperty(object target, string name, JsonElement v)
+    {
+        if (TrySetOther(target, name, v)) return true;
+        if (target is DrawnLabelVisual label) target = label.Label;
+
+        return FindType(target).Set(target, name, v, this);
+    }
+
+    private JsonTypes.Accessors FindType(object target) =>
+        JsonTypes.Find(target) ?? throw Error($"a {target.GetType().Name.Split('`')[0]} is not from the JSON, set a new one");
 
     /// <summary>A property that must be there.</summary>
     private T Read<T>(JsonElement v, string name, Func<JsonElement, T> read)

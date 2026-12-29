@@ -36,18 +36,13 @@ internal static class Resources
     private const int MaxDepth = 32;
 
     /// <summary>The same JSON, with each "$name" replaced by its resource.</summary>
-    public static JsonElement Replace(JsonElement root, JsonReader reader)
+    public static JsonElement Replace(JsonElement v, JsonElement resources, JsonReader reader)
     {
-        if (!root.TryGetProperty("resources", out var resources)) return root;
         if (resources.ValueKind != JsonValueKind.Object) throw reader.Error("the \"resources\" are an object, { \"name\": value }");
-
-        var result = new JsonObject();
-
-        foreach (var property in root.EnumerateObject())
-            if (property.Name != "resources") result[property.Name] = Replace(property.Value, resources, reader, 0);
+        if (!v.GetRawText().Contains("\"$", StringComparison.Ordinal)) return v;
 
         // each use of a resource is a copy, so each one creates its own object
-        return JsonDocument.Parse(result.ToJsonString()).RootElement;
+        return JsonDocument.Parse(Replace(v, resources, reader, 0)?.ToJsonString() ?? "null").RootElement;
     }
 
     private static JsonNode? Replace(JsonElement v, JsonElement resources, JsonReader reader, int depth)

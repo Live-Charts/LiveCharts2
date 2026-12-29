@@ -22,6 +22,7 @@
 
 using System.Collections;
 using System.Collections.ObjectModel;
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 using LiveChartsCore.Defaults;
 using LiveChartsCore.Drawing;
@@ -35,8 +36,12 @@ namespace LiveChartsCore.Json;
 // the series and their data
 internal sealed partial class JsonReader
 {
-    // the value of each gauge, a chart sets the position of its rings when it has all of them
-    private readonly Dictionary<ISeries, ObservableValue?> _rings = [];
+    // what a series needs to read more values later
+    private readonly ConditionalWeakTable<ISeries, SeriesData> _series = [];
+
+    private SeriesData GetData(ISeries series) => _series.GetOrCreateValue(series);
+
+    private static bool HasShapes(ISeries series) => (series.SeriesProperties & SeriesProperties.IsSVGPath) != 0;
 
     private ISeries ReadSeries(string type, ISeries series, JsonElement v)
     {
@@ -47,44 +52,100 @@ internal sealed partial class JsonReader
             return series;
         }
 
-        var hasShapes = (series.SeriesProperties & SeriesProperties.IsSVGPath) != 0;
-
-        if (hasShapes)
+        if (HasShapes(series))
         {
             var isBar = (series.SeriesProperties & SeriesProperties.Bar) != 0;
             series.GeometrySvg = ShapeGeometry.GetPath(isBar ? "roundedRectangle" : "circle");
+
+            if (v.TryGetProperty("geometry", out _) && v.TryGetProperty("geometrySvg", out _))
+                throw Error("a shape is a \"geometry\" or a \"geometrySvg\", not both");
         }
 
-        string[] others = hasShapes
-            ? ["values", "modelType", "mapping", "geometry", "geometrySvg"]
-            : ["values", "modelType", "mapping"];
-
-        _ = SetProperties(type, series, v, others);
-
-        if (hasShapes) ReadShape(series, v);
-        if (v.TryGetProperty("values", out _)) series.Values = Read(v, "values", x => ReadValues(series, v, x));
+        // the values need the other properties
+        _ = SetProperties(type, series, v, "values");
+        if (v.TryGetProperty("values", out _)) _ = Read(v, "values", x => TrySetSeries(series, "values", x));
 
         return series;
     }
 
-    /// <summary>"geometry", the name of a shape, or "geometrySvg", a SVG path.</summary>
-    private void ReadShape(ISeries series, JsonElement v)
+    /// <summary>The names of a series that are not a property in C#.</summary>
+    private bool TrySetSeries(ISeries series, string name, JsonElement v)
     {
-        var hasName = v.TryGetProperty("geometry", out _);
+        var data = GetData(series);
 
-        if (v.TryGetProperty("geometrySvg", out _))
+        switch (name)
         {
-            if (hasName) throw Error("a shape is a \"geometry\" or a \"geometrySvg\", not both");
+            // the name of a shape, or a SVG path
+            case "geometry" when HasShapes(series):
+                series.GeometrySvg = ShapeGeometry.Create(ReadString(v)) is null
+                    ? throw NotA("a geometry: circle, cross, diamond, heart, oval, rectangle, roundedRectangle, star", v)
+                    : ShapeGeometry.GetPath(v.GetString()!);
+                return true;
 
-            series.GeometrySvg = Read(v, "geometrySvg", x =>
-                CommandsPath.Parse(ReadString(x)) is null ? throw NotA("a SVG path", x) : x.GetString()!);
+            case "geometrySvg" when HasShapes(series):
+                series.GeometrySvg = CommandsPath.Parse(ReadString(v)) is null ? throw NotA("a SVG path", v) : v.GetString()!;
+                return true;
+
+            case "gaugeValue" when data.GaugeValue is not null:
+                data.GaugeValue.Value = ReadDouble(v);
+                return true;
+
+            case "values" or "links" when series is SankeySeries<SankeyNode, ColoredRoundedRectangleGeometry, LabelGeometry>:
+                throw Error("the links of a sankey need its nodes, set a new series");
+
+            case "values":
+                CheckIsNotGauge(series);
+                var values = IsNull(v) ? null : ReadValues(series, data, v);
+                if (data.Key is not null && values is not null) KeepObjects(series.Values, values, data.Key);
+                series.Values = values;
+                return true;
+
+            case "modelType":
+                data.ModelType = ReadString(v);
+                return true;
+
+            case "mapping":
+                data.Mapping = new PointMapping(v, this);
+                return true;
+
+            case "key":
+                data.Key = ReadString(v);
+                return true;
+
+            default:
+                return false;
         }
-        else if (hasName)
+    }
+
+    /// <summary>
+    /// The new values use the objects that the series already has, the ones with the same "key", so each shape goes to the new
+    /// place of its object. It is what sorting the same objects does in C#.
+    /// </summary>
+    private void KeepObjects(IEnumerable? current, IEnumerable values, string key)
+    {
+        var list = values as IList<SpecModel?> ?? throw Error("a \"key\" is only for your own objects");
+        var old = new Dictionary<object, SpecModel>();
+        var used = new HashSet<object>();
+
+        if (current is IList<SpecModel?> all)
+            foreach (var item in all) if (item is not null && item.TryGetValue(key, out var id) && id is not null) old[id] = item;
+
+        // first all of them are checked, then nothing changes when there is an error
+        for (var i = 0; i < list.Count; i++)
         {
-            series.GeometrySvg = Read(v, "geometry", x =>
-                ShapeGeometry.Create(ReadString(x)) is null
-                    ? throw NotA("a geometry: circle, cross, diamond, heart, oval, rectangle, roundedRectangle, star", x)
-                    : ShapeGeometry.GetPath(x.GetString()!));
+            if (list[i] is not { } item) continue;
+
+            _path.Add((null, i));
+            if (!item.TryGetValue(key, out var name) || name is null) throw Error($"it has no \"{key}\", the \"key\" of the series");
+            if (!used.Add(name)) throw Error($"there are two objects with the same \"{key}\"");
+            _path.RemoveAt(_path.Count - 1);
+        }
+
+        for (var i = 0; i < list.Count; i++)
+        {
+            if (list[i] is not { } item || !old.TryGetValue(item[key]!, out var same)) continue;
+            same.TakeValues(item);
+            list[i] = same;
         }
     }
 
@@ -92,12 +153,11 @@ internal sealed partial class JsonReader
     /// The data. A number is a value, [x, y] is a point, and an object is a LiveCharts type, with its name in "modelType", or
     /// an object of the user, with a "mapping". What an object is, is never guessed from its names.
     /// </summary>
-    private IEnumerable ReadValues(ISeries series, JsonElement seriesJson, JsonElement v)
+    private IEnumerable ReadValues(ISeries series, SeriesData data, JsonElement v)
     {
         if (v.ValueKind != JsonValueKind.Array) throw NotA("a list", v);
 
-        var modelType = Pop(() => Read(seriesJson, "modelType", ReadString, null!));
-        var mapping = Pop(() => Read(seriesJson, "mapping", x => new PointMapping(x, this), null!));
+        var (modelType, mapping) = (data.ModelType, data.Mapping);
 
         if (series is TreemapSeries<object, RoundedRectangleGeometry, LabelGeometry> treemap)
         {
@@ -118,11 +178,11 @@ internal sealed partial class JsonReader
 
         // the first item says what they are
         var kind = JsonValueKind.Number;
-        var (length, hasNulls) = (2, false);
+        var length = 2;
 
         foreach (var item in v.EnumerateArray())
         {
-            if (IsNull(item)) { hasNulls = true; continue; }
+            if (IsNull(item)) continue;
             kind = item.ValueKind;
             if (kind == JsonValueKind.Array) length = item.GetArrayLength();
             break;
@@ -135,10 +195,8 @@ internal sealed partial class JsonReader
                 return ReadList(static (r, x) => IsNull(x) ? null : (object?)r.ReadDouble(x), v);
 
             case JsonValueKind.Number:
-                if (!hasNulls) foreach (var item in v.EnumerateArray()) if (IsNull(item)) { hasNulls = true; break; }
-                return hasNulls
-                    ? ReadList(static (r, x) => IsNull(x) ? null : (double?)r.ReadDouble(x), v)
-                    : ReadList(static (r, x) => r.ReadDouble(x), v);
+                // a null, a gap, can be added later
+                return ReadModels("number", v);
 
             case JsonValueKind.Array:
                 if (mapping is not null) throw Error("a point already has its coordinates, it does not need a \"mapping\"");
@@ -151,16 +209,6 @@ internal sealed partial class JsonReader
 
             default:
                 throw Error("the values are numbers, [x, y] points or objects");
-        }
-
-        // these are in the series, not in the values
-        T Pop<T>(Func<T> read)
-        {
-            var last = _path[^1];
-            _path.RemoveAt(_path.Count - 1);
-            var result = read();
-            _path.Add(last);
-            return result;
         }
     }
 
@@ -237,7 +285,7 @@ internal sealed partial class JsonReader
         };
 
         // null is a gap
-        ObservableCollection<T?> ReadItems<T>(Func<JsonReader, JsonElement, T> read) where T : class =>
+        JsonList<T?> ReadItems<T>(Func<JsonReader, JsonElement, T> read) where T : class =>
             ReadList((r, x) => IsNull(x) ? null : read(r, x), v);
     }
 
@@ -281,7 +329,7 @@ internal sealed partial class JsonReader
             Get(name) is { } both ? (both, both) : (Need(name + "I"), Need(name + "J"));
     }
 
-    private TreemapNode ReadTreemapNode(JsonElement v)
+    public TreemapNode ReadTreemapNode(JsonElement v)
     {
         var fields = Fields(v, "name", "value", "children");
 
@@ -337,16 +385,16 @@ internal sealed partial class JsonReader
             series.ZIndex = -1;
             series.IsFillSeries = true;
             series.IsVisibleAtLegend = false;
-            _rings.Add(series, null);
+            GetData(series).IsGaugeBackground = true;
 
             return (ISeries)SetProperties(type, series, v);
         }
 
-        var value = new ObservableValue(Read(v, "gaugeValue", ReadDouble, 0));
+        var value = GetData(series).GaugeValue = new ObservableValue(0);
 
         if (type == "gauge")
         {
-            _rings.Add(series, value);
+            GetData(series).IsRing = true;
         }
         else
         {
@@ -358,22 +406,23 @@ internal sealed partial class JsonReader
             series.IsRelativeToMinValue = true;
         }
 
-        return (ISeries)SetProperties(type, series, v, "gaugeValue");
+        return (ISeries)SetProperties(type, series, v);
     }
 
     /// <summary>The value of each ring is in its own position, and the background has all the positions.</summary>
     private void SetGaugeRings(PieChart chart)
     {
         var (count, position) = (0, 0);
-        foreach (var series in chart.Series) if (_rings.TryGetValue(series, out var x) && x is not null) count++;
+        foreach (var series in chart.Series) if (GetData(series).IsRing) count++;
 
         foreach (var series in chart.Series)
         {
-            if (!_rings.TryGetValue(series, out var ring)) continue;
+            var data = GetData(series);
+            if (!data.IsRing && !data.IsGaugeBackground) continue;
 
             var values = new ObservableCollection<ObservableValue?>();
-            for (var i = 0; i < count; i++) values.Add(ring is null ? new(0) : i == position ? ring : null);
-            if (ring is not null) position++;
+            for (var i = 0; i < count; i++) values.Add(data.IsGaugeBackground ? new(0) : i == position ? data.GaugeValue : null);
+            if (data.IsRing) position++;
 
             series.Values = values;
         }
@@ -382,20 +431,40 @@ internal sealed partial class JsonReader
     #endregion
 
     /// <summary>A series of other kind of chart is an error, LiveCharts only finds it later, when it draws.</summary>
-    private void CheckSeries(string kind, IEnumerable<ISeries> all)
+    private void CheckSeries(ISeries series)
     {
-        foreach (var series in all)
+        var needs = series.SeriesProperties switch
         {
-            var needs = series.SeriesProperties switch
-            {
-                var x when (x & SeriesProperties.PieSeries) != 0 => "pie",
-                var x when (x & SeriesProperties.Polar) != 0 => "polar",
-                var x when (x & SeriesProperties.Sankey) != 0 => "sankey",
-                _ => series is Kernel.Sketches.ICartesianSeries ? "cartesian" : "treemap"
-            };
+            var x when (x & SeriesProperties.PieSeries) != 0 => "pie",
+            var x when (x & SeriesProperties.Polar) != 0 => "polar",
+            var x when (x & SeriesProperties.Sankey) != 0 => "sankey",
+            _ => series is Kernel.Sketches.ICartesianSeries ? "cartesian" : "treemap"
+        };
 
-            if (needs != kind)
-                throw Error($"a {needs} series{(series.Name is { Length: > 0 } name ? $" (\"{name}\")" : string.Empty)} needs \"chart\": \"{needs}\", this chart is \"{kind}\"");
-        }
+        if (needs != _kind)
+            throw Error($"a {needs} series{(series.Name is { Length: > 0 } name ? $" (\"{name}\")" : string.Empty)} needs \"chart\": \"{needs}\", this chart is \"{_kind}\"");
+    }
+
+    private void CheckIsNotGauge(ISeries series)
+    {
+        if ((series.SeriesProperties & SeriesProperties.Gauge) != 0) throw Error("the value of a gauge is its \"gaugeValue\"");
+    }
+
+    private sealed class SeriesData
+    {
+        public string? ModelType { get; set; }
+
+        public PointMapping? Mapping { get; set; }
+
+        /// <summary>The property that says which object is which, see <see cref="KeepObjects"/>.</summary>
+        public string? Key { get; set; }
+
+        /// <summary>The value of a gauge, or of an angular gauge.</summary>
+        public ObservableValue? GaugeValue { get; set; }
+
+        /// <summary>A gauge that is a ring, see <see cref="SetGaugeRings"/>.</summary>
+        public bool IsRing { get; set; }
+
+        public bool IsGaugeBackground { get; set; }
     }
 }

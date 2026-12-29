@@ -43,6 +43,10 @@ internal sealed class ShapeGeometry : BaseRoundedRectangleGeometry, IDrawnElemen
     /// <summary>The value of "geometrySvg" that draws a geometry.</summary>
     public static string GetPath(string name) => NamePrefix + name;
 
+    /// <summary>The name of a shape in <see cref="GetPath"/>, null when it is a SVG path.</summary>
+    public static string? GetName(string? path) =>
+        path is not null && path.StartsWith(NamePrefix, StringComparison.Ordinal) ? path[NamePrefix.Length..] : null;
+
     /// <inheritdoc cref="IVariableSvgPath.SVGPath"/>
     public string? SVGPath
     {

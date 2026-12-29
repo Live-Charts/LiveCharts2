@@ -21,6 +21,7 @@
 // SOFTWARE.
 
 using System.Text.Json;
+using LiveChartsCore.Defaults;
 using LiveChartsCore.DrawCommands;
 using LiveChartsCore.DrawCommands.Drawing.Geometries;
 using LiveChartsCore.DrawCommands.Painting;
@@ -61,7 +62,7 @@ namespace LiveChartsCore.Json;
 [JsonType(typeof(HeatSeries<object, ColoredRectangleGeometry, LabelGeometry>), "heat")]
 [JsonType(typeof(PieSeries<object, DoughnutGeometry, LabelGeometry>), "pie")]
 [JsonType(typeof(TreemapSeries<object, RoundedRectangleGeometry, LabelGeometry>), "treemap")]
-[JsonType(typeof(SankeySeries<Defaults.SankeyNode, ColoredRoundedRectangleGeometry, LabelGeometry>), "sankey")]
+[JsonType(typeof(SankeySeries<SankeyNode, ColoredRoundedRectangleGeometry, LabelGeometry>), "sankey")]
 [JsonType(typeof(HeatLandSeries), "heatLand")]
 [JsonType(typeof(HeatLand))]
 
@@ -78,6 +79,22 @@ namespace LiveChartsCore.Json;
 [JsonType(typeof(NeedleVisual), "needle")]
 [JsonType(typeof(AngularTicksVisual), "angularTicks")]
 
+[JsonType(typeof(ObservableValue))]
+[JsonType(typeof(ObservablePoint))]
+[JsonType(typeof(WeightedPoint))]
+[JsonType(typeof(DateTimePoint))]
+[JsonType(typeof(TimeSpanPoint))]
+[JsonType(typeof(FinancialPoint))]
+[JsonType(typeof(FinancialPointI))]
+[JsonType(typeof(ErrorValue))]
+[JsonType(typeof(ErrorPoint))]
+[JsonType(typeof(ErrorDateTimePoint))]
+[JsonType(typeof(BoxValue))]
+[JsonType(typeof(ObservablePolarPoint))]
+[JsonType(typeof(RangeValue))]
+[JsonType(typeof(TreemapNode))]
+[JsonType(typeof(SankeyNode))]
+
 [JsonType(typeof(SolidColorPaint), "solid")]
 [JsonType(typeof(LinearGradientPaint))]
 [JsonType(typeof(RadialGradientPaint))]
@@ -86,9 +103,15 @@ internal static partial class JsonTypes
     /// <summary>Sets a property, false when the type does not have it.</summary>
     public delegate bool Setter(object target, string name, JsonElement value, JsonReader reader);
 
+    /// <summary>Gets a property, false when the type does not have it, or when its values can not be written in a JSON.</summary>
+    public delegate bool Getter(object target, string name, out object? value);
+
+    /// <summary>The methods that set and get the properties of a type.</summary>
+    public sealed record Accessors(Setter Set, Getter Get);
+
     private static readonly Dictionary<string, Func<object>> s_names = [];
     private static readonly Dictionary<Type, Func<object>> s_types = [];
-    private static readonly Dictionary<Type, Setter> s_setters = [];
+    private static readonly Dictionary<Type, Accessors> s_accessors = [];
 
     static JsonTypes() => AddAll();
 
@@ -98,14 +121,14 @@ internal static partial class JsonTypes
     /// <summary>A new object for a class that does not need a "type", as the lands of a map.</summary>
     public static object? Create(Type type) => s_types.TryGetValue(type, out var create) ? create() : null;
 
-    /// <summary>The method that sets the properties of an object.</summary>
-    public static Setter GetSetter(object target) => s_setters[target.GetType()];
+    /// <summary>The methods that set and get the properties of an object, null when its type is not in the list.</summary>
+    public static Accessors? Find(object target) => s_accessors.TryGetValue(target.GetType(), out var accessors) ? accessors : null;
 
-    private static void Add(string? name, Type type, Func<object>? create, Setter setter)
+    private static void Add(string? name, Type type, Func<object>? create, Setter set, Getter get)
     {
         if (create is not null && name is not null) s_names.Add(name, create);
         if (create is not null && name is null) s_types.Add(type, create);
-        s_setters.Add(type, setter);
+        s_accessors.Add(type, new(set, get));
     }
 
     // written by LiveChartsJsonGenerator

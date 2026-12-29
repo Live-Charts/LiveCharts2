@@ -29,8 +29,12 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace LiveChartsJsonGenerator;
 
 /// <summary>
-/// For each type in a [JsonType] attribute, writes a method that sets its properties by their name in the JSON:
-/// <code>case "lineSmoothness": o.LineSmoothness = r.ReadDouble(v); return true;</code>
+/// For each type in a [JsonType] attribute, writes a method that sets its properties by their name in the JSON, and other that
+/// gets them:
+/// <code>
+/// case "lineSmoothness": o.LineSmoothness = r.ReadDouble(v); return true;
+/// case "lineSmoothness": value = o.LineSmoothness; return true;
+/// </code>
 /// Then nothing is found with reflection, and a new property of LiveCharts is in the JSON without more code.
 /// </summary>
 /// <remarks>
@@ -59,7 +63,7 @@ public class JsonTypesGenerator : IIncrementalGenerator
     private static string Write(IEnumerable<AttributeData> attributes, Compilation compilation)
     {
         var readers = GetReaders(compilation);
-        var setters = new Dictionary<ISymbol, string>(SymbolEqualityComparer.Default);
+        var names = new Dictionary<ISymbol, string>(SymbolEqualityComparer.Default);
         var types = new StringBuilder();
         var methods = new StringBuilder();
 
@@ -72,7 +76,7 @@ public class JsonTypesGenerator : IIncrementalGenerator
                 .Any(c => c.DeclaredAccessibility == Accessibility.Public && c.Parameters.Length == 0);
             var create = canCreate ? $"static () => new {type.ToDisplayString(s_format)}()" : "null";
 
-            _ = types.AppendLine($"        Add({name}, typeof({type.ToDisplayString(s_format)}), {create}, {GetSetter(type, readers, setters, methods)});");
+            _ = types.AppendLine($"        Add({name}, typeof({type.ToDisplayString(s_format)}), {create}, {GetAccessors(type, readers, names, methods)});");
         }
 
         return $$"""
@@ -104,18 +108,25 @@ public class JsonTypesGenerator : IIncrementalGenerator
         return readers;
     }
 
-    /// <summary>The name of the method that sets the properties of a type, it is written once.</summary>
-    private static string GetSetter(
-        INamedTypeSymbol type, Dictionary<ISymbol, string> readers, Dictionary<ISymbol, string> setters, StringBuilder methods)
+    /// <summary>The names of the methods that set and get the properties of a type, "Set1_Axis, Get1_Axis", they are written once.</summary>
+    private static string GetAccessors(
+        INamedTypeSymbol type, Dictionary<ISymbol, string> readers, Dictionary<ISymbol, string> names, StringBuilder methods)
     {
-        if (setters.TryGetValue(type, out var name)) return name;
+        if (names.TryGetValue(type, out var name)) return $"Set{name}, Get{name}";
 
-        name = $"Set{setters.Count}_{type.Name}";
-        setters[type] = name;
+        name = $"{names.Count}_{type.Name}";
+        names[type] = name;
 
-        var hasBase = type.BaseType is { SpecialType: not SpecialType.System_Object };
-        var other = hasBase ? $"{GetSetter(type.BaseType!, readers, setters, methods)}(target, name, v, r)" : "false";
-        var cases = new StringBuilder();
+        var baseName = string.Empty;
+
+        if (type.BaseType is { SpecialType: not SpecialType.System_Object } baseType)
+        {
+            _ = GetAccessors(baseType, readers, names, methods);
+            baseName = names[baseType];
+        }
+
+        var setters = new StringBuilder();
+        var getters = new StringBuilder();
 
         foreach (var property in type.GetMembers().OfType<IPropertySymbol>())
         {
@@ -126,26 +137,39 @@ public class JsonTypesGenerator : IIncrementalGenerator
             var key = ToCamelCase(property.Name);
             var value = GetValue(property.Type, key, readers);
 
-            _ = value is null
-                ? cases.AppendLine($"            case \"{key}\": throw r.NotInJson(name, \"{property.Type.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat)}\");")
-                : cases.AppendLine($"            case \"{key}\": o.{property.Name} = {value}; return true;");
+            if (value is null)
+            {
+                _ = setters.AppendLine($"            case \"{key}\": throw r.NotInJson(name, \"{property.Type.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat)}\");");
+                continue;
+            }
+
+            _ = setters.AppendLine($"            case \"{key}\": o.{property.Name} = {value}; return true;");
+            if (property.GetMethod is { DeclaredAccessibility: Accessibility.Public })
+                _ = getters.AppendLine($"            case \"{key}\": value = o.{property.Name}; return true;");
         }
 
-        _ = methods.AppendLine();
-        _ = methods.AppendLine($"    private static bool {name}(object target, string name, global::System.Text.Json.JsonElement v, JsonReader r)");
-        _ = methods.AppendLine("    {");
-        if (cases.Length > 0)
+        Write("Set", "global::System.Text.Json.JsonElement v, JsonReader r", setters, "v, r", string.Empty);
+        Write("Get", "out object? value", getters, "out value", "        value = null;\n");
+
+        return $"Set{name}, Get{name}";
+
+        void Write(string method, string parameters, StringBuilder cases, string arguments, string end)
         {
-            _ = methods.AppendLine($"        var o = ({type.ToDisplayString(s_format)})target;");
-            _ = methods.AppendLine("        switch (name)");
-            _ = methods.AppendLine("        {");
-            _ = methods.Append(cases);
-            _ = methods.AppendLine("        }");
+            _ = methods.AppendLine();
+            _ = methods.AppendLine($"    private static bool {method}{name}(object target, string name, {parameters})");
+            _ = methods.AppendLine("    {");
+            if (cases.Length > 0)
+            {
+                _ = methods.AppendLine($"        var o = ({type.ToDisplayString(s_format)})target;");
+                _ = methods.AppendLine("        switch (name)");
+                _ = methods.AppendLine("        {");
+                _ = methods.Append(cases);
+                _ = methods.AppendLine("        }");
+            }
+            if (baseName.Length == 0) _ = methods.Append(end);
+            _ = methods.AppendLine($"        return {(baseName.Length == 0 ? "false" : $"{method}{baseName}(target, name, {arguments})")};");
+            _ = methods.AppendLine("    }");
         }
-        _ = methods.AppendLine($"        return {other};");
-        _ = methods.AppendLine("    }");
-
-        return name;
     }
 
     /// <summary>The code that reads a value, null when the type has no JSON (a function, for example).</summary>
