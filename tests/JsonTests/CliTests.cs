@@ -132,6 +132,60 @@ public class CliTests
         }
     }
 
+    /// <summary>
+    /// Open Sans does not have the Thai letters, the machines of the tests have a font with them. The Latin letters are always
+    /// the ones of Open Sans, the other font can also have them.
+    /// </summary>
+    [TestMethod]
+    [DataRow(false, "Sales\u0e01\u0e02", "Sales", "\u0e01\u0e02")]
+    [DataRow(false, "\u0e01\u0e02Sales", "\u0e01\u0e02", "Sales")]
+    [DataRow(true, "Sales\u0e01\u0e02", "\u0e01\u0e02", "Sales")] // from right to left, the first part is at the right
+    public void ATextWithTwoAlphabets(bool isRightToLeft, string text, string left, string right)
+    {
+        var texts = new LiveChartsCore.Cli.ToolTexts();
+
+        CollectionAssert.AreEqual(Draw(left, right), Draw(text));
+        Assert.AreEqual(texts.GetAdvances("Open Sans", 400, 0, "Sales").Sum(), GetWidthOfTheLatinLetters());
+        Assert.IsEmpty(texts.Missing);
+
+        SKColor[] Draw(params string[] parts)
+        {
+            using var bitmap = new SKBitmap(300, 80);
+            using var canvas = new SKCanvas(bitmap);
+            using var paint = new SKPaint { Color = SKColors.Black, IsAntialias = true };
+            using var font = texts.GetFont("Open Sans", 400, 0, 40);
+            var x = 0f;
+
+            foreach (var part in parts) x += texts.Draw(canvas, part, new(x, 60), font, isRightToLeft, paint);
+
+            return bitmap.Pixels;
+        }
+
+        int GetWidthOfTheLatinLetters()
+        {
+            var advances = texts.GetAdvances("Open Sans", 400, 0, text);
+            Assert.HasCount(text.Length, advances);
+            return advances.Skip(text.IndexOf('S')).Take(5).Sum();
+        }
+    }
+
+    /// <summary>The fonts of the option go before the ones of the machine.</summary>
+    [TestMethod]
+    public void AFontOfTheOption()
+    {
+        var bytes = new MemoryStream();
+        using (var stream = typeof(LiveChartsCore.Cli.ToolTexts).Assembly.GetManifestResourceStream("OpenSans-BoldItalic")!) stream.CopyTo(bytes);
+        File.WriteAllBytes(Path.Combine(_folder, "a.ttf"), bytes.ToArray());
+
+        var fonts = new LiveChartsCore.Cli.FontLibrary();
+        fonts.Add(_folder);
+
+        // it is the only font of the family in the option, a machine with Open Sans has a nearer one
+        var font = fonts.Find("open sans", 400, 0)!;
+        Assert.IsTrue(font.IsBold && font.IsItalic);
+        Assert.AreEqual("Open Sans", fonts.FindFamily('a'));
+    }
+
     [TestMethod]
     [DataRow("draw is not", "draw")]
     [DataRow("the file of the chart is missing", "render")]
