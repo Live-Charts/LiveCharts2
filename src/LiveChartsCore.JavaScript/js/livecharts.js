@@ -3,7 +3,7 @@ import { open } from './LiveCharts.mjs';
 import { getCulture } from './cultures.js';
 import { fromJson, toJson } from './dates.js';
 import { Functions } from './functions.js';
-import { ChartObjects, toNumber } from './objects.js';
+import { ChartObjects, getId, toNumber } from './objects.js';
 import { Texts } from './texts.js';
 import { View } from './view.js';
 
@@ -13,7 +13,8 @@ const charts = new Map(); // number -> { objects, view }
 const functions = new Functions((number, isLoading) => charts.get(number)?.objects ?? (isLoading ? loadingObjects : null));
 const loadingObjects = new ChartObjects(null, 0, null, functions); // a mapping is called while the chart loads
 
-let wasm = null;
+let wasm = null; // a promise, the first chart opens it
+let opened = null;
 let lastError = null;
 
 /** Opens the .wasm, one for all the charts of the page. */
@@ -34,7 +35,7 @@ function openWasm() {
     callEasing: functions.callEasing
   };
 
-  return open({ modules: { livecharts: page } }).then(withErrors);
+  return open({ modules: { livecharts: page } }).then(module => opened = withErrors(module));
 }
 
 // an error of C# can not carry its message, so C# writes it before
@@ -53,6 +54,14 @@ function withErrors(module) {
   }
   return calls;
 }
+
+/** SharedAxes.cs */
+export const SharedAxes = {
+  set(...axes) {
+    const numbers = axes.map(getId); // there are charts, so the .wasm is open
+    opened.SetSharedAxes(numbers);
+  }
+};
 
 export class JsonChart {
   #number;

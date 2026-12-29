@@ -18,7 +18,9 @@ export class ChartObjects {
 
   /** An object of the chart: an axis, a series, a visual... */
   getElement(id, methods = {}) {
-    return id === 0 ? null : new Proxy(new ChartElement(), {
+    if (id === 0) return null;
+
+    const element = new Proxy(new ChartElement(), {
       get: (target, name) =>
         Object.hasOwn(methods, name) ? methods[name]
           : isOfLanguage(target, name) ? target[name]
@@ -29,6 +31,9 @@ export class ChartObjects {
         return true;
       }
     });
+
+    ids.set(element, id);
+    return element;
   }
 
   /** Reads a property, or an item of its list, see Charts.Read. */
@@ -159,6 +164,14 @@ class ChartPoint {
 }
 
 class ChartElement { }
+
+const ids = new WeakMap(); // the number of each element
+
+/** Gets the number of an object of a chart. */
+export function getId(element) {
+  if (!ids.has(element)) throw new TypeError('it is not an object of a chart');
+  return ids.get(element);
+}
 
 class ChartList { }
 

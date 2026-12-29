@@ -47,6 +47,11 @@ export class JsonChart {
   unload(): void;
 }
 
+/** Axes that have always the same limits, they can be in different charts: SharedAxes.set(a.get('x'), b.get('x')). */
+export const SharedAxes: {
+  set(...axes: ChartElement[]): void;
+};
+
 export interface Operation {
   op: 'get' | 'set' | 'add' | 'insert' | 'removeAt' | 'clear';
   /** The "id" of an object, the chart when it is missing. */

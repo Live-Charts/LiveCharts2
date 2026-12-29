@@ -243,6 +243,17 @@ public static partial class Charts
             return (double[])[pixels.X, pixels.Y];
         });
 
+    /// <summary>Shares some axes, they can be in different charts, see <see cref="SharedAxes.Set"/>.</summary>
+    /// <param name="axes">The numbers of the axes.</param>
+    [JSExport]
+    public static void SetSharedAxes(int[] axes) =>
+        Try(() =>
+        {
+            SharedAxes.Set(Array.ConvertAll(axes, axis =>
+                Objects.Get(axis) as ICartesianAxis ?? throw new ArgumentException("it is not an axis of a cartesian chart")));
+            return true;
+        });
+
     /// <summary>Turns a globe, see <see cref="GeoMapChart.RotateTo"/>.</summary>
     [JSExport]
     public static void RotateTo(int chart, double longitude, double latitude, int durationMs) =>
