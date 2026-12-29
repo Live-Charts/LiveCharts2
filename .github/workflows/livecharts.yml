@@ -215,6 +215,18 @@ jobs:
       - name: Run JavaScript tests
         run: dotnet run --project tests/JavaScriptTests/JavaScriptTests.csproj -c Debug --report-trx
 
+      # Chrome is already in the image of the runner
+      - name: Run painter tests
+        run: dotnet run --project tests/JavaScriptPainterTests/JavaScriptPainterTests.csproj -c Debug --report-trx
+
+      - name: Upload the images that are not the same
+        if: failure()
+        uses: actions/upload-artifact@v6.0.0
+        with:
+          name: javascript-painter-images
+          path: tests/JavaScriptPainterTests/bin/Debug/net8.0/DifferentImages
+          if-no-files-found: ignore
+
       - name: Upload the .wasm
         uses: actions/upload-artifact@v6.0.0
         with:
