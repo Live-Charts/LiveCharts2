@@ -20,15 +20,13 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-using LiveChartsCore.Kernel;
-using LiveChartsCore.Kernel.Sketches;
+namespace LiveChartsCore.DrawCommands.Drawing;
 
-namespace LiveChartsCore.DrawCommands;
-
-// A theme must give a tooltip to the charts, and a tooltip needs texts, that the format does not have yet.
-internal sealed class EmptyTooltip : IChartTooltip
-{
-    public void Show(IEnumerable<ChartPoint> foundPoints, Chart chart) { }
-
-    public void Hide(Chart chart) { }
-}
+/// <summary>
+/// The heights of a font, all of them are positive.
+/// </summary>
+/// <param name="Ascent">Over the baseline.</param>
+/// <param name="Descent">Under the baseline.</param>
+/// <param name="Leading">Between two lines.</param>
+/// <param name="CapHeight">The height of a capital letter.</param>
+public readonly record struct FontMetrics(float Ascent, float Descent, float Leading, float CapHeight);

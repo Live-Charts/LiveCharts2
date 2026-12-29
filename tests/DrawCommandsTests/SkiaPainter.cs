@@ -1,3 +1,4 @@
+using System.Text;
 using LiveChartsCore.DrawCommands.Drawing;
 using SkiaSharp;
 
@@ -93,6 +94,12 @@ public sealed class SkiaPainter : IDisposable
                     _resources[(int)reader.Next()] = GetPath(reader.Next((int)reader.Next()));
                     break;
 
+                case DrawCommand.Font:
+                    var (fontId, weight, slant, size) = ((int)reader.Next(), (int)reader.Next(), (int)reader.Next(), reader.Next());
+                    var family = string.Concat(reader.Next((int)reader.Next()).ToArray().Select(x => (char)x));
+                    _resources[fontId] = SkiaTexts.GetFont(family, weight, slant, size);
+                    break;
+
                 case DrawCommand.Paint:
                     _paint.Style = reader.Next() == 1 ? SKPaintStyle.Stroke : SKPaintStyle.Fill;
                     _paint.Color = reader.NextColor();
@@ -150,6 +157,18 @@ public sealed class SkiaPainter : IDisposable
                     }
                     break;
 
+                case DrawCommand.Text:
+                    var font = GetResource<SKFont>(reader.Next())!;
+                    var (position, isRightToLeft) = (reader.NextPoint(), reader.Next() == 1);
+                    var text = new StringBuilder();
+                    for (var i = (int)reader.Next(); i > 0; i--)
+                    {
+                        _ = text.Append(new Rune((int)reader.Next()));
+                        _ = reader.Next(); // its width, HarfBuzz places the characters here
+                    }
+                    SkiaTexts.Draw(canvas, text.ToString(), position, font, isRightToLeft, _paint);
+                    break;
+
                 default:
                     throw new NotSupportedException($"Unknown command {command}.");
             }
@@ -180,6 +199,7 @@ public sealed class SkiaPainter : IDisposable
                 case PathCommand.LineTo: path.LineTo(reader.NextPoint()); break;
                 case PathCommand.QuadTo: path.QuadTo(reader.NextPoint(), reader.NextPoint()); break;
                 case PathCommand.CubicTo: path.CubicTo(reader.NextPoint(), reader.NextPoint(), reader.NextPoint()); break;
+                case PathCommand.Arc: path.ArcTo(reader.NextRectangle(), reader.Next(), reader.Next(), false); break;
                 case PathCommand.Close: path.Close(); break;
                 default: throw new NotSupportedException($"Unknown step {step}.");
             }

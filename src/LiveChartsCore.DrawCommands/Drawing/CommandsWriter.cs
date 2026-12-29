@@ -40,6 +40,7 @@ public sealed class CommandsWriter
     // what this frame already defined
     private readonly Dictionary<object, int> _ids = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<CommandsPath, (int Id, int Version)> _paths = [];
+    private readonly Dictionary<LabelFont, int> _fonts = [];
     private readonly Stack<(Matrix3x2 Transform, LvcRectangle Clip)> _saved = [];
     private Matrix3x2 _transform;
     private LvcRectangle _clip;
@@ -62,6 +63,7 @@ public sealed class CommandsWriter
         Count = 0;
         _ids.Clear();
         _paths.Clear();
+        _fonts.Clear();
         _saved.Clear();
         _transform = Matrix3x2.Identity;
         _clip = new(new(0, 0), new(width, height));
@@ -220,6 +222,10 @@ public sealed class CommandsWriter
     public void CubicTo(float x1, float y1, float x2, float y2, float x, float y) =>
         Write(PathCommand.CubicTo, x1, y1, x2, y2, x, y);
 
+    /// <summary>Adds an arc of an ellipse to the path, the angles are in degrees.</summary>
+    public void Arc(float x, float y, float width, float height, float startAngle, float sweepAngle) =>
+        Write(PathCommand.Arc, x, y, x + width, y + height, startAngle, sweepAngle);
+
     /// <summary>Closes the shape of the path.</summary>
     public void Close() => Write(PathCommand.Close);
 
@@ -239,6 +245,32 @@ public sealed class CommandsWriter
     /// <param name="y">The movement in y.</param>
     public void DrawPath(CommandsPath path, float scaleX = 1, float scaleY = 1, float x = 0, float y = 0) =>
         Write(DrawCommand.DrawPath, GetId(path), scaleX, scaleY, x, y);
+
+    /// <summary>Draws a word, or a text in one line.</summary>
+    /// <param name="text">The text.</param>
+    /// <param name="x">The x coordinate of the left side.</param>
+    /// <param name="y">The y coordinate of the baseline.</param>
+    /// <param name="font">The font.</param>
+    /// <param name="advances">The width of each character, see <see cref="ITextMeasurer.GetAdvances"/>.</param>
+    /// <param name="isRightToLeft">Whether the text is written from right to left.</param>
+    public void Text(string text, float x, float y, in LabelFont font, int[] advances, bool isRightToLeft = false)
+    {
+        var fontId = GetId(font);
+        Write(DrawCommand.Text, fontId, x, y, isRightToLeft ? 1 : 0, advances.Length);
+
+        var scale = font.Size / LabelFont.AdvancesSize;
+        var i = 0;
+        foreach (var rune in text.EnumerateRunes()) Write(rune.Value, advances[i++] * scale);
+    }
+
+    private int GetId(in LabelFont font)
+    {
+        if (_fonts.TryGetValue(font, out var id)) return id;
+
+        Write(DrawCommand.Font, _nextId, font.Weight, font.Slant, font.Size, font.Family.Length);
+        foreach (var character in font.Family) Write(character);
+        return _fonts[font] = _nextId++;
+    }
 
     private int GetId(CommandsPath path)
     {

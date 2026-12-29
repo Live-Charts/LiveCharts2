@@ -78,6 +78,12 @@ public enum DrawCommand
     Path = 16,
 
     /// <summary>
+    /// Defines a font: id, weight (400 is normal, 700 is bold), 1 for italic, size, count of characters of its family, and the
+    /// characters.
+    /// </summary>
+    Font = 17,
+
+    /// <summary>
     /// The paint of the next shapes, written only when it changes: 1 for the outline or 0 to fill, r, g, b, a, thickness of
     /// the outline, <see cref="Painting.StrokeCap"/>, <see cref="Painting.StrokeJoin"/>, miter limit, 1 for smooth edges, and the ids of its
     /// gradient, its filter and its dashes, -1 when it has none. A gradient replaces the color, it only uses its alpha.
@@ -103,4 +109,11 @@ public enum DrawCommand
     /// Draws a path: id, scale in x, scale in y, x, y. The path is scaled and then moved, its outline keeps its thickness.
     /// </summary>
     DrawPath = 55,
+
+    /// <summary>
+    /// Draws a word, or a text in one line: id of the font, x of its left side, y of its baseline, 1 when it is written from
+    /// right to left, count of characters, and for each one: the character (a unicode code point), and its width.
+    /// A painter that finds the place of the characters by itself does not need the widths.
+    /// </summary>
+    Text = 56,
 }

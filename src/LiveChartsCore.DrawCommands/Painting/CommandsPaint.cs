@@ -42,6 +42,15 @@ public abstract partial class CommandsPaint(float strokeThickness = 1f, float st
     /// <summary>Gets or sets the corners of the lines.</summary>
     public StrokeJoin StrokeJoin { get; set; }
 
+    /// <summary>Gets or sets the font of the labels, null for the default one.</summary>
+    public string? FontFamily { get; set; }
+
+    /// <summary>Gets or sets the weight of the font, 400 is normal and 700 is bold.</summary>
+    public int FontWeight { get; set; } = 400;
+
+    /// <summary>Gets or sets the slant of the font, 0 is normal and 1 is italic.</summary>
+    public int FontSlant { get; set; }
+
     /// <summary>Gets or sets the dashes, or other effect of the outline.</summary>
     [MotionProperty]
     public partial PathEffect? PathEffect { get; set; }
@@ -66,6 +75,9 @@ public abstract partial class CommandsPaint(float strokeThickness = 1f, float st
         other.StrokeJoin = StrokeJoin;
         other.StrokeThickness = StrokeThickness;
         other.StrokeMiter = StrokeMiter;
+        other.FontFamily = FontFamily;
+        other.FontWeight = FontWeight;
+        other.FontSlant = FontSlant;
         other.PathEffect = PathEffect;
         other.ImageFilter = ImageFilter;
     }

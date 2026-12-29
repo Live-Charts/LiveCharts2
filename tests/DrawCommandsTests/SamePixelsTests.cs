@@ -35,6 +35,7 @@ public class SamePixelsTests
         ((dynamic)skia).Width = Width;
         ((dynamic)skia).Height = Height;
         commands.Resize(Width, Height);
+        commands.Load();
 
         // the charts of SkiaSharp are images here, without this they start at the end of the animation
         foreach (var chart in new[] { skia, commands })
@@ -42,12 +43,22 @@ public class SamePixelsTests
             chart.AnimationsSpeed = TimeSpan.FromMilliseconds(1000);
             chart.EasingFunction = EasingFunctions.QuadraticOut;
             chart.CoreCanvas.DisableAnimations = false;
+
+            if (type != nameof(Commands.Tooltips)) continue;
+            chart.CoreChart._isPointerIn = true;
+            chart.CoreChart._isToolTipOpen = true;
+            chart.CoreChart._pointerPosition = new(Width / 2, Height / 2);
         }
 
-        // each backend reads the SVG paths with its own code, the last decimals of a position are not always the same, and
-        // that changes the smooth edge of some of the 240,000 pixels.
-        var allowed = method is nameof(Commands.ShapesAndPaints.Shapes) or nameof(Commands.ShapesAndPaints.Svg) ? 500 : 0;
+        // each backend reads the SVG paths and rotates the shapes with its own code, the last decimals of a position are not
+        // always the same, and that changes the smooth edge of some of the 240,000 pixels.
+        var allowed = method is
+            nameof(Commands.ShapesAndPaints.Shapes) or
+            nameof(Commands.ShapesAndPaints.Svg) or
+            nameof(Commands.ColumnCharts.TransformsAndErrors) ? 500 : 0;
 
+        var color = skia.CoreChart.GetTheme().VirtualBackroundColor;
+        var background = new SKColor(color.R, color.G, color.B, color.A);
         var writer = new CommandsWriter();
         using var painter = new SkiaPainter();
         SKColor[]? first = null, last = null;
@@ -66,7 +77,7 @@ public class SamePixelsTests
                 }
 
                 var expected = Draw(canvas => skia.CoreCanvas.DrawFrame(
-                    new SkiaSharpDrawingContext(skia.CoreCanvas, canvas, SKColors.White)));
+                    new SkiaSharpDrawingContext(skia.CoreCanvas, canvas, background)));
 
                 Assert.IsTrue(commands.DrawFrame(writer), $"there is a frame at {time} ms");
                 var actual = Draw(canvas => painter.Paint(canvas, writer.Frame));
