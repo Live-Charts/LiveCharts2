@@ -37,7 +37,7 @@ namespace LiveChartsCore.Json;
 internal sealed partial class JsonReader
 {
     private readonly JsonElement _root;
-    private readonly IReadOnlyDictionary<string, Delegate>? _functions;
+    private readonly Func<JsonReader, string, Type, Delegate?>? _findFunction;
     private readonly Dictionary<string, JsonElement> _defaults = [];
 
     // where the reader is, for the errors: the name of a property, or a position in a list
@@ -46,10 +46,10 @@ internal sealed partial class JsonReader
     /// <summary>
     /// Initializes a new instance of the <see cref="JsonReader"/> class.
     /// </summary>
-    public JsonReader(JsonElement root, IReadOnlyDictionary<string, Delegate>? functions = null)
+    public JsonReader(JsonElement root, Func<JsonReader, string, Type, Delegate?>? findFunction = null)
     {
         _root = root;
-        _functions = functions;
+        _findFunction = findFunction;
     }
 
     public static bool IsNull(JsonElement v) => v.ValueKind == JsonValueKind.Null;
@@ -295,6 +295,7 @@ internal sealed partial class JsonReader
     /// <summary>A property that must be there.</summary>
     private T Read<T>(JsonElement v, string name, Func<JsonElement, T> read)
     {
+        if (v.ValueKind != JsonValueKind.Object) throw NotA("an object", v);
         if (!v.TryGetProperty(name, out var value)) throw Error($"it needs \"{name}\"");
 
         _path.Add((name, 0));
@@ -364,6 +365,33 @@ internal sealed partial class JsonReader
     /// <summary>An ISO 8601 date. A chart has no time zones, it shows the hour that is written.</summary>
     internal static bool TryParseDate(string text, out DateTime date) =>
         DateTime.TryParseExact(
-            text, ["yyyy-MM-dd", "yyyy-MM-ddTHH:mm", "yyyy-MM-ddTHH:mm:ss", "yyyy-MM-ddTHH:mm:ss.FFFFFFF"],
+            IsMarked(text) ? text[1..] : text, ["yyyy-MM-dd", "yyyy-MM-ddTHH:mm", "yyyy-MM-ddTHH:mm:ss", "yyyy-MM-ddTHH:mm:ss.FFFFFFF"],
             CultureInfo.InvariantCulture, DateTimeStyles.None, out date);
+
+    /// <summary>
+    /// A language with its own dates writes "@2026-01-31T18:30:00", to know which texts of an object of the user are dates when it
+    /// reads them again.
+    /// </summary>
+    internal static bool IsMarked(string text) => text is ['@', >= '0' and <= '9', ..];
+
+    /// <summary>
+    /// Runs something that is not part of what is being read: a function that LiveCharts calls while it reads can use the chart.
+    /// </summary>
+    private T Apart<T>(Func<T> action)
+    {
+        var (scope, path) = (_scope, _path.ToArray());
+        _scope = null;
+        _path.Clear();
+
+        try
+        {
+            return action();
+        }
+        finally
+        {
+            _scope = scope;
+            _path.Clear();
+            _path.AddRange(path);
+        }
+    }
 }

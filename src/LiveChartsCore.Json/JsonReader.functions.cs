@@ -47,9 +47,7 @@ internal sealed partial class JsonReader
         if (v.ValueKind == JsonValueKind.String && v.GetString() is not ['@', ..] and { } text && ReadText(text, typeof(T)) is T write)
             return write;
 
-        var name = ReadFunctionName(v);
-
-        return Find(name, typeof(T)) as T ?? throw NotThisFunction(name, typeof(T));
+        return Find<T>(ReadFunctionName(v));
     }
 
     /// <summary>The name of an easing of LiveCharts, "bounceOut", or a function.</summary>
@@ -105,6 +103,7 @@ internal sealed partial class JsonReader
         // LiveCharts does not map a null, it is a gap
         return Find(name, typeof(Func<SpecModel, int, Coordinate>)) switch
         {
+            Func<object?, int, Coordinate> x => x,
             Func<SpecModel, int, Coordinate> x => (model, index) => x((SpecModel)model!, index),
             Func<double, int, Coordinate> x => (model, index) => x((double)model!, index),
             _ => throw Error($"the function \"@{name}\" must be a Func<SpecModel, int, Coordinate>, or a Func<double, int, Coordinate> for numbers")
@@ -196,13 +195,18 @@ internal sealed partial class JsonReader
             ? text[1..]
             : throw NotA("the name of a function (\"@myFunction\")", v);
 
-    private Delegate Find(string name, Type expected) =>
-        _functions is not null && _functions.TryGetValue(name, out var function)
-            ? function
-            : throw Error($"there is no \"{name}\" in the functions of the chart, it is a {Describe(expected)}");
+    private T Find<T>(string name)
+        where T : Delegate
+    {
+        var function = Find(name, typeof(T));
 
-    private JsonChartException NotThisFunction(string name, Type expected) =>
-        Error($"the function \"@{name}\" is a {Describe(_functions![name].GetType())}, and it must be a {Describe(expected)}");
+        return function as T ??
+            throw Error($"the function \"@{name}\" is a {Describe(function.GetType())}, and it must be a {Describe(typeof(T))}");
+    }
+
+    private Delegate Find(string name, Type expected) =>
+        _findFunction?.Invoke(this, name, expected) ??
+        throw Error($"there is no \"{name}\" in the functions of the chart, it is a {Describe(expected)}");
 
     /// <summary>A type as it is written in C#: Func{double, string}.</summary>
     private static string Describe(Type type)

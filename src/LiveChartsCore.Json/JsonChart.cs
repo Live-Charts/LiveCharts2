@@ -21,7 +21,9 @@
 // SOFTWARE.
 
 using System.Text.Json;
+using LiveChartsCore.Drawing;
 using LiveChartsCore.DrawCommands;
+using LiveChartsCore.Kernel;
 using LiveChartsCore.Kernel.Sketches;
 using LiveChartsGeneratedCode;
 
@@ -71,8 +73,14 @@ public sealed class JsonChart
     /// <exception cref="JsonChartException">The JSON does not describe a chart, for example it has an unknown name.</exception>
     public static JsonChart Load(string json, IReadOnlyDictionary<string, Delegate>? functions = null)
     {
+        return Load(json, (_, name, _) => functions?.GetValueOrDefault(name));
+    }
+
+    /// <summary>Creates the chart of a JSON, a language that is not C# creates the delegate of the type that is needed.</summary>
+    internal static JsonChart Load(string json, Func<JsonReader, string, Type, Delegate?> findFunction)
+    {
         using var document = Parse(json);
-        return new(new JsonReader(document.RootElement, functions));
+        return new(new JsonReader(document.RootElement, findFunction));
     }
 
     /// <summary>
@@ -109,23 +117,53 @@ public sealed class JsonChart
     /// <param name="operations">The operation, or the operations, an operation with an error does nothing.</param>
     /// <returns>The value of the last "get", in JSON, null when there is none.</returns>
     /// <exception cref="JsonChartException">An operation is not valid, for example it has an unknown name.</exception>
-    public string? Apply(string operations)
+    public string? Apply(string operations) => Apply(operations, View);
+
+    /// <summary>The same, for an object of the chart: a "path" starts in it.</summary>
+    internal string? Apply(string operations, object target)
     {
         using var document = Parse(operations);
+        return Change(target, () => _reader.Apply(document.RootElement, target));
+    }
 
+    /// <summary>Sets a property of an object, the value is in JSON.</summary>
+    internal void Set(object target, string name, string value)
+    {
+        using var document = Parse(value);
+        _ = Change(target, () =>
+        {
+            _reader.Apply(target, name, document.RootElement);
+            return true;
+        });
+    }
+
+    private T Change<T>(object target, Func<T> change)
+    {
         lock (Sync)
         {
             try
             {
-                return _reader.Apply(document.RootElement);
+                return change();
             }
             finally
             {
-                // most of the objects tell the chart that they changed, but not all of them, a label for example; many
-                // updates together are only one
-                if (_reader.TakeChanges()) ((IChartView)View).CoreChart.Update();
+                if (_reader.TakeChanges()) Update(target);
             }
         }
+    }
+
+    /// <summary>Uses the reader of the chart while the chart can not change.</summary>
+    internal T Read<T>(Func<JsonReader, T> read)
+    {
+        lock (Sync) return read(_reader);
+    }
+
+    // most of the objects tell the chart that they changed, but not all of them, a label for example; many updates together
+    // are only one. The shape of a point is only drawn again, a measure would call the function that is changing it.
+    private void Update(object target)
+    {
+        if (target is Animatable and not IChartElement) View.CoreCanvas.Invalidate();
+        else ((IChartView)View).CoreChart.Update();
     }
 
     // the chart draws with this lock

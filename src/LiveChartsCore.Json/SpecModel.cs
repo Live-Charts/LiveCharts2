@@ -123,7 +123,9 @@ public sealed class SpecModel : IReadOnlyDictionary<string, object?>, IChartEnti
         switch (v.ValueKind)
         {
             case JsonValueKind.Number: return v.GetDouble();
-            case JsonValueKind.String: return v.GetString();
+            case JsonValueKind.String:
+                var text = v.GetString()!;
+                return JsonReader.IsMarked(text) && JsonReader.TryParseDate(text, out var date) ? date : text;
             case JsonValueKind.True: return true;
             case JsonValueKind.False: return false;
             case JsonValueKind.Object: return new SpecModel(v);
