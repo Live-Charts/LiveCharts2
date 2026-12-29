@@ -1,7 +1,7 @@
 <Project Sdk="MSTest.Sdk/4.0.2">
 
   <!--
-  Opens a page that uses the API of JavaScript, its tests are in Page/tests.js. It needs the .wasm, see
+  Opens a page that uses the API of JavaScript, its tests are in Page/tests.js, and other that opens the samples. It needs the .wasm, see
   src/LiveChartsCore.JavaScript, and Chrome, or the path of other browser in the variable LIVECHARTS_BROWSER.
   -->
   <PropertyGroup>

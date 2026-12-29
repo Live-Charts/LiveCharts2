@@ -20,7 +20,7 @@ public static class PainterPage
     {
         var images = new Dictionary<string, byte[]>();
 
-        var json = await Browser.Open((path, body) =>
+        var json = await Browser.Open("index.html", (path, body) =>
         {
             var name = path[(path.IndexOf('/') + 1)..];
 

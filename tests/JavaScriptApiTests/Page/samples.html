@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<style>
+  canvas { display: block; width: 600px; height: 400px }
+</style>
+<body>
+<script type="module">
+  // opens each sample and uses its controls, a sample without errors has an empty text
+  const errors = {};
+
+  try {
+    // the address of the folder in the repository, see SamplesTests.cs
+    const { getSamples, openSample } = await import('/samples/JavaScriptSample/site.js');
+
+    const base = document.createElement('base');
+    base.href = '/samples/JavaScriptSample/';
+    document.head.append(base);
+
+    const wait = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
+    const names = await getSamples();
+    for (const name of names) errors[name] = '';
+
+    // the errors of the functions and the timers, they also happen after a sample is closed; the stack has the file of the sample
+    const report = error => {
+      const text = `${error}\n${error?.stack}`;
+      errors[names.find(name => text.includes(`/samples/${name}.js`)) ?? 'error'] ||= text;
+    };
+    console.error = (...args) => report(args.find(arg => arg instanceof Error) ?? args.join(' '));
+    addEventListener('error', event => report(event.error));
+    addEventListener('unhandledrejection', event => report(event.reason));
+
+    const use = async name => {
+      const toolbar = document.createElement('div'), host = document.createElement('div');
+      document.body.append(toolbar, host);
+
+      try {
+        const sample = await openSample(name, host, toolbar);
+        await wait(500);
+
+        for (const canvas of host.querySelectorAll('canvas')) {
+          const { data } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+          if (new Set(new Uint32Array(data.buffer)).size < 3) throw new Error('the chart is empty');
+        }
+
+        for (const button of toolbar.querySelectorAll('button')) button.click();
+        for (const select of toolbar.querySelectorAll('select'))
+          for (const { value } of select.options) {
+            select.value = value;
+            select.onchange();
+          }
+        for (const slider of toolbar.querySelectorAll('input')) {
+          slider.value = slider.max;
+          slider.oninput();
+        }
+
+        const canvas = host.querySelector('canvas');
+        const { left, top } = canvas.getBoundingClientRect();
+        canvas.setPointerCapture = () => { }; // the pointer of a test does not exist
+        for (const type of ['pointermove', 'pointerdown', 'pointerup'])
+          canvas.dispatchEvent(new PointerEvent(type, { clientX: left + 300, clientY: top + 200, pointerId: 1, pointerType: 'mouse' }));
+
+        await wait(300);
+        sample.close();
+      } catch (error) {
+        errors[name] = `${error}\n${error.stack}`;
+      }
+
+      toolbar.remove();
+      host.remove();
+    };
+
+    const pending = [...names];
+    await Promise.all(Array.from({ length: 8 }, async () => {
+      while (pending.length > 0) await use(pending.shift());
+    }));
+
+    await wait(1000); // for the timers of the last ones
+  } catch (error) {
+    errors.error = `${error}\n${error.stack}`;
+  }
+
+  await fetch('/end', { method: 'POST', body: JSON.stringify(errors) });
+</script>

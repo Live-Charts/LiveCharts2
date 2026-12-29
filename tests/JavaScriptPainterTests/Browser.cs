@@ -18,10 +18,11 @@ internal static class Browser
         @"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
     ];
 
-    /// <summary>Opens the index.html of the folder Page.</summary>
+    /// <summary>Opens a page of the folder Page.</summary>
+    /// <param name="page">The name of the file.</param>
     /// <param name="respond">The response of an address with the content that the page sent, null when it is a file of the folder.</param>
     /// <returns>What the page sends to the address "end".</returns>
-    public static async Task<byte[]> Open(Func<string, byte[], byte[]?> respond)
+    public static async Task<byte[]> Open(string page, Func<string, byte[], byte[]?> respond)
     {
         var browser = Environment.GetEnvironmentVariable("LIVECHARTS_BROWSER") ?? s_paths.FirstOrDefault(File.Exists) ??
             throw new Exception("There is no Chrome, set the path of a browser in the variable LIVECHARTS_BROWSER");
@@ -33,7 +34,7 @@ internal static class Browser
 
         var profile = Directory.CreateTempSubdirectory("livecharts-browser").FullName;
         using var process = Process.Start(browser,
-            ["--headless=new", "--no-first-run", "--no-sandbox", $"--user-data-dir={profile}", $"{url}index.html"]);
+            ["--headless=new", "--no-first-run", "--no-sandbox", $"--user-data-dir={profile}", $"{url}{page}"]);
 
         try
         {
