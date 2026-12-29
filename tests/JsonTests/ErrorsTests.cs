@@ -30,7 +30,7 @@ public class ErrorsTests
     [DataRow("""{ "series": [{ "type": "line", "isVisible": 1 }] }""", "series[0].isVisible", "1 is not true or false")]
     [DataRow("""{ "series": [{ "type": "line", "name": 1 }] }""", "series[0].name", "1 is not a text")]
     [DataRow("""{ "series": [{ "type": "line", "animationsSpeed": "fast" }] }""", "series[0].animationsSpeed", "\"fast\" is not a time")]
-    [DataRow("""{ "series": [{ "type": "line", "dataLabelsFormatter": "x" }] }""", "series[0].dataLabelsFormatter", "can not be written in a JSON")]
+    [DataRow("""{ "series": [{ "type": "line", "dataLabelsFormatter": "x" }] }""", "series[0].dataLabelsFormatter", "\"x\" is not the name of a function")]
     [DataRow("""{ "series": [{ "type": "line", "geometry": "moon" }] }""", "series[0].geometry", "\"moon\" is not a geometry")]
     [DataRow("""{ "series": [{ "type": "line", "geometry": "star", "geometrySvg": "M0 0L1 1" }] }""", "series[0]", "not both")]
     [DataRow("""{ "series": [{ "type": "line", "geometrySvg": "what" }] }""", "series[0].geometrySvg", "\"what\" is not a SVG path")]
