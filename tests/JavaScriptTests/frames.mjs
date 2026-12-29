@@ -29,6 +29,11 @@ let error = null;
 const page = {
   requestFrame() { },
   setError(message) { error = message; },
+  // these charts have no functions
+  findFunction: () => 0,
+  call: () => null,
+  callMapping: () => null,
+  callEasing: (number, progress) => progress,
   // the same as TestTexts, in SameFramesTests.cs
   getDefaultFamily: () => 'Test',
   hasFamily: () => true,

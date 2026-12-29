@@ -23,7 +23,7 @@ public class SameImagesTests
     private static readonly string s_folder = Path.Combine(AppContext.BaseDirectory, "DifferentImages");
     private static readonly TextsWithAreas s_texts = new();
     private static readonly Dictionary<string, float[]> s_frames = [];
-    private static Browser.Result s_result = null!;
+    private static PainterPage.Result s_result = null!;
 
     // SkiaSharp uses one font for all the label, and it can have no latin letters. A browser finds a font for each letter.
     private const string OtherFont = "Texts.RightToLeft";
@@ -43,7 +43,7 @@ public class SameImagesTests
 
         foreach (var chart in Charts) s_frames[(string)chart[0]] = GetFrame((string)chart[0]);
 
-        s_result = await Browser.Paint(
+        s_result = await PainterPage.Paint(
             s_frames.ToDictionary(x => x.Key, x => MemoryMarshal.AsBytes(x.Value.AsSpan()).ToArray()),
             s_texts.DefaultFamily);
     }
@@ -98,11 +98,11 @@ public class SameImagesTests
     {
         var family = s_texts.DefaultFamily;
         var expected = s_texts.GetMetrics(family, weight, slant);
-        var width = s_texts.GetAdvances(family, weight, slant, Browser.Text).Sum();
+        var width = s_texts.GetAdvances(family, weight, slant, PainterPage.Text).Sum();
 
         var actual = s_result.Texts[$"{weight}-{slant}"];
 
-        Assert.HasCount(Browser.Text.EnumerateRunes().Count(), actual.Advances);
+        Assert.HasCount(PainterPage.Text.EnumerateRunes().Count(), actual.Advances);
         AssertIsClose(width, actual.Advances.Sum(), "width");
         AssertIsClose(expected.Ascent, actual.Metrics[0], "ascent");
         AssertIsClose(expected.Descent, actual.Metrics[1], "descent");

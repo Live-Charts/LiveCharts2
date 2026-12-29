@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<body>
+<script type="module">
+  const results = {};
+
+  try {
+    const { tests } = await import('./tests.js');
+
+    // all at the same time, most of a test is to wait for its chart
+    await Promise.all(Object.entries(tests).map(async ([name, test]) => {
+      try {
+        await test();
+        results[name] = '';
+      } catch (error) {
+        results[name] = `${error}\n${error.stack}`;
+      }
+    }));
+  } catch (error) {
+    results.error = `${error}\n${error.stack}`;
+  }
+
+  await fetch('end', { method: 'POST', body: JSON.stringify(results) });
+</script>
