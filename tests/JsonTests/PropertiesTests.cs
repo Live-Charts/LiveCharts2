@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Text.Json;
+using LiveChartsCore.Defaults;
 using LiveChartsCore.DrawCommands;
 using LiveChartsCore.DrawCommands.Drawing;
 using LiveChartsCore.DrawCommands.Painting;
@@ -24,7 +25,7 @@ public class PropertiesTests
     public void AllThePropertiesAreInTheJson(Type type)
     {
         var target = Create(type);
-        var set = JsonTypes.GetSetter(target);
+        var set = JsonTypes.Find(target)!.Set;
         var missing = new List<string>();
 
         foreach (var property in type.GetProperties(BindingFlags.Public | BindingFlags.Instance))
@@ -114,5 +115,7 @@ public class PropertiesTests
         : type == typeof(LogarithmicAxis) ? new LogarithmicAxis(10)
         : type == typeof(LinearGradientPaint) ? new LinearGradientPaint([])
         : type == typeof(RadialGradientPaint) ? new RadialGradientPaint([])
+        : type == typeof(ErrorPoint) ? new ErrorPoint(0, 0, 0, 0)
+        : type == typeof(ErrorDateTimePoint) ? new ErrorDateTimePoint(default, 0, 0, 0)
         : Activator.CreateInstance(type)!;
 }

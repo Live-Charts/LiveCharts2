@@ -1,10 +1,5 @@
-using LiveChartsCore;
-using LiveChartsCore.DrawCommands;
-using LiveChartsCore.DrawCommands.Drawing;
 using LiveChartsCore.Json;
-using LiveChartsCore.Kernel.Sketches;
 using LiveChartsCore.Motion;
-using LiveChartsGeneratedCode;
 
 namespace JsonTests;
 
@@ -24,8 +19,8 @@ public class SameChartTests
 
         try
         {
-            var expected = GetFrames(create);
-            var actual = GetFrames(() => JsonChart.Load(json).View);
+            var expected = Frames.Get(create);
+            var actual = Frames.Get(() => JsonChart.Load(json).View);
 
             for (var i = 0; i < expected.Length; i++)
                 CollectionAssert.AreEqual(expected[i], actual[i], $"frame {i}");
@@ -36,49 +31,6 @@ public class SameChartTests
         finally
         {
             CoreMotionCanvas.DebugElapsedMilliseconds = -1;
-        }
-    }
-
-    /// <summary>The first frame, one in the middle of the animation, the last one, and one with the tooltip.</summary>
-    private static float[][] GetFrames(Func<SourceGenDrawnView> create)
-    {
-        CoreMotionCanvas.DebugElapsedMilliseconds = 0;
-
-        var view = create();
-        var writer = new CommandsWriter();
-        var frames = new List<float[]>();
-
-        view.Resize(600, 400);
-        view.Load();
-        var core = ((IChartView)view).CoreChart;
-        Measure();
-
-        foreach (var time in (long[])[0, 150, 2000]) Draw(time);
-
-        if (core is not GeoMapChart)
-        {
-            core._isPointerIn = true;
-            core._isToolTipOpen = true;
-            core._pointerPosition = new(200, 200);
-            Measure();
-            Draw(4000);
-        }
-
-        return [.. frames];
-
-        void Measure()
-        {
-            core.IsLoaded = true;
-            core._isFirstDraw = true;
-            core.Measure();
-        }
-
-        void Draw(long time)
-        {
-            CoreMotionCanvas.DebugElapsedMilliseconds = time;
-            view.CoreCanvas.Invalidate();
-            _ = view.DrawFrame(writer);
-            frames.Add(writer.Frame.ToArray());
         }
     }
 }
