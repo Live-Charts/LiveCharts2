@@ -198,11 +198,54 @@ their source node at half its opacity. When the series has a `fill` of its own, 
 ```
 :::
 
+To choose each color with your own code, use a function. `nodeColorMapper` receives a node, with its `name`, and
+`linkColorMapper` receives a link, with its `source` node, its `target` node and its `weight`. Both return a color:
+
+```js
+const chart = await JsonChart.load(canvas, {
+  chart: 'sankey',
+  series: [
+    {
+      type: 'sankey',
+      nodeColorMapper: '@nodeColor',
+      linkColorMapper: '@linkColor',
+      showDataLabels: true,
+      values: [{ name: 'Salary' }, { name: 'Rent' }, { name: 'Savings' }],
+      links: [
+        { source: 'Salary', target: 'Rent', weight: 950 },
+        { source: 'Salary', target: 'Savings', weight: 300 }
+      ]
+    }
+  ]
+}, {
+  nodeColor: node => node.name === 'Savings' ? '#40af6e' : '#608ada',
+  linkColor: ({ target }) => target.name === 'Savings' ? '#8040af6e' : '#40608ada'
+});
+```
+
+`nodeColorMapper` is used before `nodeColors`. Without a `linkColorMapper`, each ribbon takes the color of its source node, at
+half its opacity.
+
 ## Labels
 
 The node labels are hidden by default. Set `dataLabelsPaint` to show them, or set `showDataLabels` to `true` to use the label
 paint of the theme. `dataLabelsSize` sets the text size, `16` by default. The text is the `name` of the node;
-`dataLabelsFormatter` is not used.
+`dataLabelsFormatter` is not used. To write another text, set a function in `labelMapper`, it receives the node:
+
+```js
+const chart = await JsonChart.load(canvas, {
+  chart: 'sankey',
+  series: [
+    {
+      type: 'sankey',
+      labelMapper: '@label',
+      showDataLabels: true,
+      values: [{ name: 'Salary' }, { name: 'Rent' }],
+      links: [{ source: 'Salary', target: 'Rent', weight: 950 }]
+    }
+  ]
+}, { label: node => node.name.toUpperCase() });
+```
 
 `nodeLabelPosition` places the labels in the column layout:
 

@@ -322,16 +322,33 @@ the series has no `name`.
 ```
 :::
 
-## Find the land under the pointer
+## Pointer events
 
-`getPointsAt` returns the land at a pixel of the canvas. The `model` of the point has the `name` and the `shortName` of the
-land. Use it in the events of the canvas, for example to do something when the user clicks a land:
+Write the name of a function in the event, and give the function next to the JSON:
+
+- `dataPointerDown`: the user clicks a land. The function receives a list with one point. Dragging the map is not a click.
+- `hoveredPointsChanged`: the pointer enters or leaves a land. The function receives the `newPoints` and the `oldPoints`.
+- `visualElementsPointerDown`: a visual that is not inside a `geoVisual`, such as the title, is pressed.
+
+The `model` of a point has the `name` and the `shortName` of the land:
 
 ```js
-canvas.addEventListener('click', e => {
-  const [land] = map.getPointsAt({ x: e.offsetX, y: e.offsetY });
-  if (land) console.log(land.model.name, land.model.shortName);
+const map = await JsonChart.load(canvas, {
+  chart: 'map',
+  dataPointerDown: '@click',
+  hoveredPointsChanged: '@hover',
+  series: [{ type: 'heatLand', lands: [{ name: 'bra', value: 13 }, { name: 'usa', value: 15 }] }]
+}, {
+  click: ([land]) => console.log('clicked', land.model.name),
+  hover: ({ newPoints }) => console.log('over', newPoints[0]?.model.shortName)
 });
+```
+
+To find the land at any other pixel of the canvas, use `getPointsAt`. The list is empty when there is no land:
+
+```js
+const [land] = map.getPointsAt({ x: 200, y: 150 });
+if (land) console.log(land.model.name);
 ```
 
 ## Series, names and updates
