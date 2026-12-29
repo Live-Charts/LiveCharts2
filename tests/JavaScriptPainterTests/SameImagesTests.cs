@@ -21,7 +21,7 @@ public class SameImagesTests
 {
     private const int Width = 600, Height = 400, PixelRatio = 2;
     private static readonly string s_folder = Path.Combine(AppContext.BaseDirectory, "DifferentImages");
-    private static readonly SkiaTexts s_texts = new();
+    private static readonly TextsWithAreas s_texts = new();
     private static readonly Dictionary<string, float[]> s_frames = [];
     private static Browser.Result s_result = null!;
 
@@ -53,6 +53,7 @@ public class SameImagesTests
     public void TheBrowserPaintsTheSameAsSkiaSharp(string chart)
     {
         using var expected = new SKBitmap(Width * PixelRatio, Height * PixelRatio);
+        s_texts.Areas.Clear();
         using (var canvas = new SKCanvas(expected))
         {
             canvas.Scale(PixelRatio);
@@ -62,18 +63,32 @@ public class SameImagesTests
 
         using var actual = SKBitmap.Decode(s_result.Images[chart]);
 
-        // each one draws the smooth edges and the letters in its way, so this compares the color of small areas: the worst area
-        // finds a shape that is not in its place, and the average finds something small that is wrong in all the image.
-        var (worst, average) = GetDifference(expected, actual);
-        var isSame = average < 1.5 && (worst < 32 || chart == OtherFont);
+        // each one draws the smooth edges in its way, so this compares the color of small areas: the worst area finds a shape that
+        // is not in its place, and the average finds something small that is wrong in all the image. The letters are not the same in
+        // each system, but a word has the same place and the same ink.
+        var (a, b) = (expected.Pixels, actual.Pixels);
+        var areas = GetAreas().ToArray();
+        var average = areas.Average(x => GetDifference(a, b, x));
+        var shape = GetWorst(areas.Where(x => !s_texts.Areas.Any(x.IntersectsWith)));
+        var word = chart == OtherFont ? default : GetWorst(s_texts.Areas);
+
+        var isSame = average < 1.5 && shape.Difference < 32 && word.Difference < 8;
         if (!isSame)
         {
             Save(chart, "Skia", expected);
             Save(chart, "Browser", actual);
         }
 
-        Assert.IsTrue(isSame, $"worst area {worst:N1}, average {average:N1}, see the images in {s_folder}");
+        Assert.IsTrue(isSame, $"average {average:N1}, worst shape {shape}, worst word {word}, see the images in {s_folder}");
+
+        (double Difference, SKRectI Area) GetWorst(IEnumerable<SKRectI> all) =>
+            all.Select(x => (Difference: GetDifference(a, b, x), Area: x)).OrderByDescending(x => x.Difference).FirstOrDefault();
     }
+
+    // the other test does not see it, the ink of an italic word is almost the same
+    [TestMethod]
+    public void TheItalicTextsAreItalicInTheBrowser() =>
+        CollectionAssert.AreEquivalent(new[] { "Texts.Axes" }, s_result.Italics);
 
     [TestMethod]
     [DataRow(400, 0)]
@@ -147,27 +162,27 @@ public class SameImagesTests
         }
     }
 
-    private static (double Worst, double Average) GetDifference(SKBitmap expected, SKBitmap actual)
+    private static IEnumerable<SKRectI> GetAreas()
     {
         const int size = 8;
-        var (a, b, width) = (expected.Pixels, actual.Pixels, expected.Width);
-        var differences = new List<double>();
+        for (var y = 0; y < Height * PixelRatio; y += size)
+            for (var x = 0; x < Width * PixelRatio; x += size)
+                yield return new(x, y, x + size, y + size);
+    }
 
-        for (var y = 0; y < expected.Height; y += size)
-            for (var x = 0; x < width; x += size)
+    private static double GetDifference(SKColor[] expected, SKColor[] actual, SKRectI area)
+    {
+        Vector4 sum = default;
+
+        for (var y = area.Top; y < area.Bottom; y++)
+            for (var x = area.Left; x < area.Right; x++)
             {
-                Vector4 sum = default;
-                for (var i = 0; i < size * size; i++)
-                {
-                    var index = (y + i / size) * width + x + i % size;
-                    sum += GetColor(a[index]) - GetColor(b[index]);
-                }
-
-                sum = Vector4.Abs(sum) / (size * size);
-                differences.Add(Math.Max(Math.Max(sum.X, sum.Y), Math.Max(sum.Z, sum.W)));
+                var index = y * Width * PixelRatio + x;
+                sum += GetColor(expected[index]) - GetColor(actual[index]);
             }
 
-        return (differences.Max(), differences.Average());
+        sum = Vector4.Abs(sum) / (area.Width * area.Height);
+        return Math.Max(Math.Max(sum.X, sum.Y), Math.Max(sum.Z, sum.W));
     }
 
     // the color of a transparent pixel is not visible
@@ -179,5 +194,24 @@ public class SameImagesTests
         _ = Directory.CreateDirectory(s_folder);
         using var file = File.Create(Path.Combine(s_folder, $"{chart}.{painter}.png"));
         _ = image.Encode(file, SKEncodedImageFormat.Png, 100);
+    }
+
+    // the place of each word, in pixels
+    private sealed class TextsWithAreas : SkiaTexts
+    {
+        public List<SKRectI> Areas { get; } = [];
+
+        public override float Draw(
+            SKCanvas canvas, string text, SKPoint position, SKFont font, bool isRightToLeft, SKPaint paint)
+        {
+            var width = base.Draw(canvas, text, position, font, isRightToLeft, paint);
+
+            var area = canvas.TotalMatrix.MapRect(
+                new(position.X, position.Y - font.Size, position.X + width, position.Y + font.Size * 0.3f));
+            var pixels = SKRectI.Intersect(SKRectI.Ceiling(area), new(0, 0, Width * PixelRatio, Height * PixelRatio));
+            if (!string.IsNullOrWhiteSpace(text) && !pixels.IsEmpty) Areas.Add(pixels);
+
+            return width;
+        }
     }
 }

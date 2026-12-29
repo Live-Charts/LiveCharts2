@@ -88,19 +88,20 @@ public static class Browser
             if (!isEnd) continue;
 
             var end = JsonSerializer.Deserialize<End>(body.ToArray(), s_json)!;
-            return end.Error is null ? new(images, end.Texts!) : throw new Exception(end.Error);
+            return end.Error is null ? new(images, end.Texts!, end.Italics!) : throw new Exception(end.Error);
         }
     }
 
     /// <summary>What the browser did.</summary>
     /// <param name="Images">The image of each frame.</param>
     /// <param name="Texts">The measures of the text, the keys are its weight and its slant.</param>
-    public record Result(Dictionary<string, byte[]> Images, Dictionary<string, TextMeasures> Texts);
+    /// <param name="Italics">The images that have an italic text.</param>
+    public record Result(Dictionary<string, byte[]> Images, Dictionary<string, TextMeasures> Texts, string[] Italics);
 
     /// <summary>The measures of a text.</summary>
     /// <param name="Metrics">The metrics of the font.</param>
     /// <param name="Advances">The width of each character.</param>
     public record TextMeasures(double[] Metrics, int[] Advances);
 
-    private record End(string? Error, Dictionary<string, TextMeasures>? Texts);
+    private record End(string? Error, Dictionary<string, TextMeasures>? Texts, string[]? Italics);
 }
