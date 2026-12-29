@@ -34,6 +34,11 @@
     <NetWasmJavaScriptModule Include="livecharts" HostSupplied="true" />
   </ItemGroup>
 
+  <!-- the world map is a file apart, js/maps.js downloads it when a chart needs it -->
+  <ItemGroup>
+    <RuntimeHostConfigurationOption Include="LiveChartsCore.Geo.Maps.IsEmbeddedWorldMapSupported" Value="false" Trim="true" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="../LiveChartsCore.Json/LiveChartsCore.Json.csproj" />
   </ItemGroup>
@@ -42,6 +47,7 @@
   <Target Name="CopyScripts" AfterTargets="Publish">
     <ItemGroup>
       <Scripts Include="js/*" />
+      <Scripts Include="../LiveChartsCore/Geo/world.geojson" />
     </ItemGroup>
     <Copy SourceFiles="@(Scripts)" DestinationFolder="$(PublishDir)browser" />
   </Target>
