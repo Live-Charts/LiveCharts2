@@ -2,8 +2,7 @@
 
 Creates a chart from a JSON.
 
-> Work in progress, this package is not published. A chart has no formats for the numbers and the dates yet, and a tooltip or a
-> legend can not have its own content.
+> Work in progress, this package is not published. A tooltip or a legend can not have its own content yet.
 
 ```csharp
 var chart = JsonChart.Load(
@@ -104,9 +103,61 @@ values moves each bar to its new place, as sorting the same objects does in C#:
 { "series": [{ "type": "row", "key": "name", "mapping": { "y": "model.value" }, "values": [{ "name": "Ana", "value": 5 }] }] }
 ```
 
+## Texts with values
+
+A property that is a function that writes a text can be the text itself, with the values in braces:
+
+```json
+{
+    "series": [{ "type": "column", "name": "Mary", "values": [2000, 5000], "dataLabelsPaint": "#000", "dataLabelsFormatter": "{series}: {value:N0} kg" }],
+    "yAxes": [{ "labeler": "${value:N2}" }]
+}
+```
+
+After the `:` there is a format of .NET, for a number (`N2`, `P0`, `#,##0.0`) or for a date (`d MMMM`, `yyyy-MM-dd`). A brace is
+written twice, `{{`. A calculation is not possible here, it is a function.
+
+| Value | |
+|---|---|
+| `{value}` | the value, the only one that an axis has; it is a date when its axis has dates |
+| `{series}` | the name of the series |
+| `{index}` | the position of the point |
+| `{model}`, `{model.name}` | the object of the point, or one of its values; it is empty when the object does not have it |
+| `{stacked.share}`, `{stacked.total}`, `{stacked.start}`, `{stacked.end}` | the place of the point in its stack |
+| `{label}`, `{valueLabel}` | the title of the default tooltip, and the value as the default tooltip writes it |
+
+`C2` is an error because it does not say which currency, write the symbol: `${value:N2}`.
+
+### The culture
+
+```json
+{ "culture": "es-ES", "yAxes": [{ "labeler": "{value:N2}" }] }
+```
+
+Then the label is `1.234,50`. It is also used in the texts that LiveCharts writes, and the tooltips and the legends start at the
+right when the language does. Without a `culture` the texts are the same in every machine. The numbers of the JSON always have a `.`.
+
+It is the `Culture` of the chart, so the names are the ones .NET knows. The default texts of a candlestick are money: with the name
+of a culture they have its currency.
+
+The texts can also be written, then they do not depend on the machine. What is left out is written as without a culture:
+
+```json
+{
+    "culture": {
+        "decimal": ",", "group": ".", "groupSizes": [3],
+        "months": ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"],
+        "shortDays": ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"]
+    }
+}
+```
+
+It also has `shortMonths` and `days`, `monthsWithDay` and `shortMonthsWithDay` for the languages where a month changes next to its
+day, and `rightToLeft`.
+
 ## Functions and events
 
-A JSON has no code. When a property is a function, the JSON has its name, and the function goes next to it:
+A JSON has no code. When a text is not enough, the JSON has the name of a function, and the function goes next to it:
 
 ```csharp
 var chart = JsonChart.Load(
