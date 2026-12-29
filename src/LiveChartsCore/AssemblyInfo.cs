@@ -53,6 +53,7 @@ using System.Reflection;
 [assembly: InternalsVisibleTo("LiveChartsCore.Vortice")]
 [assembly: InternalsVisibleTo("LiveChartsCore.DrawCommands")]
 [assembly: InternalsVisibleTo("DrawCommandsTests")]
+[assembly: InternalsVisibleTo("JavaScriptPainterTests")]
 [assembly: InternalsVisibleTo("JsonTests")]
 
 #endif

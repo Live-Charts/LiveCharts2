@@ -3,10 +3,10 @@
 LiveCharts for JavaScript. It is the same C# code of the other platforms, compiled to a `.wasm`: a page gives it the
 [JSON of a chart](../LiveChartsCore.Json/README.md), and gets [what must be drawn](../LiveChartsCore.DrawCommands/README.md).
 
-> Work in progress, it is not published. This folder only has the `.wasm`, a page still needs a painter.
+> Work in progress, it is not published. It does not have its own API yet, a page uses the functions of the `.wasm`.
 
 ```
-JSON -> LiveCharts.wasm -> a frame of drawing commands -> painter, in a canvas
+JSON -> LiveCharts.wasm -> a frame of drawing commands -> js/painter.js, in a canvas
 ```
 
 ## Build
@@ -26,16 +26,43 @@ does not need it.
 
 ## Use
 
-```js
-import { open } from './LiveCharts.mjs';
+```html
+<canvas id="canvas" style="width: 600px; height: 400px"></canvas>
 
-const lvc = await open({ modules: { livecharts: page } });
+<script type="module">
+  import { open } from './LiveCharts.mjs';
+  import { paint } from './painter.js';
+  import { Texts } from './texts.js';
 
-const chart = lvc.Load('{ "series": [{ "type": "column", "values": [2, 5, 4] }] }');
-lvc.Resize(chart, 600, 400);
+  // the pixels of the screen
+  const canvas = document.getElementById('canvas');
+  canvas.width = 600 * devicePixelRatio;
+  canvas.height = 400 * devicePixelRatio;
+  const context = canvas.getContext('2d');
 
-// when the screen refreshes, null means that the last frame is still valid
-const frame = lvc.GetFrame(chart);
+  const texts = new Texts();
+  const page = {
+    requestFrame: chart => requestAnimationFrame(() => draw(chart)),
+    setError: message => console.error(message),
+    getDefaultFamily: texts.getDefaultFamily,
+    hasFamily: texts.hasFamily,
+    getMetrics: texts.getMetrics,
+    getAdvances: texts.getAdvances
+  };
+
+  const lvc = await open({ modules: { livecharts: page } });
+
+  function draw(chart) {
+    const frame = lvc.GetFrame(chart);
+    if (!frame) return; // nothing moved, the last frame is still valid
+
+    paint(context, frame, devicePixelRatio);
+    requestAnimationFrame(() => draw(chart));
+  }
+
+  const chart = lvc.Load('{ "series": [{ "type": "column", "values": [2, 5, 4] }] }');
+  lvc.Resize(chart, 600, 400);
+</script>
 ```
 
 [Charts.cs](Charts.cs) has all the functions: the pointer, `Apply` to change the chart, and `Unload`. A chart is a number, 0 when the
@@ -56,6 +83,17 @@ The animations, the tooltips and the zoom use the timers of .NET, they work here
 It works in Chrome and Edge 137, Firefox 131, Safari 18.4, and newer: the `.wasm` uses the exceptions of WebAssembly, older browsers do
 not have them. For the same reason, the tests need Node.js 25 or newer.
 
+## The painter
+
+[painter.js](js/painter.js) reads the numbers of a [frame](../LiveChartsCore.DrawCommands/Drawing/DrawCommand.cs) and draws them, it
+knows nothing about series or axes. [texts.js](js/texts.js) measures the texts with the same fonts. It draws the same as SkiaSharp,
+with these differences:
+
+- A blur, or a shadow, has one size. When `x` and `y` are different, it uses the average.
+- A browser finds a font for each letter, SkiaSharp uses one for all the text.
+- Safari can not blur a shape with a gradient, it draws it without the blur. Its blurred shadow of a dashed line has other dashes in
+  a screen with more than one pixel per unit.
+
 ## What it does not do yet
 
 - Functions and events, `"@money"`, a chart with one is an error.
@@ -68,4 +106,11 @@ frames. They need Node.js, and the `.wasm` in `out`:
 
 ```bash
 dotnet run --project tests/JavaScriptTests
+```
+
+[JavaScriptPainterTests](../../tests/JavaScriptPainterTests) paint the same frames with SkiaSharp and in a browser, and compare the
+images. They need Chrome or Edge, but not the `.wasm`:
+
+```bash
+dotnet run --project tests/JavaScriptPainterTests
 ```

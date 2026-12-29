@@ -1,0 +1,33 @@
+<Project Sdk="MSTest.Sdk/4.0.2">
+
+  <!--
+  Paints the charts of DrawCommandsTests with SkiaSharp and in a browser, both images must be the same. It needs Chrome, or
+  the path of a browser that takes the same arguments in the variable LIVECHARTS_BROWSER.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <DefineConstants>$(DefineConstants);DRAW_COMMANDS_LVC</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../DrawCommandsTests/Charts/*.cs" LinkBase="Charts" />
+    <!-- the painter of the command line tool -->
+    <Compile Include="../../src/LiveChartsCore.Cli/Skia*.cs" LinkBase="Painter" />
+    <PackageReference Include="SkiaSharp" Version="$(MinSkiaSharpVersion)" />
+    <PackageReference Include="SkiaSharp.HarfBuzz" Version="$(MinSkiaSharpVersion)" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="$(MinSkiaSharpVersion)" />
+    <PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" Version="7.3.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Page/*" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../src/LiveChartsCore.JavaScript/js/*.js" LinkBase="Page" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/LiveChartsCore.DrawCommands/LiveChartsCore.DrawCommands.csproj" />
+  </ItemGroup>
+
+</Project>

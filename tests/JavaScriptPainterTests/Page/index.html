@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<body>
+<script type="module">
+  import { paint } from './painter.js';
+  import { Texts } from './texts.js';
+
+  // paints each frame and measures a text, the test compares the results
+  const pixelRatio = 2;
+  const result = { texts: {}, italics: [] };
+
+  try {
+    const { names, family, text } = await (await fetch('work')).json();
+
+    for (const name of names) {
+      const frame = new Float32Array(await (await fetch(`frames/${name}`)).arrayBuffer());
+      const canvas = Object.assign(document.createElement('canvas'), { width: 600 * pixelRatio, height: 400 * pixelRatio });
+      const context = canvas.getContext('2d');
+      const fonts = new Set();
+      const fillText = context.fillText;
+      context.fillText = (...args) => (fonts.add(context.font), fillText.apply(context, args));
+      paint(context, frame, pixelRatio);
+      if ([...fonts].some(font => /italic|oblique/.test(font))) result.italics.push(name);
+      const body = await new Promise(resolve => canvas.toBlob(resolve));
+      await fetch(`images/${name}`, { method: 'POST', body });
+    }
+
+    const texts = new Texts();
+    for (const [weight, slant] of [[400, 0], [700, 0], [400, 1]])
+      result.texts[`${weight}-${slant}`] = {
+        metrics: texts.getMetrics(family, weight, slant), advances: texts.getAdvances(family, weight, slant, text)
+      };
+  } catch (error) {
+    result.error = `${error} ${error.stack}`;
+  }
+
+  await fetch('end', { method: 'POST', body: JSON.stringify(result) });
+</script>
