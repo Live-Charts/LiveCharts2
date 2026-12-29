@@ -1,0 +1,217 @@
+// Opens notebooks in a real JupyterLab and checks what the page draws and how much it receives.
+//   ONLY=one,click for some of the tests
+//   PYTHON=<python with jupyterlab and anywidget> PLAYWRIGHT=<folder of playwright> node notebook.mjs [folder for the pictures]
+import { spawn } from 'node:child_process';
+import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { createServer } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+
+const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT);
+// a free port: never the server of another run
+const port = await new Promise(r => { const s = createServer().listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => r(port)); }); });
+const token = 'local-test', root = mkdtempSync(join(tmpdir(), 'lvc-notebook-')), pictures = process.argv[2];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+const line = `{"series": [{"type": "line", "id": "points", "values": [1, 5, 3]}]}`;
+const sample = JSON.parse(readFileSync(resolve(import.meta.dirname, '../../samples/PythonSample/livecharts.ipynb')));
+const notebooks = {
+  // the sample, until the cell that stops the thread
+  sample: sample.cells.filter(x => x.cell_type === 'code').map(x => x.source.join('')).slice(0, -1),
+  changes: [
+    `from livechartscore import JsonChart
+from datetime import datetime, timedelta
+start, got = datetime(2026, 1, 31), []
+def on_pressed(e):
+    place = e.chart.scalePixelsToData(e.pointerPosition)
+    got.append(f"{type(place.x).__name__} {place.x.year} {type(place.y).__name__}")
+def on_data(points):
+    got.append(f"{points[0].series.name} {points[0].index} {points[0].model['dateTime'].isoformat()}")
+def on_title(e):
+    got.append(f"{e.visualElement.text}")
+chart = JsonChart({
+    "title": {"type": "label", "id": "title", "text": "before", "textSize": 30, "pointerDown": "@on_title"},
+    "pointerPressed": "@on_pressed", "dataPointerDown": "@on_data",
+    "series": [{"type": "column", "name": "Sales", "modelType": "dateTimePoint",
+                "values": [{"dateTime": start + timedelta(days=i), "value": 5} for i in range(3)]}],
+    "xAxes": [{"type": "dateTimeAxis", "id": "x", "interval": "1.0:0:0", "dateFormatter": "{value:MMM d}"}],
+    "yAxes": [{"minLimit": 0}],
+}, {"on_pressed": on_pressed, "on_data": on_data, "on_title": on_title})
+chart`,
+    `chart.view.series.add({"type": "line", "name": "Second", "values": []})
+second = chart.view.series[1]
+second.name = "Other"
+chart.view.series.removeAt(1)
+chart.view.series[0].values[1].value = 9
+chart.view.series[0].fill = "#f00"
+chart.view.title.text = "after"
+chart.get("x").labelsPaint = "#00f"`,
+    `print("got:", got)`,
+    `chart.get("x").minLimitt = 5`,
+  ],
+  one: [`from livechartscore import JsonChart\nJsonChart(${line})`],
+  many: [`from livechartscore import JsonChart\nfrom IPython.display import display\nfor i in range(20): display(JsonChart(${line}))`],
+  mistake: [`from livechartscore import JsonChart\nJsonChart({"series": [{"type": "pie", "values": [1]}]})`],
+  // the first chart of the page, in a cell that is still running
+  busy: [`from livechartscore import JsonChart\nfrom IPython.display import display\nimport time, random\nchart = JsonChart({"series": [{"type": "line", "id": "points", "values": []}]})\ndisplay(chart)\nfor i in range(80):\n    chart.get("points").values.add(random.random())\n    time.sleep(0.1)\nprint("done")`],
+  click: [
+    `from livechartscore import JsonChart\nfrom IPython.display import display\ndef on_pressed(e):\n    p = e.chart.scalePixelsToData(e.pointerPosition)\n    chart.get("points").values.add([p.x, p.y])\nchart = JsonChart({"pointerPressed": "@on_pressed", "series": [{"type": "line", "id": "points", "values": [[0, 5], [3, 8], [7, 9]]}]}, {"on_pressed": on_pressed})\ndisplay(chart)\ndisplay(chart)`,
+    `print("points:", len(chart.get("points").values))`,
+  ],
+  live: [`from livechartscore import JsonChart\nimport threading, time, random\nchart = JsonChart({"series": [{"type": "line", "id": "points", "values": []}]})\ndef read():\n    while True:\n        chart.get("points").values.add(random.random())\n        time.sleep(0.1)\nthreading.Thread(target=read, daemon=True).start()\nchart`],
+};
+for (const [name, cells] of Object.entries(notebooks)) {
+  writeFileSync(join(root, `${name}.ipynb`), JSON.stringify({
+    nbformat: 4, nbformat_minor: 5, metadata: { kernelspec: { name: 'python3', display_name: 'Python 3', language: 'python' } },
+    cells: cells.map((source, i) => ({ id: `c${i}`, cell_type: 'code', metadata: {}, execution_count: null, outputs: [], source })),
+  }));
+}
+
+const server = spawn(process.env.PYTHON, ['-m', 'jupyterlab', '--no-browser', '--ip=127.0.0.1', `--port=${port}`, '--ServerApp.port_retries=0', `--ServerApp.root_dir=${root}`],
+  { env: { ...process.env, JUPYTER_TOKEN: token, PYTHONPATH: resolve(import.meta.dirname, '../../src/LiveChartsCore.Python') }, stdio: 'ignore' });
+const browser = await chromium.launch();
+let failed = 0;
+const check = (ok, text) => { if (!ok) failed++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${text}`); };
+
+// each canvas as a number: 0 when nothing is drawn
+const drawn = page => page.evaluate(() => [...document.querySelectorAll('.jp-OutputArea canvas')].map(c => {
+  if (!c.width || !c.height) return 0;
+  const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+  let h = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3]) h = (h * 31 + d[i] + i) >>> 0;
+  return h;
+}));
+const until = async (f, ms = 20000) => { const end = Date.now() + ms; while (Date.now() < end) { if (await f()) return true; await sleep(100); } return false; };
+const text = page => page.evaluate(() => [...document.querySelectorAll('.jp-OutputArea-output')].map(x => x.textContent).join('\n'));
+
+async function open(name) {
+  const page = await (await browser.newContext({ viewport: { width: 1000, height: 1300 } })).newPage();
+  const got = { bytes: 0, errors: [] };
+  page.on('websocket', ws => ws.on('framereceived', f => { got.bytes += f.payload.length; }));
+  page.on('pageerror', e => got.errors.push(e.message));
+  page.on('console', m => { if (m.type() === 'error' && /LiveCharts|anywidget|widget/i.test(m.text())) got.errors.push(m.text()); });
+  await page.goto(`http://127.0.0.1:${port}/lab/workspaces/${name}/tree/${name}.ipynb?token=${token}`);
+  await page.waitForSelector('.jp-Notebook .jp-Cell');
+  await until(() => page.evaluate(() => !!document.querySelector('.jp-Notebook-ExecutionIndicator[data-status="idle"]')));
+  return { page, got };
+}
+// before the kernel is ready Jupyter ignores the key, or asks which kernel to use
+const run = async (page, i) => {
+  const prompt = page.locator('.jp-Notebook .jp-Cell .jp-InputPrompt').nth(i);
+  const started = await until(async () => {
+    const select = page.locator('.jp-Dialog .jp-mod-accept');
+    if (await select.count()) await select.first().click({ timeout: 3000 }).catch(() => {});
+    try { await page.locator('.jp-Notebook .jp-Cell .cm-content').nth(i).click({ timeout: 3000 }); } catch { return false; }
+    await page.keyboard.press('Control+Enter');
+    return until(async () => (await prompt.textContent()).trim() !== '[ ]:', 3000);
+  }, 40000);
+  if (!started) throw new Error('the cell did not run');
+};
+
+const tests = {
+  async sample() {
+    const { page, got } = await open('sample');
+    for (let i = 0; i < notebooks.sample.length; i++) await run(page, i);
+    check(await until(async () => (await drawn(page)).filter(Boolean).length === 2), 'the sample draws its charts');
+    await sleep(1500);
+    check(!got.errors.length, `sample: no errors ${got.errors}`);
+    if (pictures) await page.screenshot({ path: join(pictures, 'sample.png') });
+  },
+  async changes() {
+    const { page, got } = await open('changes');
+    await run(page, 0);
+    check(await until(async () => (await drawn(page)).filter(Boolean).length === 1), 'a chart with dates');
+    await sleep(1200);
+    const [before] = await drawn(page);
+    await run(page, 1);
+    check(await until(async () => (await drawn(page))[0] !== before), 'the series, the title and the axis change');
+    await sleep(1200);
+    const canvas = page.locator('.jp-OutputArea canvas').first(), { width } = await canvas.boundingBox();
+    await canvas.click({ position: { x: width / 2, y: 300 } });
+    await canvas.click({ position: { x: width / 2, y: 20 } });
+    await run(page, 2);
+    const isThere = x => until(async () => (await text(page)).includes(x), 5000);
+    check(await isThere('datetime 2026 float'), 'a click gives a date to Python');
+    check(await isThere('Sales 1 2026-02-01T00:00:00'), 'and the point, with its model');
+    check(await isThere("'after'"), 'and the visual');
+    if (pictures) await page.screenshot({ path: join(pictures, 'changes.png') });
+    check(!got.errors.length, `changes: no errors ${got.errors}`);
+    await run(page, 3);
+    check(await isThere('minLimitt'), 'a mistake in a change is seen in the page');
+  },
+  async one() {
+    const { page, got } = await open('one');
+    await run(page, 0);
+    check(await until(async () => (await drawn(page)).filter(Boolean).length === 1), `1 chart is drawn, ${Math.round(got.bytes / 1000)} KB received`);
+    check(!got.errors.length, `one: no errors ${got.errors}`);
+  },
+  async mistake() {
+    const { page } = await open('mistake');
+    await run(page, 0);
+    const error = page.getByText(/a pie series needs "chart": "pie"/);
+    check(await until(async () => (await error.count()) > 0 && (await error.first().boundingBox()).y < 400), 'a mistake in the JSON is seen in the page');
+  },
+  async many() {
+    const { page, got } = await open('many');
+    await run(page, 0);
+    check(await until(async () => (await drawn(page)).filter(Boolean).length === 20), `20 charts are drawn, ${Math.round(got.bytes / 1000)} KB received`);
+    // LiveCharts once, or twice: Jupyter asks for all the widgets again when it connects while the cell runs
+    check(got.bytes < 3e6, 'LiveCharts is not sent with each chart');
+    check(!got.errors.length, `many: no errors ${got.errors}`);
+    if (pictures) await page.screenshot({ path: join(pictures, 'many.png') });
+  },
+  async busy() {
+    const { page, got } = await open('busy');
+    await run(page, 0);
+    const seen = new Set();
+    await until(async () => { for (const h of await drawn(page)) if (h) seen.add(h); return (await text(page)).includes('done'); });
+    check(seen.size > 10, `the first chart moves while its cell runs: ${seen.size} different pictures`);
+    check(!got.errors.length, `busy: no errors ${got.errors}`);
+  },
+  async click() {
+    const { page, got } = await open('click');
+    await run(page, 0);
+    check(await until(async () => (await drawn(page)).filter(Boolean).length === 2), 'the same chart twice');
+    await sleep(1500);
+    const before = await drawn(page), canvas = page.locator('.jp-OutputArea canvas').first(), { width } = await canvas.boundingBox();
+    await canvas.click({ position: { x: width * 0.6, y: 250 } });
+    check(await until(async () => (await drawn(page)).every((h, i) => h !== before[i])), 'a click changes both');
+    await run(page, 1);
+    check(await until(async () => (await text(page)).includes('points: 4')), 'the point is in Python');
+    check(!got.errors.length, `click: no errors ${got.errors}`);
+    if (pictures) await page.screenshot({ path: join(pictures, 'click.png') });
+  },
+  async live() {
+    const { page, got } = await open('live');
+    await run(page, 0);
+    const moves = async () => { const a = new Set(); for (let i = 0; i < 15; i++) { for (const h of await drawn(page)) if (h) a.add(h); await sleep(100); } return a.size; };
+    await until(async () => (await drawn(page)).some(Boolean));
+    let n = await moves();
+    if (n <= 8) n = await moves(); // the other tests start at the same time
+    check(n > 8, `real time: ${n} different pictures of 15`);
+    await page.keyboard.press('ControlOrMeta+s');
+    await sleep(1500);
+    got.bytes = 0;
+    await page.reload();
+    check(await until(async () => (await drawn(page)).some(Boolean)), `the page loaded again draws the chart, ${Math.round(got.bytes / 1000)} KB received`);
+    n = await moves();
+    check(n > 8, `and it still moves: ${n} different pictures of 15`);
+    check(!got.errors.length, `live: no errors ${got.errors}`);
+    if (pictures) await page.screenshot({ path: join(pictures, 'live.png') });
+  },
+};
+
+try {
+  if (!await until(() => fetch(`http://127.0.0.1:${port}/api/status?token=${token}`).then(r => r.ok, () => false))) throw new Error('JupyterLab did not start');
+  const only = process.env.ONLY?.split(',');
+  await Promise.all(Object.entries(tests).filter(([name]) => !only || only.includes(name)).map(([name, f]) => f().catch(e => check(false, `${name}: ${e.message.split('\n')[0]}`))));
+  // the kernels end with their sessions
+  for (const s of await (await fetch(`http://127.0.0.1:${port}/api/sessions?token=${token}`)).json()) await fetch(`http://127.0.0.1:${port}/api/sessions/${s.id}?token=${token}`, { method: 'DELETE' });
+} finally {
+  await browser.close();
+  server.kill('SIGTERM');
+  if (!await until(() => server.exitCode !== null || server.signalCode !== null, 10000)) server.kill('SIGKILL');
+  rmSync(root, { recursive: true, force: true });
+}
+console.log(failed ? `${failed} failed` : 'all ok');
+process.exit(failed ? 1 : 0);
