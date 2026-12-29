@@ -31,6 +31,7 @@ using LiveChartsCore.DrawCommands.Drawing;
 using LiveChartsCore.DrawCommands.Drawing.Geometries;
 using LiveChartsCore.DrawCommands.Drawing.Layouts;
 using LiveChartsCore.DrawCommands.Painting;
+using LiveChartsGeneratedCode;
 
 namespace LiveChartsCore.DrawCommands;
 
@@ -118,7 +119,7 @@ public class DefaultLegend : Container, IChartLegend
             theme.LegendTextPaint ??
             new SolidColorPaint(new LvcColor(30, 30, 30, 255));
 
-        var rtl = LiveCharts.DefaultSettings.IsRightToLeft;
+        var rtl = ((SourceGenDrawnView)chart.View).IsRightToLeft;
 
         var stackLayout = new StackLayout
         {

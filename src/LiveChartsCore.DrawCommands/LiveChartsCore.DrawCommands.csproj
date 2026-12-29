@@ -26,6 +26,11 @@
     </ProjectReference>
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="LiveChartsCore.Json" />
+    <InternalsVisibleTo Include="JsonTests" />
+  </ItemGroup>
+
   <!-- the properties of the charts, the same files every view uses -->
   <ItemGroup>
     <Compile Include="../skiasharp/_Shared/SourceGen*.cs" Link="Views/Shared/%(Filename).cs" />

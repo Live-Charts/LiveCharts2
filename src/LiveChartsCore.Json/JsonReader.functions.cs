@@ -37,12 +37,16 @@ namespace LiveChartsCore.Json;
 internal sealed partial class JsonReader
 {
     /// <summary>
-    /// The function that a "@name" is, it is the same delegate that the property takes in C#. A function of a
+    /// The function that a "@name" is, or the one that writes a text, "{value:N2}". It is the same delegate that the property takes in C#. A function of a
     /// <see cref="ChartPoint"/> is also a function of any of its generic types.
     /// </summary>
     public T ReadFunction<T>(JsonElement v)
         where T : Delegate
     {
+        // a text is a function that writes it
+        if (v.ValueKind == JsonValueKind.String && v.GetString() is not ['@', ..] and { } text && ReadText(text, typeof(T)) is T write)
+            return write;
+
         var name = ReadFunctionName(v);
 
         return Find(name, typeof(T)) as T ?? throw NotThisFunction(name, typeof(T));

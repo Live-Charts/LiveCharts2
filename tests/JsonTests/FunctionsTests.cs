@@ -295,7 +295,7 @@ public class FunctionsTests
     [TestMethod]
     [DataRow("""{ "easingFunction": "bounce" }""", "easingFunction", "\"bounce\" is not an easing of LiveCharts")]
     [DataRow("""{ "easingFunction": "@bounce" }""", "easingFunction", "there is no \"bounce\" in the functions of the chart, it is a Func<float, float>")]
-    [DataRow("""{ "yAxes": [{ "labeler": "money" }] }""", "yAxes[0].labeler", "\"money\" is not the name of a function (\"@myFunction\")")]
+    [DataRow("""{ "yAxes": [{ "labeler": 5 }] }""", "yAxes[0].labeler", "5 is not the name of a function (\"@myFunction\")")]
     [DataRow("""{ "yAxes": [{ "labeler": "@point" }] }""", "yAxes[0].labeler", "the function \"@point\" is a Func<ChartPoint, string>, and it must be a Func<double, string>")]
     [DataRow("""{ "series": [{ "type": "line", "dataLabelsFormatter": "@money" }] }""", "series[0].dataLabelsFormatter", "it must be a Func<ChartPoint, string>")]
     [DataRow("""{ "series": [{ "type": "line", "pointMeasured": "@money" }] }""", "series[0].pointMeasured", "it must be a Action<ChartPoint>")]

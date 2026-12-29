@@ -1,6 +1,7 @@
 using LiveChartsCore;
 using LiveChartsCore.DrawCommands;
 using LiveChartsCore.DrawCommands.Drawing;
+using LiveChartsCore.Json;
 using LiveChartsCore.Kernel.Sketches;
 using LiveChartsCore.Motion;
 using LiveChartsGeneratedCode;
@@ -19,6 +20,7 @@ public static class Frames
         CoreMotionCanvas.DebugElapsedMilliseconds = 0;
 
         var view = create();
+        view.Culture ??= JsonReader.Neutral; // the one of a JSON, not the one of the machine
         var writer = new CommandsWriter();
         var frames = new List<float[]>();
         var core = ((IChartView)view).CoreChart;
@@ -29,14 +31,14 @@ public static class Frames
         view.Load();
         core.IsLoaded = true;
         core._isFirstDraw = true;
-        core.Measure();
+        Measure();
 
         foreach (var time in (long[])[0, 150, 2000]) Draw(time);
 
         if (change is not null)
         {
             change();
-            core.Measure();
+            Measure();
             foreach (var time in (long[])[2000, 2150, 4000]) Draw(time);
         }
 
@@ -46,11 +48,14 @@ public static class Frames
             core._isToolTipOpen = true;
             core._pointerPosition = new(200, 200);
             core._isFirstDraw = change is null;
-            core.Measure();
+            Measure();
             Draw(6000);
         }
 
         return [.. frames];
+
+        // as the chart does it, with the culture of the view
+        void Measure() => view.InvokeOnUIThread(core.Measure);
 
         void Draw(long time)
         {

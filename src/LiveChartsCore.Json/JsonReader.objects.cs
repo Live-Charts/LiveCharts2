@@ -73,6 +73,8 @@ internal sealed partial class JsonReader
             _ => throw Error($"\"{_kind}\" is not a kind of chart: cartesian, pie, polar, map, treemap, sankey")
         };
 
+        chart.Culture = _culture;
+
         // a chart has a "chart", not a "type"; SetProperties skips that name in the other objects
         if (root.TryGetProperty("type", out var type))
             throw Error($"a chart has no \"type\", its kind is \"chart\": {type.GetRawText()}");
@@ -103,7 +105,7 @@ internal sealed partial class JsonReader
             case "dateTimeAxis":
                 return SetProperties(type, new DateTimeAxis(
                     Read(v, "interval", ReadTime, TimeSpan.FromDays(1)),
-                    Read(v, "dateFormatter", ReadFunction<Func<DateTime, string>>, static date => date.ToString("d", CultureInfo.InvariantCulture))),
+                    Read(v, "dateFormatter", ReadFunction<Func<DateTime, string>>, date => date.ToString("d", _culture))),
                     v, "interval", "dateFormatter");
 
             case "timeSpanAxis":
@@ -219,6 +221,11 @@ internal sealed partial class JsonReader
 
             case IInteractable visual when name == "pointerDown":
                 SetPointerDown(visual, v);
+                return true;
+
+            case SourceGenDrawnView chart when name == "culture":
+                (_culture, chart.StartsAtTheRight) = ReadCulture(v);
+                chart.Culture = _culture;
                 return true;
 
             case SourceGenChart chart:
