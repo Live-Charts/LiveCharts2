@@ -87,18 +87,16 @@ const text = page => page.evaluate(() => [...document.querySelectorAll('.jp-Outp
 async function open(name) {
   const page = await (await browser.newContext({ viewport: { width: 1000, height: 1300 } })).newPage();
   const got = { bytes: 0, errors: [] };
-  let connected = Date.now();
-  page.on('websocket', ws => { connected = Date.now(); ws.on('framereceived', f => { got.bytes += f.payload.length; }); });
+  page.on('websocket', ws => ws.on('framereceived', f => { got.bytes += f.payload.length; }));
   page.on('pageerror', e => got.errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error' && /LiveCharts|anywidget|widget/i.test(m.text())) got.errors.push(m.text()); });
   await page.goto(`http://127.0.0.1:${port}/lab/workspaces/${name}/tree/${name}.ipynb?token=${token}`);
   await page.waitForSelector('.jp-Notebook .jp-Cell');
   await until(() => page.evaluate(() => !!document.querySelector('.jp-Notebook-ExecutionIndicator[data-status="idle"]')));
-  // while it starts, Jupyter connects some times, and it forgets the cells that wait to run
-  await until(() => Date.now() - connected > 2000);
   return { page, got };
 }
-// before the kernel is ready Jupyter ignores the key, or asks which kernel to use
+// before the kernel is ready Jupyter ignores the key, or asks which kernel to use; and while it connects it forgets the cells that wait to
+// run: [*] is [ ] again
 const run = async (page, i) => {
   const prompt = page.locator('.jp-Notebook .jp-Cell .jp-InputPrompt').nth(i);
   const started = await until(async () => {
@@ -106,7 +104,10 @@ const run = async (page, i) => {
     if (await select.count()) await select.first().click({ timeout: 3000 }).catch(() => {});
     try { await page.locator('.jp-Notebook .jp-Cell .cm-content').nth(i).click({ timeout: 3000 }); } catch { return false; }
     await page.keyboard.press('Control+Enter');
-    return until(async () => (await prompt.textContent()).trim() !== '[ ]:', 3000);
+    const state = async () => (await prompt.textContent()).trim();
+    if (!await until(async () => await state() !== '[ ]:', 3000)) return false;
+    await until(async () => await state() !== '[*]:', 3000); // a cell can be slow
+    return await state() !== '[ ]:';
   }, 40000);
   if (!started) throw new Error('the cell did not run');
 };
