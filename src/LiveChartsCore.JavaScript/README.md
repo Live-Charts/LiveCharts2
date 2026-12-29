@@ -91,7 +91,12 @@ The JSON names a function, `"@money"`, and the function goes with the chart. It 
 | `updateStarted` | `({ chart }) => { }` |
 | `visualElementsPointerDown` | `({ chart, pointerLocation, visualElements, closestToPointerVisualElement }) => { }` |
 | `pointerDown`, of a visual | `({ chart, pointerLocation, visualElement }) => { }` |
+| `labelMapper`, of a sankey | `node => text`, a node has its `name` |
+| `nodeColorMapper`, `linkColorMapper`, of a sankey | `node => '#f00'`, `({ source, target, weight }) => '#f00'` |
 | a text or a color of a tooltip, or of a `dataLabel` | `point => text`, or `points => text` in the `content` of a tooltip |
+
+A map only has `dataPointerDown`, `hoveredPointsChanged` and `visualElementsPointerDown`, the events that the map of C#
+raises. The `model` of its points is the land, `{ name, shortName }`.
 
 A point has `value`, `index`, `model` (the item of the values), `series`, `visual` (the shape) and `label`. The shape and the label are
 the real ones:
