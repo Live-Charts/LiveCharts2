@@ -1,0 +1,19 @@
+{
+    "series": [
+        { "type": "column", "name": "Mary", "values": [2, 5, 4] },
+        { "type": "column", "name": "Ana", "values": [3, 1, 6] }
+    ],
+    "visualElements": [{
+        "type": "visual", "x": 1, "y": 5, "locationUnit": "chartValues",
+        "element": { "type": "heartGeometry", "width": 20, "height": 20, "fill": "#f00" }
+    }],
+    "tooltip": {
+        "itemTemplate": {
+            "type": "stackLayout", "orientation": "horizontal",
+            "children": [
+                { "type": "miniature" },
+                { "type": "labelGeometry", "text": "{series}: {value:N2}", "paint": "$theme.tooltipTextPaint" }
+            ]
+        }
+    }
+}

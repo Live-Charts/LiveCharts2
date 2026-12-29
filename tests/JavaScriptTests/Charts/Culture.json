@@ -1,0 +1,5 @@
+{
+    "culture": { "decimal": ",", "group": ".", "groupSizes": [3], "rightToLeft": true },
+    "series": [{ "type": "column", "name": "Ana", "values": [1234.5, 5000, 4000.25], "dataLabelsPaint": "#333", "dataLabelsFormatter": "{value:N2}" }],
+    "yAxes": [{ "labeler": "{value:N1}" }]
+}

@@ -1,0 +1,9 @@
+{
+    "chart": "pie",
+    "series": [
+        { "type": "pie", "name": "Mary", "values": [5], "innerRadius": 60, "dataLabelsPaint": "#fff", "dataLabelsPosition": "middle" },
+        { "type": "pie", "name": "Ana", "values": [3], "innerRadius": 60, "pushout": 8 },
+        { "type": "pie", "name": "Luis", "values": [2], "innerRadius": 60 }
+    ],
+    "legendPosition": "bottom"
+}

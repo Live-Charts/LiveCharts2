@@ -1,0 +1,10 @@
+{
+    "series": [
+        { "type": "stackedColumn", "name": "A", "values": [3, 5, -3, 2] },
+        {
+            "type": "stackedColumn", "name": "B", "values": [4, 2, -4, 1],
+            "fill": { "type": "linearGradient", "gradientStops": ["#f00", "#00f"] }
+        },
+        { "type": "heat", "name": "C", "values": [[0, 9, 1], [1, 9, 5], [2, 9, 3]] }
+    ]
+}

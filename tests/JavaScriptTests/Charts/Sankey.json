@@ -1,0 +1,13 @@
+{
+    "chart": "sankey",
+    "series": [{
+        "type": "sankey",
+        "values": [{ "name": "Bills" }, { "name": "Rent" }, { "name": "Expenses" }, { "name": "Savings" }],
+        "links": [
+            { "source": "Bills", "target": "Expenses", "weight": 320 },
+            { "source": "Bills", "target": "Savings", "weight": 80 },
+            { "source": "Rent", "target": "Expenses", "weight": 950 }
+        ],
+        "nodeWidth": 14, "fill": "#608ada", "dataLabelsPaint": "#45454d"
+    }]
+}

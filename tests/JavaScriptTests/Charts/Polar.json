@@ -1,0 +1,5 @@
+{
+    "chart": "polar",
+    "series": [{ "type": "polarLine", "values": [5, 7, 3, 9, 6], "isClosed": true }],
+    "angleAxes": [{ "labels": ["a", "b", "c", "d", "e"] }]
+}

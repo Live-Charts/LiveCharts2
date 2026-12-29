@@ -1,0 +1,11 @@
+{
+    "chart": "treemap",
+    "series": [{
+        "type": "treemap",
+        "values": [
+            { "name": "Asia", "children": [{ "name": "China", "value": 1400 }, { "name": "Japan", "value": 125 }] },
+            { "name": "Europe", "children": [{ "name": "Germany", "value": 83 }, { "name": "Spain", "value": 46 }] }
+        ],
+        "padding": 4, "fill": "#608ada", "dataLabelsPaint": "#fff"
+    }]
+}

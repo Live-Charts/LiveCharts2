@@ -189,6 +189,46 @@ jobs:
           livecharts-suffix: ${{ needs.prepare.outputs.suffix }}
           test-type: json
 
+  # the .wasm of LiveCharts for JavaScript, and the charts that it draws are the same as the ones of .NET
+  test-javascript:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.0.1
+
+      # the compiler of the .wasm needs a newer SDK than the other projects
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5.0.1
+        with:
+          dotnet-version: '10.0.303'
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 26
+
+      - name: Build the .wasm
+        working-directory: src/LiveChartsCore.JavaScript
+        run: dotnet publish -c Release -o out
+
+      - name: Run JavaScript tests
+        run: dotnet run --project tests/JavaScriptTests/JavaScriptTests.csproj -c Debug --report-trx
+
+      - name: Upload the .wasm
+        uses: actions/upload-artifact@v6.0.0
+        with:
+          name: livecharts-wasm
+          path: src/LiveChartsCore.JavaScript/out/browser
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v6.0.0
+        with:
+          name: test-results-javascript-${{ github.job }}--attempt-${{ github.run_attempt }}
+          retention-days: 30
+          path: "**/*.trx"
+
   report-code-coverage:
     runs-on: ubuntu-24.04
     if: ${{ needs.test-core.result == 'success' && needs.test-snapshot.result == 'success' }}

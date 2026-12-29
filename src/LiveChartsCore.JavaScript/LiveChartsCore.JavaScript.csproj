@@ -1,0 +1,41 @@
+<Project Sdk="NetWasm.Sdk/0.18.0-preview.1">
+
+  <!--
+  LiveCharts for JavaScript: this project is compiled to a .wasm, a page loads a chart from a JSON and draws its commands.
+
+  The compiler, NetWasm, needs a newer .NET SDK than the other projects, see the global.json of this folder, so run the
+  commands here: dotnet publish -c Release -o out
+
+  It is not in the solutions, and it is not published.
+  -->
+  <PropertyGroup>
+    <OutputType>JsModule</OutputType>
+    <NetWasmJavaScriptHosts>page</NetWasmJavaScriptHosts>
+    <TargetFramework>net10.0-netwasm</TargetFramework>
+    <AssemblyName>LiveCharts</AssemblyName>
+    <RootNamespace>LiveChartsCore.JavaScript</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <!-- the smallest download -->
+  <PropertyGroup>
+    <NetWasmOptimization>Os</NetWasmOptimization>
+    <NetWasmOptimizerConverge>true</NetWasmOptimizerConverge>
+    <NetWasmOptimizerLowMemoryUnused>true</NetWasmOptimizerLowMemoryUnused>
+    <!-- it makes the file smaller, but larger once it is compressed -->
+    <NetWasmOptimizerMergeSimilarFunctions>false</NetWasmOptimizerMergeSimilarFunctions>
+    <!-- the names of the types, LiveCharts never reads them -->
+    <NetWasmTypeNames>None</NetWasmTypeNames>
+  </PropertyGroup>
+
+  <!-- the functions of Page.cs, the page gives them when it opens the .wasm -->
+  <ItemGroup>
+    <NetWasmJavaScriptModule Include="livecharts" HostSupplied="true" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../LiveChartsCore.Json/LiveChartsCore.Json.csproj" />
+  </ItemGroup>
+
+</Project>

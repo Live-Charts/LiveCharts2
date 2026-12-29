@@ -1,0 +1,11 @@
+{
+    "title": { "type": "label", "text": "Sales", "textSize": 20 },
+    "series": [
+        { "type": "column", "name": "Mary", "values": [2, 5, null, 4], "dataLabelsPaint": "#333", "dataLabelsFormatter": "{value:N2} kg" },
+        { "type": "line", "name": "Ana", "values": [3, 1, 6, 2], "geometry": "star", "stroke": "#f44336" },
+        { "type": "stepLine", "name": "José", "values": [1, 4, 2, 5], "fill": null }
+    ],
+    "xAxes": [{ "labels": ["Jan", "Feb", "Mar", "Apr"], "labelsRotation": 30 }],
+    "sections": [{ "yi": 2, "yj": 3, "fill": "#2196f340" }],
+    "legendPosition": "right"
+}
