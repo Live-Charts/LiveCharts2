@@ -53,4 +53,22 @@ internal static partial class Page
     /// <summary>See <see cref="DrawCommands.Drawing.ITextMeasurer.GetAdvances"/>.</summary>
     [JSImport("getAdvances", "livecharts")]
     public static partial int[] GetAdvances(string family, int weight, int slant, string text);
+
+    /// <summary>Gets the number of a function of the chart, 0 when there is no function with the name.</summary>
+    [JSImport("findFunction", "livecharts")]
+    public static partial int FindFunction(int chart, string name);
+
+    /// <summary>Calls a function, see <see cref="FunctionKind"/>.</summary>
+    /// <returns>The text or the color, null when it returned nothing.</returns>
+    [JSImport("call", "livecharts")]
+    public static partial string? Call(int function, int kind, double[] numbers, int[] objects);
+
+    /// <summary>Calls the function of a "mapping" with an item of the values, in JSON.</summary>
+    /// <returns>x, y and weight, or x, high, open, close and low, or null for a gap.</returns>
+    [JSImport("callMapping", "livecharts")]
+    public static partial double[]? CallMapping(int function, string model, int index);
+
+    /// <summary>Calls the function of an animation.</summary>
+    [JSImport("callEasing", "livecharts")]
+    public static partial double CallEasing(int function, double progress);
 }

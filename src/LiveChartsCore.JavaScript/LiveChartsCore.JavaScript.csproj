@@ -38,4 +38,12 @@
     <ProjectReference Include="../LiveChartsCore.Json/LiveChartsCore.Json.csproj" />
   </ItemGroup>
 
+  <!-- the files of js go next to the .wasm -->
+  <Target Name="CopyScripts" AfterTargets="Publish">
+    <ItemGroup>
+      <Scripts Include="js/*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(Scripts)" DestinationFolder="$(PublishDir)browser" />
+  </Target>
+
 </Project>
