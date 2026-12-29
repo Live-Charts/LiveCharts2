@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+  A backend that draws nothing by itself: its geometries write simple drawing commands (rectangles, circles, lines...),
+  and a painter of any platform draws them. It references no graphics library.
+
+  It is not in publish.yml yet, so it is not published.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>LiveChartsCore.DrawCommands</AssemblyName>
+    <RootNamespace>LiveChartsCore.DrawCommands</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <Import Project="../../build/BannedApis.Build.props" />
+
+  <ItemGroup>
+    <ProjectReference Include="../LiveChartsCore/LiveChartsCore.csproj" />
+    <ProjectReference Include="../../generators/LiveChartsGenerators/LiveChartsGenerators.csproj">
+      <OutputItemType>Analyzer</OutputItemType>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </ProjectReference>
+  </ItemGroup>
+
+  <!-- the properties of the charts, the same files every view uses -->
+  <ItemGroup>
+    <Compile Include="../skiasharp/_Shared/SourceGenDrawnView.*.cs" Link="Views/Shared/%(Filename).cs" />
+    <Compile Include="../skiasharp/_Shared/SourceGenChart.*.cs" Link="Views/Shared/%(Filename).cs" />
+    <Compile Include="../skiasharp/_Shared/SourceGenCartesianChart.*.cs" Link="Views/Shared/%(Filename).cs" />
+  </ItemGroup>
+
+</Project>

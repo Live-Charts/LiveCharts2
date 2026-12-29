@@ -1,0 +1,25 @@
+<Project Sdk="MSTest.Sdk/4.0.2">
+
+  <!--
+  Draws the same charts with SkiaSharp and with the drawing commands, and compares the pixels.
+  The charts are written once (Charts), they are compiled here for the commands and in Skia/ for SkiaSharp.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <DefineConstants>$(DefineConstants);DRAW_COMMANDS_LVC</DefineConstants>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <Compile Include="Charts/*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/LiveChartsCore.DrawCommands/LiveChartsCore.DrawCommands.csproj" />
+    <ProjectReference Include="Skia/DrawCommandsTests.Skia.csproj" />
+  </ItemGroup>
+
+</Project>
