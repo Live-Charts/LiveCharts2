@@ -1,4 +1,4 @@
-// The sample's race (ViewModelsSamples/Bars/Race/ViewModel.cs): after a second, every 100 ms each pilot gains a random
+// The sample's race: after a second, every 100 ms each pilot gains a random
 // 0-99 points and the rows are sorted again. The series is keyed by name ("key": "name" in the JSON), so a pilot
 // keeps its bar and its color while the bars slide to their new places.
 // Each bar has the color of its pilot. The chart calls this function each time it measures a point; point.model is the

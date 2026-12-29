@@ -1,4 +1,4 @@
-// The sample's buttons (ViewModelsSamples/Pies/AutoUpdate/ViewModel.cs): each slice is a series with one value. "Update Series"
+// The sample's buttons: each slice is a series with one value. "Update Series"
 // changes the value of every slice in place, so it animates.
 export default function ({ chart, button, random }) {
   const { series } = chart.get('chart');

@@ -1,4 +1,4 @@
-// The sample's data and buttons (ViewModelsSamples/Axes/Paging/ViewModel.cs): 100 columns made of a random trend,
+// The sample's data and buttons: 100 columns made of a random trend,
 // shown 10 at a time by setting the X axis limits; "Clear" shows them all again.
 export default function ({ chart, button, random }) {
   let trend = 100;

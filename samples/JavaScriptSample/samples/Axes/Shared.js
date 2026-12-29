@@ -1,4 +1,4 @@
-// The sample's data (ViewModelsSamples/Axes/Shared/ViewModel.cs): two random walks, 100 and 50 points. The two X axes
+// The sample's data: two random walks, 100 and 50 points. The two X axes
 // are shared, zoom one chart and the other follows.
 import { SharedAxes } from '../../../../src/LiveChartsCore.JavaScript/out/browser/livecharts.js';
 

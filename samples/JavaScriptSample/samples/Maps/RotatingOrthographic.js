@@ -1,4 +1,4 @@
-// The sample's loop (ViewModelsSamples/Maps/RotatingOrthographic/ViewModel.cs): while the chart is shown, the globe
+// The sample's loop: while the chart is shown, the globe
 // turns to North America, then to Asia, then back, every 5 seconds (an animated rotateTo).
 export default function ({ chart, every }) {
   const path = [[-95, 35], [100, 35]];

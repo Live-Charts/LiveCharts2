@@ -1,4 +1,4 @@
-// The sample's timer (ViewModelsSamples/Maps/World/ViewModel.cs): after a second, every land takes a new random
+// The sample's timer: after a second, every land takes a new random
 // value every 500 ms.
 export default function ({ chart, every, random }) {
   const names = ['bra', 'mex', 'usa', 'can', 'ind', 'deu', 'jpn', 'chn', 'rus', 'fra', 'esp', 'kor', 'zaf', 'are'];

@@ -1,4 +1,4 @@
-// The sample's buttons (ViewModelsSamples/StepLines/AutoUpdate/ViewModel.cs): they add, change and remove items and series. "chart" is the
+// The sample's buttons: they add, change and remove items and series. "chart" is the
 // "id" of the chart in the JSON, and "series" and "values" have the methods of the C# collections.
 export default function ({ chart, button, random }) {
   const { series } = chart.get('chart');

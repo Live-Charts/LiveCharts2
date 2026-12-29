@@ -1,4 +1,4 @@
-// The sample's slider (ViewModelsSamples/Axes/LabelsRotation/ViewModel.cs): the Y axis labels' rotation, in degrees.
+// The sample's slider: the Y axis labels' rotation, in degrees.
 export const functions = {
   // the text of each label of the X axis
   multiLine(value) {
