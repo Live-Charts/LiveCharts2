@@ -99,7 +99,9 @@ internal sealed partial class JsonReader
         v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out var value) ? value : throw NotA("an integer number", v);
 
     public string ReadString(JsonElement v) =>
-        v.ValueKind == JsonValueKind.String ? v.GetString()! : throw NotA("a text", v);
+        v.ValueKind != JsonValueKind.String ? throw NotA("a text", v)
+        : _scope is null ? v.GetString()!
+        : ReadText(v.GetString()!, _scope);
 
     public DateTime ReadDate(JsonElement v) =>
         v.ValueKind == JsonValueKind.String && TryParseDate(v.GetString()!, out var date)
@@ -166,12 +168,17 @@ internal sealed partial class JsonReader
     }
 
     /// <summary>A color, or an object with its "type".</summary>
-    public Paint ReadPaint(JsonElement v) =>
-        v.ValueKind == JsonValueKind.Object
+    public Paint ReadPaint(JsonElement v)
+    {
+        // no paint is also valid there
+        if (_scope is not null && v.ValueKind == JsonValueKind.String && TryReadPaint(v.GetString()!, _scope, out var paint)) return paint!;
+
+        return v.ValueKind == JsonValueKind.Object
             ? ReadObject<Paint>(v, string.Empty)
             : v.ValueKind == JsonValueKind.String
                 ? new SolidColorPaint(ReadColor(v))
                 : throw NotA("a color (\"#2196f3\") or a paint", v);
+    }
 
     #endregion
 
@@ -219,6 +226,8 @@ internal sealed partial class JsonReader
             "angleAxes" or "radiusAxes" => "polarAxis",
             "sections" => "rectangularSection",
             "drawMarginFrame" => "drawMarginFrame",
+            "tooltip" => "tooltip",
+            "legend" => "legend",
             _ => null
         };
 

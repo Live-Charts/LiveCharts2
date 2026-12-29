@@ -45,7 +45,7 @@ internal sealed partial class JsonReader
 
     private ISeries ReadSeries(string type, ISeries series, JsonElement v)
     {
-        if (series is SankeySeries<SankeyNode, ColoredRoundedRectangleGeometry, LabelGeometry> sankey)
+        if (series is SankeySeries<SankeyNode, ColoredRoundedRectangleGeometry, PointLabel> sankey)
         {
             _ = SetProperties(type, series, v, "values", "links");
             ReadSankey(sankey, v);
@@ -90,7 +90,7 @@ internal sealed partial class JsonReader
                 data.GaugeValue.Value = ReadDouble(v);
                 return true;
 
-            case "values" or "links" when series is SankeySeries<SankeyNode, ColoredRoundedRectangleGeometry, LabelGeometry>:
+            case "values" or "links" when series is SankeySeries<SankeyNode, ColoredRoundedRectangleGeometry, PointLabel>:
                 throw Error("the links of a sankey need its nodes, set a new series");
 
             case "values":
@@ -119,11 +119,15 @@ internal sealed partial class JsonReader
                 data.PointCreated = IsNull(v) ? static _ => { } : ReadFunction<Action<ChartPoint>>(v);
                 return true;
 
+            case "dataLabel":
+                SetDataLabel(series, v);
+                return true;
+
             case "visualStates":
                 ReadVisualStates(series, v);
                 return true;
 
-            case "valueMapper" or "childrenMapper" or "labelMapper" when series is TreemapSeries<object, RoundedRectangleGeometry, LabelGeometry>:
+            case "valueMapper" or "childrenMapper" or "labelMapper" when series is TreemapSeries<object, RoundedRectangleGeometry, PointLabel>:
                 throw Error("the values of a treemap are nodes, { \"name\", \"value\", \"children\" }, they do not need it");
 
             case "key":
@@ -177,7 +181,7 @@ internal sealed partial class JsonReader
 
         var (modelType, mapping) = (data.ModelType, data.Mapping);
 
-        if (series is TreemapSeries<object, RoundedRectangleGeometry, LabelGeometry> treemap)
+        if (series is TreemapSeries<object, RoundedRectangleGeometry, PointLabel> treemap)
         {
             if (modelType is not (null or "treemapNode") || mapping is not null) throw Error("the values of a treemap are nodes, { \"name\", \"value\", \"children\" }");
 
@@ -360,7 +364,7 @@ internal sealed partial class JsonReader
     }
 
     /// <summary>The nodes, and the links between them: { "source", "target", "weight" }, a node is named by its "id" or its "name".</summary>
-    private void ReadSankey(SankeySeries<SankeyNode, ColoredRoundedRectangleGeometry, LabelGeometry> series, JsonElement v)
+    private void ReadSankey(SankeySeries<SankeyNode, ColoredRoundedRectangleGeometry, PointLabel> series, JsonElement v)
     {
         var nodes = new Dictionary<string, SankeyNode>();
 
@@ -396,7 +400,7 @@ internal sealed partial class JsonReader
     /// </summary>
     private ISeries CreateGauge(string type, JsonElement v)
     {
-        var series = new PieSeries<object, DoughnutGeometry, LabelGeometry>(isGauge: true, isGaugeFill: type == "gaugeBackground");
+        var series = new PieSeries<object, DoughnutGeometry, PointLabel>(isGauge: true, isGaugeFill: type == "gaugeBackground");
 
         if (type == "gaugeBackground")
         {

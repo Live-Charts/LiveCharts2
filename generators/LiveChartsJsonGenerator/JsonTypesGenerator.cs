@@ -212,7 +212,7 @@ public class JsonTypesGenerator : IIncrementalGenerator
     // the types that a "type" can create, an object of any other type has no JSON
     private static readonly HashSet<string> s_objects =
     [
-        "ISeries", "IGeoSeries", "ICartesianAxis", "IPolarAxis", "IChartElement", "IChartLegend", "PathEffect", "ImageFilter", "DrawnMap", "HeatLand"
+        "ISeries", "IGeoSeries", "ICartesianAxis", "IPolarAxis", "IChartElement", "IChartLegend", "IChartTooltip", "PathEffect", "ImageFilter", "DrawnMap", "HeatLand"
     ];
 
     /// <summary>The names of System.Text.Json: SVGPath is "svgPath".</summary>

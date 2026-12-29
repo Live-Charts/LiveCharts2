@@ -106,7 +106,7 @@ internal sealed class TextTemplate
 
     private static void CheckName(string name, Type source, string property, JsonReader reader)
     {
-        string[] names = source == typeof(ChartPoint) ? s_ofAPoint : source == typeof(GeoTooltipValue) ? ["value", "series"] : ["value"];
+        string[] names = source == typeof(ChartPoint) ? s_ofAPoint : source == typeof(GeoTooltipValue) ? ["value", "series"] : source == typeof(LegendItem) ? ["series", "visible", "index"] : ["value"];
 
         if (Array.IndexOf(names, name) < 0 && !(source == typeof(ChartPoint) && name.StartsWith(Model, StringComparison.Ordinal)))
             throw reader.Error($"\"{{{name}}}\" is not one of its values: {string.Join(", ", names)}. A calculation is a function, \"@myFunction\"");
@@ -165,6 +165,7 @@ internal sealed class TextTemplate
     private static object? GetValue(object source, string name) => source switch
     {
         ChartPoint point => GetValue(point, name),
+        LegendItem item => name == "series" ? item.Series.Name : name == "index" ? item.Index : item.Series.IsVisible,
         GeoTooltipValue land => name == "series" ? land.Series.Name : land.Value,
         _ => source
     };
