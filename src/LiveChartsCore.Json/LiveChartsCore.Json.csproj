@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+  Creates a chart from a JSON. The charts are the ones of LiveChartsCore.DrawCommands, so any platform with a painter can
+  show them.
+
+  It is not in publish.yml yet, so it is not published.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>LiveChartsCore.Json</AssemblyName>
+    <RootNamespace>LiveChartsCore.Json</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <Import Project="../../build/BannedApis.Build.props" />
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="JsonTests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../LiveChartsCore.DrawCommands/LiveChartsCore.DrawCommands.csproj" />
+    <ProjectReference Include="../../generators/LiveChartsJsonGenerator/LiveChartsJsonGenerator.csproj">
+      <OutputItemType>Analyzer</OutputItemType>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </ProjectReference>
+  </ItemGroup>
+
+</Project>
