@@ -487,6 +487,8 @@ public class GeoMapChart : Chart
         // the data can still change, and queue a measure, after the map released its resources; Load() measures again.
         if (_isUnloaded) return;
 
+        InvokeOnMeasuring();
+
         // Snapshot last frame's measured elements into _toDeleteElements; each
         // AddVisual call below pulls its element out of the set. Anything
         // still there at the bottom (CollectVisuals) gets removed from the
@@ -678,6 +680,7 @@ public class GeoMapChart : Chart
                 this);
         }
 
+        InvokeOnUpdateStarted();
         Canvas.Invalidate();
     }
 
