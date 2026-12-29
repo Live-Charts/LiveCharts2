@@ -70,6 +70,8 @@ chart.view.series.add({ type: 'line', values: [1, 2] });
 What is read of a list is a copy, `values.push(5)` is an error. `chart.unload()` removes the chart, when its canvas is not in the page
 anymore.
 
+`SharedAxes.set(chart.get('x'), other.get('x'))` gives the same limits to the axes of two charts, also when one of them zooms.
+
 ### Functions
 
 The JSON names a function, `"@money"`, and the function goes with the chart. It receives the same as in C#:
