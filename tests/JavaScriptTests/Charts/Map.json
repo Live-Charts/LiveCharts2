@@ -1,0 +1,7 @@
+{
+    "chart": "map",
+    "series": [{
+        "type": "heatLand",
+        "lands": [{ "name": "bra", "value": 13 }, { "name": "mex", "value": 10 }, { "name": "usa", "value": 15 }]
+    }]
+}

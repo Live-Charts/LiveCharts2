@@ -1,0 +1,12 @@
+{
+    "series": [{
+        "type": "line", "modelType": "dateTimePoint",
+        "values": [
+            { "dateTime": "2026-01-31", "value": 4 },
+            { "dateTime": "2026-02-10", "value": 7.25 },
+            { "dateTime": "2026-02-28", "value": -1.5 }
+        ]
+    }],
+    "xAxes": [{ "type": "dateTimeAxis", "interval": "1.00:00:00", "dateFormatter": "{value:MMM d, yyyy}" }],
+    "yAxes": [{ "labeler": "${value:#,##0.00}" }]
+}

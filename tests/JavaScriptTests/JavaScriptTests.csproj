@@ -1,0 +1,23 @@
+<Project Sdk="MSTest.Sdk/4.0.2">
+
+  <!--
+  Creates the same charts with .NET and with the .wasm, both must write the same drawing commands. It needs Node.js 25,
+  or newer, and the .wasm, see src/LiveChartsCore.JavaScript.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/LiveChartsCore.Json/LiveChartsCore.Json.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Charts/*.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="frames.mjs" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../src/LiveChartsCore.JavaScript/out/browser/**" LinkBase="wasm" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

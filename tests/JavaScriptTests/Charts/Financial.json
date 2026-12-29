@@ -1,0 +1,9 @@
+{
+    "series": [
+        {
+            "type": "candlesticks", "modelType": "financialPointI",
+            "values": [{ "high": 523, "open": 500, "close": 450, "low": 400 }, { "high": 500, "open": 450, "close": 490, "low": 420 }]
+        },
+        { "type": "scatter", "values": [[0.5, 430, 10], [1, 460, 40]], "geometrySize": 40 }
+    ]
+}
