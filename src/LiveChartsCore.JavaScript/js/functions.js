@@ -103,6 +103,7 @@ export class Functions {
   #getArgument(kind, numbers, objects, number) {
     const chart = this.#getChart(number);
     const points = ids => Array.from(ids, id => chart.getPoint(id));
+    const node = id => ({ name: chart.read(id, 'name') });
     const position = { x: numbers[0], y: numbers[1] };
 
     switch (kind) {
@@ -120,6 +121,8 @@ export class Functions {
           visualElements: Array.from(objects.slice(1), id => chart.getElement(id))
         };
       case 10: return { chart: chart.owner, pointerLocation: position, visualElement: chart.getElement(objects[0]) };
+      case 11: return node(objects[0]);
+      case 12: return { source: node(objects[0]), target: node(objects[1]), weight: numbers[0] };
       default: throw new Error(`unknown kind ${kind}`);
     }
   }

@@ -123,3 +123,11 @@ export class JsonChart {
 
   get #wasm() { return this.#objects.wasm; }
 }
+
+// chart.series = [...] would only add a property to this object, and the chart would not change
+Object.setPrototypeOf(JsonChart.prototype, new Proxy({}, {
+  set(target, name, value, chart) {
+    if (typeof name !== 'string') return Reflect.set(target, name, value, chart);
+    throw new TypeError(`"${name}" is not in this object, the properties of the chart are in its view: chart.view.${name}`);
+  }
+}));

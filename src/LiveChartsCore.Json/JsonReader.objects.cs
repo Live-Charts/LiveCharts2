@@ -291,6 +291,9 @@ internal sealed partial class JsonReader
             case SourceGenChart chart:
                 return TrySetCommand(chart, name, v);
 
+            case SourceGenMapChart map:
+                return TrySetEvent(map, name, v);
+
             case ISeries series:
                 return TrySetSeries(series, name, v);
 

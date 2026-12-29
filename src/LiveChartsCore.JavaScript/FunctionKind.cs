@@ -56,4 +56,10 @@ internal enum FunctionKind
 
     /// <summary>The x and the y of the pointer, and the element.</summary>
     VisualElement = 10,
+
+    /// <summary>A node of a sankey.</summary>
+    Node = 11,
+
+    /// <summary>The source and the target of a link of a sankey, the number is its weight.</summary>
+    Link = 12,
 }

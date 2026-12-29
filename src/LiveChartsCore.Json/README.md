@@ -193,10 +193,13 @@ error when the chart loads.
 | `updateStarted` | `Action<ChartCommandArgs>` |
 | `visualElementsPointerDown` | `Action<VisualElementsEventArgs>` |
 | `pointerDown`, of a title or a visual element | `Action<IInteractable, VisualElementEventArgs>` |
+| `labelMapper`, `nodeColorMapper`, of a sankey | `Func<SankeyNode, string>`, `Func<SankeyNode, LvcColor>` |
+| `linkColorMapper`, of a sankey | `Func<SankeyLink<SankeyNode>, LvcColor>` |
 | a text or a color in the `itemTemplate` of a tooltip, or in a `dataLabel` | `Func<ChartPoint, string>`, `Func<ChartPoint, Paint>` |
 | a text or a color in the `content` of a tooltip | `Func<IEnumerable<ChartPoint>, string>`, `Func<IEnumerable<ChartPoint>, Paint>` |
 
-The events of a chart are its commands in C#, `PointerPressedCommand`, without "Command".
+The events of a chart are its commands in C#, `PointerPressedCommand`, without "Command". A map has no commands, it
+has the functions of its events: `dataPointerDown`, `hoveredPointsChanged` and `visualElementsPointerDown`.
 
 The visual states of a series are also in the JSON. LiveCharts uses the one with the name `Hover`, and a function can use any:
 

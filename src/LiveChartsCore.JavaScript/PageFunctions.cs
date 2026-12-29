@@ -21,6 +21,8 @@
 // SOFTWARE.
 
 using System.Text.Json;
+using LiveChartsCore.Defaults;
+using LiveChartsCore.Drawing;
 using LiveChartsCore.Geo;
 using LiveChartsCore.Json;
 using LiveChartsCore.Kernel;
@@ -84,6 +86,12 @@ internal sealed class PageFunctions(int chart)
             return (IInteractable _, VisualElementEventArgs args) => Call(
                 f, FunctionKind.VisualElement, [args.PointerLocation.X, args.PointerLocation.Y], [Objects.GetId(args.VisualElement)]);
 
+        if (type == typeof(Func<SankeyNode, string>)) return (SankeyNode node) => Call(f, node);
+        if (type == typeof(Func<SankeyNode, LvcColor>)) return (SankeyNode node) => GetColor(reader, Call(f, node));
+        if (type == typeof(Func<SankeyLink<SankeyNode>, LvcColor>))
+            return (SankeyLink<SankeyNode> link) => GetColor(
+                reader, Page.Call(f, (int)FunctionKind.Link, [link.Weight], [Objects.GetId(link.Source), Objects.GetId(link.Target)]));
+
         // a function of a point is also a function of any of its generic types
         if (type.IsAssignableFrom(typeof(Func<ChartPoint, string>))) return (ChartPoint point) => Call(f, point) ?? string.Empty;
         if (type.IsAssignableFrom(typeof(Action<ChartPoint>))) return (ChartPoint point) => { _ = Call(f, point); };
@@ -112,6 +120,9 @@ internal sealed class PageFunctions(int chart)
         return result;
     }
 
+    private static string? Call(int f, SankeyNode node) =>
+        Page.Call(f, (int)FunctionKind.Node, s_noNumbers, [Objects.GetId(node)]);
+
     private static void Call(int f, FunctionKind kind, double[] numbers, int[] objects) =>
         _ = Page.Call(f, (int)kind, numbers, objects);
 
@@ -121,6 +132,14 @@ internal sealed class PageFunctions(int chart)
         if (paint is null) return null;
         using var document = JsonDocument.Parse(paint is ['{', ..] ? paint : $"\"{JsonEncodedText.Encode(paint)}\"");
         return reader.ReadPaint(document.RootElement);
+    }
+
+    // without a color it is not painted
+    private static LvcColor GetColor(JsonReader reader, string? color)
+    {
+        if (color is null) return LvcColor.Empty;
+        using var document = JsonDocument.Parse($"\"{JsonEncodedText.Encode(color)}\"");
+        return reader.ReadColor(document.RootElement);
     }
 
     // x, y and weight, or x, high, open, close and low

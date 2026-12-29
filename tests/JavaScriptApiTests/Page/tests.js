@@ -124,6 +124,12 @@ export const tests = {
     equal(chart.get('s').isVisible, true, 'after the errors, isVisible');
   },
 
+  async 'a property of the chart in the wrong object is an error'() {
+    const { chart } = await load({ series: [columns] });
+    await fails(() => { chart.series = []; }, 'chart.view.series');
+    equal(chart.view.series.length, 1);
+  },
+
   async 'an unloaded chart does nothing'() {
     const { chart, canvas } = await load({ series: [columns] });
     const series = chart.get('s');
@@ -427,6 +433,57 @@ export const tests = {
     equal([polish.months[2], polish.monthsWithDay[2]], ['marzec', 'marca']);
     equal([hindi.groupSizes, arabic.rightToLeft, spanish.rightToLeft], [[3, 2], true, false]);
     equal(greek.monthsWithDay[0], 'Ιανουαρίου');
+  },
+
+  async 'the events of a map'() {
+    const last = {};
+    const names = ['dataPointerDown', 'hoveredPointsChanged'];
+    const square = {
+      type: 'Feature', properties: { name: 'Square', shortName: 'sq', setOf: 'x' },
+      geometry: { type: 'MultiPolygon', coordinates: [[[[-90, -45], [90, -45], [90, 45], [-90, 45], [-90, -45]]]] }
+    };
+    const { chart, canvas } = await load({
+      chart: 'map', activeMap: { type: 'geoJson', data: { type: 'FeatureCollection', features: [square] } },
+      ...Object.fromEntries(names.map(name => [name, `@${name}`]))
+    }, Object.fromEntries(names.map(name => [name, args => {
+      last[name] = name === 'dataPointerDown' ? args.map(point => point.model) : { ...args, name: args.newPoints[0]?.model.name };
+    }])));
+
+    const place = { x: 300, y: 200 };
+    await until(() => chart.getPointsAt(place).length === 1, 'the map is drawn');
+
+    send(canvas, 'pointermove', place);
+    await until(() => last.hoveredPointsChanged);
+    equal([last.hoveredPointsChanged.name, last.hoveredPointsChanged.oldPoints], ['square', []]);
+
+    send(canvas, 'pointerdown', place);
+    send(canvas, 'pointerup', place);
+    await until(() => last.dataPointerDown);
+    equal(last.dataPointerDown, [{ name: 'square', shortName: 'sq' }]);
+    equal(last.hoveredPointsChanged.chart === chart, true, 'the chart');
+  },
+
+  async 'the functions of a sankey receive its nodes and its links'() {
+    const links = [];
+    const { canvas, draws } = await load({
+      chart: 'sankey',
+      series: [{
+        type: 'sankey', dataLabelsPaint: '#000', labelMapper: '@text', nodeColorMapper: '@node', linkColorMapper: '@link',
+        values: [{ name: 'Bills' }, { name: 'Needs' }], links: [{ source: 'Bills', target: 'Needs', weight: 320 }]
+      }]
+    }, {
+      text: node => `<${node.name}>`,
+      node: node => node.name === 'Bills' ? '#ff0000' : '#0000ff',
+      link: link => { links.push(link); return '#00ff00'; }
+    });
+
+    await draws('<Bills>');
+    await draws('<Needs>');
+    equal(links[0], { source: { name: 'Bills' }, target: { name: 'Needs' }, weight: 320 });
+
+    const colors = () => new Set(Array.from({ length: 600 }, (_, x) => colorAt(canvas, { x, y: 200 })));
+    await until(() => colors().has(GREEN), 'the color of the link');
+    equal([colors().has(RED), colors().has(BLUE)], [true, true], 'the colors of the nodes');
   },
 
   async 'a map rotates'() {
