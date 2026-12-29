@@ -93,6 +93,26 @@ public class TextsTests
             }
             """),
 
+        // a null has a point without a series, and the labels that are out of the pie also measure its text
+        ["EmptyPoints"] = (
+            () => new PieChart
+            {
+                Series =
+                [
+                    new PieSeries<double?> { Name = "a", Values = [null, 2], DataLabelsPaint = Black(), DataLabelsPosition = PolarLabelsPosition.Outer, DataLabelsFormatter = x => x.Context.Series is null ? "" : $"{x.Context.Series.Name} 2" },
+                    new PieSeries<double?> { Name = "b", Values = [3, null] }
+                ]
+            },
+            """
+            {
+                "chart": "pie",
+                "series": [
+                    { "type": "pie", "name": "a", "values": [null, 2], "dataLabelsPaint": "#000", "dataLabelsPosition": "outer", "dataLabelsFormatter": "{series} {value}" },
+                    { "type": "pie", "name": "b", "values": [3, null] }
+                ]
+            }
+            """),
+
         ["Pie"] = (
             () => new PieChart
             {
