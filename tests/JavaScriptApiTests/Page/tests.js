@@ -126,9 +126,12 @@ export const tests = {
 
   async 'an unloaded chart does nothing'() {
     const { chart, canvas } = await load({ series: [columns] });
+    const series = chart.get('s');
     chart.unload();
     chart.unload();
     await fails(() => chart.get('s'), 'the chart was unloaded');
+    await fails(() => series.isVisible, 'the chart was unloaded');
+    await fails(() => { series.isVisible = false; }, 'the chart was unloaded');
     send(canvas, 'pointermove', { x: 50, y: 50 });
     canvas.style.width = '200px';
     await wait(100);
