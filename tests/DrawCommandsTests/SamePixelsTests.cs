@@ -135,9 +135,13 @@ public class SamePixelsTests
 
     private static void Measure(Chart chart)
     {
-        chart.IsLoaded = true;
-        chart._isFirstDraw = true;
-        chart.Measure();
+        // a map also measures by itself when it rotates, in other thread
+        lock (chart.Canvas.Sync)
+        {
+            chart.IsLoaded = true;
+            chart._isFirstDraw = true;
+            chart.Measure();
+        }
     }
 
     private static bool IsSame(SKColor[] expected, SKColor[] actual, int index, int tolerance)
