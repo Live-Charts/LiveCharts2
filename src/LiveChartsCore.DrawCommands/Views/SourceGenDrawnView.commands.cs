@@ -131,6 +131,28 @@ public abstract partial class SourceGenDrawnView : IBackendView
         return true;
     }
 
+    /// <summary>
+    /// Writes the chart as it is when its animations end, for an image. The control that shows a chart in the screen uses
+    /// <see cref="DrawFrame(CommandsWriter)"/>.
+    /// </summary>
+    /// <param name="commands">The writer.</param>
+    public void DrawImage(CommandsWriter commands)
+    {
+        var chart = ((IChartView)this).CoreChart;
+
+        CoreCanvas.DisableAnimations = true;
+        Load();
+
+        lock (CoreCanvas.Sync) Invoke(chart.Measure, Culture ?? CultureInfo.CurrentCulture);
+
+        // some shapes need the frame before to know where they are, the band of a range line for example
+        var count = 0;
+        CoreCanvas.Invalidate();
+        while (DrawFrame(commands) && ++count < 10) { }
+
+        chart.UnloadAfterImage();
+    }
+
     /// <summary>The pointer moved, in the coordinates of the chart.</summary>
     public abstract void PointerMove(float x, float y);
 

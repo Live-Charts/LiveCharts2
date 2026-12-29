@@ -1,5 +1,6 @@
 using System.Reflection;
 using LiveChartsCore;
+using LiveChartsCore.Cli;
 using LiveChartsCore.Geo;
 using LiveChartsCore.DrawCommands.Drawing;
 using LiveChartsCore.Kernel.Sketches;
@@ -83,7 +84,7 @@ public class SamePixelsTests
         var color = skia.CoreChart.GetTheme().VirtualBackroundColor;
         var background = new SKColor(color.R, color.G, color.B, color.A);
         var writer = new CommandsWriter();
-        using var painter = new SkiaPainter();
+        using var painter = new SkiaPainter(TestsInitializer.Texts);
         SKColor[]? first = null, last = null;
 
         try

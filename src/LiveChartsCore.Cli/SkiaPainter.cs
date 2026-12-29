@@ -1,20 +1,47 @@
+// The MIT License(MIT)
+//
+// Copyright(c) 2021 Alberto Rodriguez Orozco & LiveCharts Contributors
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy
+// of this software and associated documentation files (the "Software"), to deal
+// in the Software without restriction, including without limitation the rights
+// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+// copies of the Software, and to permit persons to whom the Software is
+// furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in all
+// copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+// SOFTWARE.
+
+
 using System.Text;
 using LiveChartsCore.DrawCommands.Drawing;
 using SkiaSharp;
 
-namespace DrawCommandsTests;
+namespace LiveChartsCore.Cli;
 
 /// <summary>
 /// Paints a frame with SkiaSharp. It is an example of what a platform needs to draw the charts: it reads the numbers of
 /// <see cref="DrawCommand"/> in order, and knows nothing about series or axes.
 /// </summary>
-public sealed class SkiaPainter : IDisposable
+/// <param name="texts">Draws the texts, it must be the one that measures them.</param>
+public sealed class SkiaPainter(SkiaTexts texts) : IDisposable
 {
     private readonly SKPaint _paint = new();
 
     // what the frame defines, by id
     private readonly Dictionary<int, SKObject> _resources = [];
 
+    /// <summary>Paints a frame.</summary>
+    /// <param name="canvas">The canvas.</param>
+    /// <param name="frame">The frame.</param>
     public void Paint(SKCanvas canvas, ReadOnlySpan<float> frame)
     {
         var reader = new Reader(frame);
@@ -101,7 +128,7 @@ public sealed class SkiaPainter : IDisposable
                 case DrawCommand.Font:
                     var (fontId, weight, slant, size) = ((int)reader.Next(), (int)reader.Next(), (int)reader.Next(), reader.Next());
                     var family = string.Concat(reader.Next((int)reader.Next()).ToArray().Select(x => (char)x));
-                    _resources[fontId] = SkiaTexts.GetFont(family, weight, slant, size);
+                    _resources[fontId] = texts.GetFont(family, weight, slant, size);
                     break;
 
                 case DrawCommand.Paint:
@@ -170,7 +197,7 @@ public sealed class SkiaPainter : IDisposable
                         _ = text.Append(new Rune((int)reader.Next()));
                         _ = reader.Next(); // its width, HarfBuzz places the characters here
                     }
-                    SkiaTexts.Draw(canvas, text.ToString(), position, font, isRightToLeft, _paint);
+                    texts.Draw(canvas, text.ToString(), position, font, isRightToLeft, _paint);
                     break;
 
                 default:
@@ -184,6 +211,7 @@ public sealed class SkiaPainter : IDisposable
         _resources.Clear();
     }
 
+    /// <inheritdoc/>
     public void Dispose() => _paint.Dispose();
 
     private T? GetResource<T>(float id) where T : SKObject => id < 0 ? null : (T)_resources[(int)id];
