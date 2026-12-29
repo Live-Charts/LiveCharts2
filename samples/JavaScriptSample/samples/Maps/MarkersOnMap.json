@@ -1,0 +1,37 @@
+{
+  "chart": "map",
+  "mapProjection": "mercator",
+  "resources": {
+    "cityMarker": {
+      "type": "visual",
+      "element": {
+        "type": "circleGeometry",
+        "width": 14,
+        "height": 14,
+        "fill": "#FF5733",
+        "stroke": "#FFFFFF",
+        "strokeThickness": 2,
+        "translateTransform": [-7, -7]
+      }
+    }
+  },
+  "series": [
+    {
+      "type": "heatLand",
+      "lands": [
+        { "name": "usa", "value": 15 },
+        { "name": "jpn", "value": 14 },
+        { "name": "esp", "value": 10 },
+        { "name": "bra", "value": 12 },
+        { "name": "aus", "value": 11 }
+      ]
+    }
+  ],
+  "visualElements": [
+    { "type": "geoVisual", "longitude": -74, "latitude": 40.71, "visual": "$cityMarker" },
+    { "type": "geoVisual", "longitude": 139.69, "latitude": 35.69, "visual": "$cityMarker" },
+    { "type": "geoVisual", "longitude": -3.7, "latitude": 40.42, "visual": "$cityMarker" },
+    { "type": "geoVisual", "longitude": -46.63, "latitude": -23.55, "visual": "$cityMarker" },
+    { "type": "geoVisual", "longitude": 151.21, "latitude": -33.87, "visual": "$cityMarker" }
+  ]
+}

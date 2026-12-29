@@ -1,0 +1,45 @@
+{
+  "legendPosition": "right",
+  "series": [
+    {
+      "type": "box",
+      "name": "Year 2023",
+      "modelType": "boxValue",
+      "values": [
+        { "max": 100, "thirdQuartile": 80, "firstQuartile": 60, "min": 20, "median": 70 },
+        { "max": 90, "thirdQuartile": 70, "firstQuartile": 50, "min": 30, "median": 60 },
+        { "max": 80, "thirdQuartile": 60, "firstQuartile": 40, "min": 10, "median": 50 }
+      ]
+    },
+    {
+      "type": "box",
+      "name": "Year 2024",
+      "modelType": "boxValue",
+      "values": [
+        { "max": 90, "thirdQuartile": 70, "firstQuartile": 50, "min": 30, "median": 60 },
+        { "max": 80, "thirdQuartile": 60, "firstQuartile": 40, "min": 10, "median": 50 },
+        { "max": 70, "thirdQuartile": 50, "firstQuartile": 30, "min": 20, "median": 40 }
+      ]
+    },
+    {
+      "type": "box",
+      "name": "Year 2025",
+      "modelType": "boxValue",
+      "values": [
+        { "max": 80, "thirdQuartile": 60, "firstQuartile": 40, "min": 10, "median": 50 },
+        { "max": 70, "thirdQuartile": 50, "firstQuartile": 30, "min": 20, "median": 40 },
+        { "max": 60, "thirdQuartile": 40, "firstQuartile": 20, "min": 10, "median": 30 }
+      ]
+    }
+  ],
+  "xAxes": [
+    {
+      "labels": ["Apperitizers", "Mains", "Desserts"],
+      "labelsRotation": 0,
+      "separatorsPaint": "#c8c8c8",
+      "separatorsAtCenter": false,
+      "ticksPaint": "#232323",
+      "ticksAtCenter": true
+    }
+  ]
+}

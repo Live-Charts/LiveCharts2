@@ -1,0 +1,76 @@
+[
+  {
+    "series": [
+      {
+        "type": "column",
+        "modelType": "errorValue",
+        "values": [
+          { "y": 65, "yError": 6 },
+          { "y": 70, "yErrorI": 15, "yErrorJ": 4 },
+          { "y": 35, "yError": 4 },
+          { "y": 70, "yError": 6 },
+          { "y": 30, "yError": 5 },
+          { "y": 60, "yErrorI": 4, "yErrorJ": 16 },
+          { "y": 65, "yError": 6 }
+        ],
+        "showError": true,
+        "padding": 0
+      },
+      {
+        "type": "column",
+        "modelType": "errorPoint",
+        "showError": true,
+        "padding": 0,
+        "values": [
+          { "x": 0, "y": 50, "xError": 0.2, "yError": 8 },
+          { "x": 1, "y": 45, "xErrorI": 0.1, "xErrorJ": 0.3, "yErrorI": 15, "yErrorJ": 4 },
+          { "x": 2, "y": 25, "xError": 0.3, "yError": 4 },
+          { "x": 3, "y": 30, "xError": 0.2, "yError": 6 },
+          { "x": 4, "y": 70, "xError": 0.2, "yError": 8 },
+          { "x": 5, "y": 30, "xError": 0.4, "yError": 4 },
+          { "x": 6, "y": 50, "xError": 0.3, "yError": 6 }
+        ]
+      }
+    ]
+  },
+  {
+    "series": [
+      {
+        "type": "line",
+        "modelType": "errorValue",
+        "values": [
+          { "y": 65, "yError": 6 },
+          { "y": 70, "yErrorI": 15, "yErrorJ": 4 },
+          { "y": 35, "yError": 4 },
+          { "y": 70, "yError": 6 },
+          { "y": 30, "yError": 5 },
+          { "y": 60, "yErrorI": 4, "yErrorJ": 16 },
+          { "y": 65, "yError": 6 }
+        ],
+        "showError": true,
+        "geometrySize": 4,
+        "fill": null
+      }
+    ]
+  },
+  {
+    "series": [
+      {
+        "type": "scatter",
+        "modelType": "errorDateTimePoint",
+        "showError": true,
+        "geometrySize": 10,
+        "values": [
+          { "dateTime": "2026-12-12", "y": 50, "xError": 0.2, "yError": 8 },
+          { "dateTime": "2026-12-13", "y": 45, "xErrorI": 0.1, "xErrorJ": 0.3, "yErrorI": 15, "yErrorJ": 4 },
+          { "dateTime": "2026-12-14", "y": 25, "xError": 0.3, "yError": 4 },
+          { "dateTime": "2026-12-15", "y": 30, "xError": 0.2, "yError": 6 },
+          { "dateTime": "2026-12-16", "y": 70, "xError": 0.2, "yError": 8 },
+          { "dateTime": "2026-12-17", "y": 30, "xError": 0.4, "yError": 4 },
+          { "dateTime": "2026-12-18", "y": 50, "xError": 0.3, "yError": 6 }
+        ]
+      }
+    ],
+    "xAxes": [{ "type": "dateTimeAxis", "interval": "1.00:00:00", "dateFormatter": "{value:MMMM dd}" }]
+  }
+]

@@ -20,7 +20,7 @@ public class ApiTests
         if (!File.Exists(Path.Combine(AppContext.BaseDirectory, "Page", "LiveCharts.wasm")))
             throw new Exception("The .wasm is missing, run: dotnet publish -c Release -o out, in src/LiveChartsCore.JavaScript");
 
-        var results = await Browser.Open((_, _) => null);
+        var results = await Browser.Open("index.html", (_, _) => null);
         s_errors = JsonSerializer.Deserialize<Dictionary<string, string>>(results)!;
 
         if (s_errors.TryGetValue("error", out var error)) throw new Exception(error);

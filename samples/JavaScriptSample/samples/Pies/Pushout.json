@@ -1,0 +1,10 @@
+{
+  "chart": "pie",
+  "series": [
+    { "type": "pie", "name": "Maria", "values": [8], "pushout": 30 },
+    { "type": "pie", "name": "Susan", "values": [6], "pushout": 0 },
+    { "type": "pie", "name": "Charles", "values": [5], "pushout": 0 },
+    { "type": "pie", "name": "Fiona", "values": [3], "pushout": 0 },
+    { "type": "pie", "name": "George", "values": [3], "pushout": 0 }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "chart": "pie",
+  "initialRotation": -90,
+  "minValue": 0,
+  "maxValue": 100,
+  "series": [
+    { "type": "gauge", "gaugeValue": 30, "dataLabelsSize": 50, "maxRadialColumnWidth": 50 },
+    { "type": "gaugeBackground" }
+  ]
+}

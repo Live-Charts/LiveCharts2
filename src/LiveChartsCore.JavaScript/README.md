@@ -48,6 +48,8 @@ does not need it.
 The chart has the size of the canvas, and follows it. A JSON with an error is an error of `load`, the message says the place.
 [livecharts.d.ts](js/livecharts.d.ts) has the types.
 
+[JavaScriptSample](../../samples/JavaScriptSample) has the samples of the other platforms.
+
 ### Change the chart
 
 `chart.get('id')` gives an object of the JSON by its `id`, and `chart.view` is the chart. The names are the ones of C#:
@@ -150,7 +152,7 @@ images. They need Chrome or Edge, but not the `.wasm`:
 dotnet run --project tests/JavaScriptPainterTests
 ```
 
-[JavaScriptApiTests](../../tests/JavaScriptApiTests) use the API in a page, they need both:
+[JavaScriptApiTests](../../tests/JavaScriptApiTests) use the API in a page, and open all the samples, they need both:
 
 ```bash
 dotnet run --project tests/JavaScriptApiTests

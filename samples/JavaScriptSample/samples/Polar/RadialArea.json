@@ -1,0 +1,26 @@
+{
+  "chart": "polar",
+  "initialRotation": -45,
+  "series": [
+    {
+      "type": "polarLine",
+      "values": [7, 5, 7, 5, 6],
+      "lineSmoothness": 0,
+      "geometrySize": 0,
+      "fill": "#900000ff"
+    },
+    {
+      "type": "polarLine",
+      "values": [2, 7, 5, 9, 7],
+      "lineSmoothness": 1,
+      "geometrySize": 0,
+      "fill": "#90ff0000"
+    }
+  ],
+  "angleAxes": [
+    {
+      "labelsRotation": "tangent",
+      "labels": ["first", "second", "third", "forth", "fifth"]
+    }
+  ]
+}

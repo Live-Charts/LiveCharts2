@@ -1,0 +1,22 @@
+{
+  "chart": "pie",
+  "initialRotation": -90,
+  "maxAngle": 350,
+  "minValue": 0,
+  "maxValue": 100,
+  "defaults": {
+    "gauge": {
+      "dataLabelsSize": 20,
+      "dataLabelsPosition": "end",
+      "dataLabelsFormatter": "{value}",
+      "innerRadius": 20,
+      "maxRadialColumnWidth": 5
+    }
+  },
+  "series": [
+    { "type": "gauge", "gaugeValue": 50, "name": "Vanessa" },
+    { "type": "gauge", "gaugeValue": 80, "name": "Charles" },
+    { "type": "gauge", "gaugeValue": 95, "name": "Ana" },
+    { "type": "gaugeBackground", "fill": null }
+  ]
+}

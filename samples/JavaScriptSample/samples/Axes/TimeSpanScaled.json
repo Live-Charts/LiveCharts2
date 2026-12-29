@@ -1,0 +1,16 @@
+{
+  "series": [
+    {
+      "type": "column",
+      "modelType": "timeSpanPoint",
+      "values": [
+        { "timeSpan": 1, "value": 10 },
+        { "timeSpan": 2, "value": 6 },
+        { "timeSpan": 3, "value": 3 },
+        { "timeSpan": 4, "value": 12 },
+        { "timeSpan": 5, "value": 8 }
+      ]
+    }
+  ],
+  "xAxes": [{ "type": "timeSpanAxis", "interval": "0:0:0.001", "timeFormatter": "{value:fff}ms" }]
+}

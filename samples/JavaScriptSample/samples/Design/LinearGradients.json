@@ -1,0 +1,20 @@
+{
+  "legendPosition": "right",
+  "series": [
+    {
+      "type": "column",
+      "name": "John",
+      "values": [3, 7, 2, 9, 4],
+      "fill": { "type": "linearGradient", "gradientStops": ["#FF8C94", "#DCEDC2"], "startPoint": [0.5, 0], "endPoint": [0.5, 1] }
+    },
+    {
+      "type": "line",
+      "name": "Charles",
+      "values": [4, 2, 8, 5, 3],
+      "geometrySize": 22,
+      "fill": null,
+      "stroke": { "type": "linearGradient", "gradientStops": ["#2D4059", "#FFD360"], "strokeThickness": 10 },
+      "geometryStroke": { "type": "linearGradient", "gradientStops": ["#2D4059", "#FFD360"], "strokeThickness": 10 }
+    }
+  ]
+}

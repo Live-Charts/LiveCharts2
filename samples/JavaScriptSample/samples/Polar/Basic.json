@@ -1,0 +1,18 @@
+{
+  "chart": "polar",
+  "title": { "type": "label", "text": "My chart title", "textSize": 25, "padding": 15 },
+  "series": [
+    {
+      "type": "polarLine",
+      "values": [15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1],
+      "showDataLabels": true,
+      "geometrySize": 15,
+      "dataLabelsSize": 8,
+      "dataLabelsPosition": "middle",
+      "dataLabelsRotation": "cotangent",
+      "isClosed": true
+    }
+  ],
+  "radiusAxes": [{ "labelsAngle": -60, "maxLimit": 30 }],
+  "angleAxes": [{ "labelsRotation": "tangent" }]
+}

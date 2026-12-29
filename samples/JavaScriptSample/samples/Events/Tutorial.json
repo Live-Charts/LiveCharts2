@@ -1,0 +1,10 @@
+{
+  "pointerPressed": "@onPressed",
+  "hoveredPointsChanged": "@onHoveredPointsChanged",
+  "id": "chart",
+  "findingStrategy": "exactMatch",
+  "series": [
+    { "type": "column", "id": "s1", "values": [1, 5, 4, 3], "stroke": "#00000000" },
+    { "type": "column", "id": "s2", "values": [3, 2, 6, 2], "stroke": "#00000000" }
+  ]
+}

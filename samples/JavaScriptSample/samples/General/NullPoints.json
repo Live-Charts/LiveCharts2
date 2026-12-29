@@ -1,0 +1,7 @@
+{
+  "series": [
+    { "type": "line", "values": [5, 4, null, 3, 2, 6, 5, 6, 2] },
+    { "type": "line", "values": [2, 6, 5, 3, null, 5, 2, 4, null] },
+    { "type": "line", "values": [[0, 1], [1, 4], null, [4, 5], [6, 1], [8, 6]] }
+  ]
+}

@@ -1,0 +1,184 @@
+{
+  "chart": "pie",
+  "initialRotation": 120,
+  "legendPosition": "right",
+  "defaults": {
+    "pie": {
+      "stroke": { "type": "solid", "color": "#fff", "strokeThickness": 2 },
+      "hoverPushout": 0,
+      "dataLabelsFormatter": "{series}\n{stacked.share:P2}",
+      "dataLabelsSize": 20,
+      "dataLabelsPosition": "outer"
+    }
+  },
+  "series": [
+    {
+      "type": "pie",
+      "name": "Brazil",
+      "values": [null, null, 43],
+      "fill": "#1976d2",
+      "showDataLabels": true,
+      "isVisibleAtLegend": true
+    },
+    {
+      "type": "pie",
+      "name": "North",
+      "values": [null, 15, null],
+      "fill": "#1e88e5",
+      "showDataLabels": false,
+      "isVisibleAtLegend": false
+    },
+    {
+      "type": "pie",
+      "name": "John",
+      "values": [10, null, null],
+      "fill": "#2196f3",
+      "showDataLabels": false,
+      "isVisibleAtLegend": false
+    },
+    {
+      "type": "pie",
+      "name": "Mary",
+      "values": [5, null, null],
+      "fill": "#42a5f5",
+      "showDataLabels": false,
+      "isVisibleAtLegend": false
+    },
+    {
+      "type": "pie",
+      "name": "South",
+      "values": [null, 28, null],
+      "fill": "#64b5f6",
+      "showDataLabels": false,
+      "isVisibleAtLegend": false
+    },
+    {
+      "type": "pie",
+      "name": "John",
+      "values": [20, null, null],
+      "fill": "#90caf9",
+      "showDataLabels": false,
+      "isVisibleAtLegend": false
+    },
+    {
+      "type": "pie",
+      "name": "Mary",
+      "values": [8, null, null],
+      "fill": "#bbdefb",
+      "showDataLabels": false,
+      "isVisibleAtLegend": false
+    },
+    {
+      "type": "pie",
+      "name": "Colombia",
+      "values": [null, null, 80],
+      "fill": "#d32f2f",
+      "showDataLabels": true,
+      "isVisibleAtLegend": true
+    },
+    {
+      "type": "pie",
+      "name": "East",
+      "values": [null, 30, null],
+      "fill": "#e53935",
+      "showDataLabels": false,
+      "isVisibleAtLegend": false
+    },
+    {
+      "type": "pie",
+      "name": "Carla",
+      "values": [15, null, null],
+      "fill": "#f44336",
+      "showDataLabels": false,
+      "isVisibleAtLegend": false
+    },
+    {
+      "type": "pie",
+      "name": "Charles",
+      "values": [15, null, null],
+      "fill": "#ef5350",
+      "showDataLabels": false,
+      "isVisibleAtLegend": false
+    },
+    {
+      "type": "pie",
+      "name": "West",
+      "values": [null, 50, null],
+      "fill": "#e57373",
+      "showDataLabels": false,
+      "isVisibleAtLegend": false
+    },
+    {
+      "type": "pie",
+      "name": "Carla",
+      "values": [25, null, null],
+      "fill": "#ef9a9a",
+      "showDataLabels": false,
+      "isVisibleAtLegend": false
+    },
+    {
+      "type": "pie",
+      "name": "Charles",
+      "values": [25, null, null],
+      "fill": "#ffcdd2",
+      "showDataLabels": false,
+      "isVisibleAtLegend": false
+    },
+    {
+      "type": "pie",
+      "name": "Mexico",
+      "values": [null, null, 70],
+      "fill": "#ffa000",
+      "showDataLabels": true,
+      "isVisibleAtLegend": true
+    },
+    {
+      "type": "pie",
+      "name": "Central",
+      "values": [null, 35, null],
+      "fill": "#ffb300",
+      "showDataLabels": false,
+      "isVisibleAtLegend": false
+    },
+    {
+      "type": "pie",
+      "name": "Sophia",
+      "values": [30, null, null],
+      "fill": "#ffc107",
+      "showDataLabels": false,
+      "isVisibleAtLegend": false
+    },
+    {
+      "type": "pie",
+      "name": "Petter",
+      "values": [5, null, null],
+      "fill": "#ffca28",
+      "showDataLabels": false,
+      "isVisibleAtLegend": false
+    },
+    {
+      "type": "pie",
+      "name": "North",
+      "values": [null, 35, null],
+      "fill": "#ffd54f",
+      "showDataLabels": false,
+      "isVisibleAtLegend": false
+    },
+    {
+      "type": "pie",
+      "name": "Sophia",
+      "values": [30, null, null],
+      "fill": "#ffe082",
+      "showDataLabels": false,
+      "isVisibleAtLegend": false
+    },
+    {
+      "type": "pie",
+      "name": "Petter",
+      "values": [5, null, null],
+      "fill": "#ffecb3",
+      "showDataLabels": false,
+      "isVisibleAtLegend": false
+    }
+  ]
+}

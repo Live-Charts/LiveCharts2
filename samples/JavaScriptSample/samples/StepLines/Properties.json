@@ -1,0 +1,14 @@
+{
+  "series": [
+    {
+      "type": "stepLine",
+      "id": "line",
+      "values": [-2, -1, 3, 5, 3, 4, 6],
+      "stroke": "#000",
+      "fill": "#30000000",
+      "geometryStroke": "#000",
+      "geometryFill": "#30000000",
+      "geometrySize": 20
+    }
+  ]
+}

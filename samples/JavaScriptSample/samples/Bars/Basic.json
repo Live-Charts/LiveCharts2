@@ -1,0 +1,17 @@
+{
+  "series": [
+    { "type": "column", "name": "Mary", "values": [2, 5, 4] },
+    { "type": "column", "name": "Ana", "values": [3, 1, 6] }
+  ],
+  "xAxes": [
+    {
+      "labels": ["Category 1", "Category 2", "Category 3"],
+      "separatorsPaint": "#c8c8c8",
+      "separatorsAtCenter": false,
+      "ticksPaint": "#232323",
+      "ticksAtCenter": true,
+      "minStep": 1,
+      "forceStepToMin": true
+    }
+  ]
+}

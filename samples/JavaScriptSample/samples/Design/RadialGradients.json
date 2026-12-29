@@ -1,0 +1,20 @@
+{
+  "chart": "pie",
+  "legendPosition": "right",
+  "series": [
+    {
+      "type": "pie",
+      "name": "Maria",
+      "values": [7],
+      "pushout": 10,
+      "outerRadiusOffset": 20,
+      "fill": { "type": "radialGradient", "gradientStops": ["#B3E5FC", "#01579B"] }
+    },
+    {
+      "type": "pie",
+      "name": "Charles",
+      "values": [3],
+      "fill": { "type": "radialGradient", "gradientStops": ["#FFCDD2", "#B71C1C"] }
+    }
+  ]
+}

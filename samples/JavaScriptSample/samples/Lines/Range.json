@@ -1,0 +1,30 @@
+{
+  "series": [
+    {
+      "type": "rangeLine",
+      "name": "Temperature",
+      "modelType": "rangeValue",
+      "values": [
+        { "low": 8, "high": 16 },
+        { "low": 9, "high": 17 },
+        { "low": 11, "high": 20 },
+        { "low": 13, "high": 23 },
+        { "low": 16, "high": 27 },
+        { "low": 20, "high": 31 },
+        { "low": 22, "high": 33 },
+        { "low": 22, "high": 33 },
+        { "low": 19, "high": 29 },
+        { "low": 16, "high": 24 },
+        { "low": 12, "high": 20 },
+        { "low": 9, "high": 17 }
+      ],
+      "yToolTipLabelFormatter": "{model.low:0}°C → {model.high:0}°C"
+    }
+  ],
+  "xAxes": [
+    {
+      "labels": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    }
+  ],
+  "yAxes": [{ "labeler": "{value:0}°C" }]
+}

@@ -1,0 +1,7 @@
+{
+  "id": "chart",
+  "series": [
+    { "type": "stepLine", "id": "s0", "name": "Ana", "modelType": "observableValue", "values": [2, 5, 4] },
+    { "type": "stepLine", "id": "s1", "name": "Mary", "modelType": "observableValue", "values": [5, 4, 1] }
+  ]
+}

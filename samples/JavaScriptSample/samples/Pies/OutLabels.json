@@ -1,0 +1,21 @@
+{
+  "chart": "pie",
+  "isClockwise": false,
+  "initialRotation": -90,
+  "defaults": {
+    "pie": {
+      "dataLabelsFormatter": "This slide takes {value} out of {stacked.total} parts",
+      "toolTipLabelFormatter": "{stacked.share:P2}",
+      "showDataLabels": true,
+      "dataLabelsSize": 15,
+      "dataLabelsPosition": "outer"
+    }
+  },
+  "series": [
+    { "type": "pie", "name": "Maria", "values": [8] },
+    { "type": "pie", "name": "Susan", "values": [6] },
+    { "type": "pie", "name": "Charles", "values": [5] },
+    { "type": "pie", "name": "Fiona", "values": [3] },
+    { "type": "pie", "name": "George", "values": [3] }
+  ]
+}

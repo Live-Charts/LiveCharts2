@@ -1,0 +1,8 @@
+{
+  "chart": "pie",
+  "id": "chart",
+  "series": [
+    { "type": "pie", "id": "ana", "name": "Ana", "modelType": "observableValue", "values": [2] },
+    { "type": "pie", "id": "juan", "name": "Juan", "modelType": "observableValue", "values": [8] }
+  ]
+}

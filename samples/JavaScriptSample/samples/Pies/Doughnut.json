@@ -1,0 +1,11 @@
+{
+  "chart": "pie",
+  "defaults": { "pie": { "maxRadialColumnWidth": 60 } },
+  "series": [
+    { "type": "pie", "name": "Mary", "values": [10] },
+    { "type": "pie", "name": "John", "values": [20] },
+    { "type": "pie", "name": "Alice", "values": [30] },
+    { "type": "pie", "name": "Bob", "values": [40] },
+    { "type": "pie", "name": "Charlie", "values": [50] }
+  ]
+}

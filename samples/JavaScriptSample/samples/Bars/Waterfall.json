@@ -1,0 +1,20 @@
+{
+  "series": [
+    {
+      "type": "rangeColumn",
+      "name": "Cash flow",
+      "modelType": "rangeValue",
+      "values": [
+        { "low": 0, "high": 100 },
+        { "low": 100, "high": 150 },
+        { "low": 150, "high": 180 },
+        { "low": 180, "high": 130 },
+        { "low": 130, "high": 110 },
+        { "low": 0, "high": 110 }
+      ],
+      "yToolTipLabelFormatter": "@changeText"
+    }
+  ],
+  "xAxes": [{ "labels": ["Start", "Sales", "Other income", "Costs", "Tax", "End"] }],
+  "yAxes": [{ "name": "Balance", "minLimit": 0 }]
+}

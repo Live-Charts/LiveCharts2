@@ -1,0 +1,31 @@
+{
+  "chart": "polar",
+  "series": [
+    {
+      "type": "polarLine",
+      "modelType": "observablePolarPoint",
+      "values": [
+        { "angle": 0, "radius": 10 },
+        { "angle": 45, "radius": 15 },
+        { "angle": 90, "radius": 20 },
+        { "angle": 135, "radius": 25 },
+        { "angle": 180, "radius": 30 },
+        { "angle": 225, "radius": 35 },
+        { "angle": 270, "radius": 40 },
+        { "angle": 315, "radius": 45 },
+        { "angle": 360, "radius": 50 }
+      ],
+      "isClosed": true,
+      "fill": null
+    }
+  ],
+  "angleAxes": [
+    {
+      "minLimit": 0,
+      "maxLimit": 360,
+      "labeler": "{value}°",
+      "forceStepToMin": true,
+      "minStep": 30
+    }
+  ]
+}

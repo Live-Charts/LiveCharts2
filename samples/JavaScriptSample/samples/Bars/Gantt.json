@@ -1,0 +1,20 @@
+{
+  "series": [
+    {
+      "type": "rangeRow",
+      "name": "Project",
+      "modelType": "rangeValue",
+      "values": [
+        { "low": "2026-06-01", "high": "2026-06-06" },
+        { "low": "2026-06-04", "high": "2026-06-09" },
+        { "low": "2026-06-06", "high": "2026-06-13" },
+        { "low": "2026-06-08", "high": "2026-06-15" },
+        { "low": "2026-06-11", "high": "2026-06-19" },
+        { "low": "2026-06-15", "high": "2026-06-21" }
+      ],
+      "yToolTipLabelFormatter": "from {model.low:MMM dd} to {model.high:MMM dd}"
+    }
+  ],
+  "xAxes": [{ "type": "dateTimeAxis", "name": "Date", "interval": "2.00:00:00", "dateFormatter": "{value:MMM dd}" }],
+  "yAxes": [{ "labels": ["Design", "Backend API", "Frontend", "Integration", "Testing", "Deploy"] }]
+}

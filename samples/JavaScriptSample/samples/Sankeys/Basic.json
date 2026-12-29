@@ -1,0 +1,34 @@
+{
+  "chart": "sankey",
+  "series": [
+    {
+      "type": "sankey",
+      "values": [
+        { "name": "Bills" },
+        { "name": "Groceries" },
+        { "name": "Transport" },
+        { "name": "Entertainment" },
+        { "name": "Rent" },
+        { "name": "Fixed Expenses" },
+        { "name": "Savings" },
+        { "name": "Leisure" }
+      ],
+      "links": [
+        { "source": "Bills", "target": "Fixed Expenses", "weight": 320 },
+        { "source": "Bills", "target": "Savings", "weight": 80 },
+        { "source": "Groceries", "target": "Fixed Expenses", "weight": 420 },
+        { "source": "Groceries", "target": "Savings", "weight": 60 },
+        { "source": "Transport", "target": "Fixed Expenses", "weight": 180 },
+        { "source": "Transport", "target": "Leisure", "weight": 40 },
+        { "source": "Rent", "target": "Fixed Expenses", "weight": 950 },
+        { "source": "Entertainment", "target": "Leisure", "weight": 220 },
+        { "source": "Entertainment", "target": "Savings", "weight": 30 }
+      ],
+      "nodeWidth": 14,
+      "nodePadding": 10,
+      "fill": "#608ada",
+      "dataLabelsPaint": "#45454d",
+      "dataLabelsSize": 13
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "series": [
+    {
+      "type": "column",
+      "values": [20, 50, 40, 20, 40, 30, 50, 20, 50, 40],
+      "padding": 0,
+      "maxBarWidth": 99999
+    }
+  ]
+}

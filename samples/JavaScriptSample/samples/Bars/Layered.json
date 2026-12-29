@@ -1,0 +1,11 @@
+{
+  "series": [
+    {
+      "type": "column",
+      "values": [6, 3, 5, 7, 3, 4, 6, 3],
+      "maxBarWidth": 999999,
+      "ignoresBarPosition": true
+    },
+    { "type": "column", "values": [2, 4, 8, 9, 5, 2, 4, 7], "maxBarWidth": 30, "ignoresBarPosition": true }
+  ]
+}

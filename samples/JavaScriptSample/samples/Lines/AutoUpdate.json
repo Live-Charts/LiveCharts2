@@ -1,0 +1,7 @@
+{
+  "id": "chart",
+  "series": [
+    { "type": "line", "id": "ana", "name": "Ana", "modelType": "observableValue", "values": [2, 5, 4] },
+    { "type": "line", "id": "mary", "name": "Mary", "modelType": "observableValue", "values": [5, 4, 1] }
+  ]
+}

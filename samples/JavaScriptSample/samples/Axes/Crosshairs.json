@@ -1,0 +1,20 @@
+{
+  "series": [{ "type": "line", "values": [200, 558, 458, 249, 457, 339, 587] }],
+  "xAxes": [
+    {
+      "crosshairLabelsBackground": "#FF8C00",
+      "crosshairLabelsPaint": "#8B0000",
+      "crosshairPaint": "#FF8C00",
+      "labeler": "{value:N2}"
+    }
+  ],
+  "yAxes": [
+    {
+      "crosshairLabelsBackground": "#FF8C00",
+      "crosshairLabelsPaint": "#8B0000",
+      "crosshairPaint": "#FF8C00",
+      "crosshairSnapEnabled": true,
+      "labeler": "{value:N2}"
+    }
+  ]
+}

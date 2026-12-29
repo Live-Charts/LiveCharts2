@@ -1,0 +1,48 @@
+{
+  "chart": "map",
+  "mapProjection": "mercator",
+  "minLatitude": 13,
+  "maxLatitude": 33,
+  "minLongitude": -120,
+  "maxLongitude": -85,
+  "series": [
+    {
+      "type": "heatLand",
+      "name": "Population (synthetic)",
+      "lands": [
+        { "name": "agu", "value": 13 },
+        { "name": "bcn", "value": 36 },
+        { "name": "bcs", "value": 8 },
+        { "name": "cam", "value": 10 },
+        { "name": "chp", "value": 56 },
+        { "name": "chh", "value": 38 },
+        { "name": "cmx", "value": 92 },
+        { "name": "coa", "value": 32 },
+        { "name": "col", "value": 7 },
+        { "name": "dur", "value": 18 },
+        { "name": "gua", "value": 62 },
+        { "name": "gro", "value": 35 },
+        { "name": "hid", "value": 31 },
+        { "name": "jal", "value": 84 },
+        { "name": "mex", "value": 170 },
+        { "name": "mic", "value": 47 },
+        { "name": "mor", "value": 19 },
+        { "name": "nay", "value": 12 },
+        { "name": "nle", "value": 58 },
+        { "name": "oax", "value": 41 },
+        { "name": "pue", "value": 65 },
+        { "name": "que", "value": 23 },
+        { "name": "roo", "value": 18 },
+        { "name": "slp", "value": 28 },
+        { "name": "sin", "value": 30 },
+        { "name": "son", "value": 29 },
+        { "name": "tab", "value": 24 },
+        { "name": "tam", "value": 35 },
+        { "name": "tla", "value": 13 },
+        { "name": "ver", "value": 80 },
+        { "name": "yuc", "value": 23 },
+        { "name": "zac", "value": 15 }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "title": { "type": "label", "text": "My chart title", "textSize": 25, "padding": 15 },
+  "series": [
+    { "type": "line", "values": [2, 1, 3, 5, 3, 4, 6], "fill": null, "geometrySize": 20 },
+    { "type": "line", "geometry": "star", "values": [4, 2, 5, 2, 4, 5, 3], "fill": null, "geometrySize": 20 }
+  ]
+}

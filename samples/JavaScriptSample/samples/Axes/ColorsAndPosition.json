@@ -1,0 +1,23 @@
+{
+  "series": [{ "type": "column", "values": [2, 3, 8] }],
+  "xAxes": [
+    {
+      "id": "x",
+      "name": "X axis",
+      "textSize": 20,
+      "position": "end",
+      "labelsPaint": "#f00",
+      "separatorsPaint": "#f00"
+    }
+  ],
+  "yAxes": [
+    {
+      "id": "y",
+      "name": "Y axis",
+      "textSize": 20,
+      "position": "end",
+      "labelsPaint": "#f00",
+      "separatorsPaint": "#f00"
+    }
+  ]
+}

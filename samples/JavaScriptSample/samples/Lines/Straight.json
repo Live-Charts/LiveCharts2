@@ -1,0 +1,6 @@
+{
+  "series": [
+    { "type": "line", "values": [5, 0, 5, 0, 5, 0], "fill": null, "geometrySize": 0, "lineSmoothness": 0 },
+    { "type": "line", "values": [7, 2, 7, 2, 7, 2], "fill": null, "geometrySize": 0, "lineSmoothness": 1 }
+  ]
+}

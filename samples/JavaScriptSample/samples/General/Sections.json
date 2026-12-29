@@ -1,0 +1,15 @@
+{
+  "series": [{ "type": "scatter", "values": [[2.2, 5.4], [4.5, 2.5], [4.2, 7.4], [6.4, 9.9], [8.9, 3.9], [9.9, 5.2]] }],
+  "sections": [
+    { "xi": 3, "xj": 4, "fill": "#FFCDD2" },
+    { "xi": 5, "xj": 6, "yi": 2, "yj": 8, "fill": "#BBDEFB" },
+    {
+      "xi": 8,
+      "xj": null,
+      "label": "A section here!",
+      "labelSize": 14,
+      "labelPaint": "#FF6F00",
+      "fill": "#F9FBE7"
+    }
+  ]
+}

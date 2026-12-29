@@ -1,0 +1,30 @@
+{
+  "chart": "map",
+  "id": "map",
+  "mapProjection": "mercator",
+  "legendPosition": "right",
+  "title": { "type": "label", "text": "World population by country", "textSize": 20, "padding": 12 },
+  "legend": { "type": "heatLegend", "badgePadding": [20, 16, 8, 16] },
+  "series": [
+    {
+      "type": "heatLand",
+      "id": "lands",
+      "lands": [
+        { "name": "bra", "value": 13 },
+        { "name": "mex", "value": 10 },
+        { "name": "usa", "value": 15 },
+        { "name": "can", "value": 8 },
+        { "name": "ind", "value": 12 },
+        { "name": "deu", "value": 13 },
+        { "name": "jpn", "value": 15 },
+        { "name": "chn", "value": 14 },
+        { "name": "rus", "value": 11 },
+        { "name": "fra", "value": 8 },
+        { "name": "esp", "value": 7 },
+        { "name": "kor", "value": 10 },
+        { "name": "zaf", "value": 12 },
+        { "name": "are", "value": 13 }
+      ]
+    }
+  ]
+}

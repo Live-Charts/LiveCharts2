@@ -1,0 +1,21 @@
+{
+  "series": [
+    {
+      "type": "line",
+      "geometrySvg": "M1 16 A15 15 0 1 0 31 16 A15 15 0 1 0 1 16 Z M16 25 L16 7 M9.5 13.5 L16 7 L22.5 13.5",
+      "geometrySize": 34,
+      "fill": null,
+      "values": [
+        { "value": 4, "rotation": 0 },
+        { "value": 6, "rotation": 20 },
+        { "value": 8, "rotation": 90 },
+        { "value": 2, "rotation": 176 },
+        { "value": 7, "rotation": 55 },
+        { "value": 9, "rotation": 226 },
+        { "value": 3, "rotation": 320 }
+      ],
+      "mapping": { "x": "index", "y": "model.value" },
+      "pointMeasured": "@onPointMeasured"
+    }
+  ]
+}

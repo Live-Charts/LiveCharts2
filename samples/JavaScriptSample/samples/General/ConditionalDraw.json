@@ -1,0 +1,23 @@
+{
+  "tooltipPosition": "bottom",
+  "series": [
+    {
+      "type": "column",
+      "id": "values",
+      "showDataLabels": true,
+      "dataLabelsSize": 15,
+      "modelType": "observableValue",
+      "values": [{ "value": 2 }, { "value": 3 }, { "value": 4 }],
+      "pointMeasured": "@onPointMeasured",
+      "visualStates": {
+        "Danger": { "set": { "fill": "#f00" } },
+        "LabelDanger": { "element": "label", "set": { "paint": "#f00", "textSize": 30 } },
+        "Hover": {
+          "set": {
+            "dropShadow": { "type": "dropShadow", "dx": 4, "dy": 4, "sigmaX": 16, "sigmaY": 16, "color": "#00f" }
+          }
+        }
+      }
+    }
+  ]
+}
