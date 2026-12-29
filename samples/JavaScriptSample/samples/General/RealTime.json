@@ -1,0 +1,28 @@
+{
+  "series": [
+    {
+      "type": "line",
+      "id": "values",
+      "values": [
+        { "dateTime": "2026-12-12T18:00:00", "value": 4 },
+        { "dateTime": "2026-12-12T18:00:00.1", "value": 5 },
+        { "dateTime": "2026-12-12T18:00:00.2", "value": 4 }
+      ],
+      "modelType": "dateTimePoint",
+      "fill": null,
+      "geometryFill": null,
+      "geometryStroke": null
+    }
+  ],
+  "xAxes": [
+    {
+      "type": "dateTimeAxis",
+      "id": "x",
+      "interval": "0:0:1",
+      "dateFormatter": "@timeAgo",
+      "animationsSpeed": 0,
+      "separatorsPaint": "#64B4B4B4",
+      "customSeparators": []
+    }
+  ]
+}

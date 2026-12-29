@@ -1,0 +1,22 @@
+{
+  "series": [
+    {
+      "type": "stackedColumn",
+      "values": [3, 5, -3, 2, 5, -4, -2],
+      "showDataLabels": true,
+      "yToolTipLabelFormatter": "{value:N} ({stacked.share:P})"
+    },
+    {
+      "type": "stackedColumn",
+      "values": [4, 2, -3, 2, 3, 4, -2],
+      "showDataLabels": true,
+      "yToolTipLabelFormatter": "{value:N} ({stacked.share:P})"
+    },
+    {
+      "type": "stackedColumn",
+      "values": [-2, 6, 6, 5, 4, 3, -2],
+      "showDataLabels": true,
+      "yToolTipLabelFormatter": "{value:N} ({stacked.share:P})"
+    }
+  ]
+}

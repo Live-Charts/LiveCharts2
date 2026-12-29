@@ -1,0 +1,7 @@
+{
+  "series": [
+    { "type": "stackedArea", "values": [3, 2, 3, 5, 3, 4, 6] },
+    { "type": "stackedArea", "values": [6, 5, 6, 3, 8, 5, 2] },
+    { "type": "stackedArea", "values": [4, 8, 2, 8, 9, 5, 3] }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "series": [
+    {
+      "type": "line",
+      "values": [200, 558, 458, 249, 457, 339, 587],
+      "xToolTipLabelFormatter": "This is \nA multi-line label \nWith a value of \n{value}"
+    }
+  ],
+  "xAxes": [
+    {
+      "labeler": "@multiLine",
+      "minStep": 1,
+      "labelsRotation": 45,
+      "separatorsPaint": { "type": "solid", "color": "#eee", "strokeThickness": 2 }
+    }
+  ],
+  "yAxes": [
+    {
+      "id": "y",
+      "labelsRotation": 15,
+      "separatorsPaint": { "type": "solid", "color": "#eee", "strokeThickness": 2 }
+    }
+  ]
+}

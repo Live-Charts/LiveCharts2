@@ -1,0 +1,10 @@
+{
+  "chart": "pie",
+  "defaults": { "pie": { "innerRadius": 50 } },
+  "series": [
+    { "type": "pie", "name": "Mary", "values": [10], "outerRadiusOffset": 0 },
+    { "type": "pie", "name": "John", "values": [20], "outerRadiusOffset": 50 },
+    { "type": "pie", "name": "Alice", "values": [30], "outerRadiusOffset": 100 },
+    { "type": "pie", "name": "Bob", "values": [40], "outerRadiusOffset": 150 }
+  ]
+}

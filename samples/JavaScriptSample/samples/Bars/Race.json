@@ -1,0 +1,30 @@
+{
+  "id": "chart",
+  "tooltipPosition": "hidden",
+  "series": [
+    {
+      "type": "row",
+      "id": "race",
+      "key": "name",
+      "values": [
+        { "name": "Tsunoda", "value": 500, "color": "#2196f3" },
+        { "name": "Sainz", "value": 450, "color": "#f44336" },
+        { "name": "Riccardo", "value": 520, "color": "#8bc34a" },
+        { "name": "Bottas", "value": 550, "color": "#00bcd4" },
+        { "name": "Perez", "value": 660, "color": "#3f51b5" },
+        { "name": "Verstapen", "value": 920, "color": "#ffc107" },
+        { "name": "Hamilton", "value": 1000, "color": "#009688" }
+      ],
+      "mapping": { "x": "index", "y": "model.value" },
+      "pointMeasured": "@onPointMeasured",
+      "dataLabelsFormatter": "{model.name}",
+      "showDataLabels": true,
+      "dataLabelsPosition": "end",
+      "dataLabelsTranslate": [-1, 0],
+      "maxBarWidth": 50,
+      "padding": 10
+    }
+  ],
+  "xAxes": [{ "separatorsPaint": "#dcdcdc" }],
+  "yAxes": [{ "isVisible": false }]
+}

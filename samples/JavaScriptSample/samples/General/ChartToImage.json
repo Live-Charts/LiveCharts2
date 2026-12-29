@@ -1,0 +1,10 @@
+[
+  {
+    "chart": "cartesian",
+    "series": [{ "type": "line", "values": [1, 5, 4, 6] }, { "type": "column", "values": [4, 8, 2, 4] }]
+  },
+  {
+    "chart": "pie",
+    "series": [{ "type": "pie", "values": [10] }, { "type": "pie", "values": [6] }, { "type": "pie", "values": [4] }]
+  }
+]

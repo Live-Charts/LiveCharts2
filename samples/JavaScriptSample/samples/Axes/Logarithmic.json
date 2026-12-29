@@ -1,0 +1,18 @@
+{
+  "series": [
+    {
+      "type": "line",
+      "values": [1, 10, 100, 1000, 10000, 100000, 1000000, 10000000],
+      "mapping": "@logPoint"
+    }
+  ],
+  "yAxes": [
+    {
+      "type": "logarithmicAxis",
+      "logBase": 10,
+      "separatorsPaint": "#64b4b4b4",
+      "subseparatorsPaint": { "type": "solid", "color": "#64b4b4b4", "strokeThickness": 0.5 },
+      "subseparatorsCount": 9
+    }
+  ]
+}

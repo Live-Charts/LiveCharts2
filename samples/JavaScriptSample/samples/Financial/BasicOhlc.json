@@ -1,0 +1,24 @@
+{
+  "series": [
+    {
+      "type": "ohlc",
+      "modelType": "financialPoint",
+      "values": [
+        { "date": "2021-01-01", "high": 523, "open": 500, "close": 450, "low": 400 },
+        { "date": "2021-01-02", "high": 500, "open": 450, "close": 425, "low": 400 },
+        { "date": "2021-01-03", "high": 490, "open": 425, "close": 400, "low": 380 },
+        { "date": "2021-01-04", "high": 420, "open": 400, "close": 420, "low": 380 },
+        { "date": "2021-01-05", "high": 520, "open": 420, "close": 490, "low": 400 },
+        { "date": "2021-01-06", "high": 580, "open": 490, "close": 560, "low": 440 }
+      ]
+    }
+  ],
+  "xAxes": [
+    {
+      "type": "dateTimeAxis",
+      "interval": "1.00:00:00",
+      "dateFormatter": "{value:yyyy MMM dd}",
+      "labelsRotation": 0
+    }
+  ]
+}

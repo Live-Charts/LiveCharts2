@@ -1,0 +1,15 @@
+{
+  "series": [
+    { "type": "column", "values": [426, 583, 104] },
+    { "type": "column", "values": [200, 558, 458], "fill": null }
+  ],
+  "xAxes": [{ "name": "Salesman/woman", "labels": ["王", "赵", "张"] }],
+  "yAxes": [
+    {
+      "name": "Sales",
+      "namePadding": [0, 15],
+      "labeler": "{value:$#,##0.00}",
+      "labelsPaint": { "type": "solid", "color": "#00f", "fontFamily": "Times New Roman" }
+    }
+  ]
+}

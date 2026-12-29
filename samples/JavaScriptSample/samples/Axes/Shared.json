@@ -1,0 +1,24 @@
+[
+  {
+    "chart": "cartesian",
+    "drawMargin": [70, null, null, null],
+    "zoomMode": "x",
+    "series": [{ "type": "line", "id": "values1", "values": [10, 95, 150, 120, 210, 260, 230, 300] }],
+    "xAxes": [
+      {
+        "id": "x1",
+        "crosshairLabelsBackground": "#FF4500",
+        "crosshairLabelsPaint": "#FFF",
+        "crosshairPaint": "#40FF4500",
+        "labeler": "{value:N2}"
+      }
+    ]
+  },
+  {
+    "chart": "cartesian",
+    "drawMargin": [70, null, null, null],
+    "zoomMode": "x",
+    "series": [{ "type": "column", "id": "values2", "values": [40, -20, 60, 110, 90, 150] }],
+    "xAxes": [{ "id": "x2", "crosshairPaint": "#40FF4500" }]
+  }
+]

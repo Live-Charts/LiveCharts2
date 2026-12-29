@@ -1,0 +1,40 @@
+[
+  {
+    "id": "main",
+    "updateStarted": "@onUpdateStarted",
+    "drawMargin": [100, null, 50, null],
+    "zoomMode": "x",
+    "series": [
+      {
+        "type": "line",
+        "id": "values",
+        "values": [[0, 1000], [1, 1010], [2, 1005]],
+        "geometryStroke": null,
+        "geometryFill": null,
+        "dataPadding": [0, 1]
+      }
+    ],
+    "xAxes": [{ "id": "mainX", "minLimit": 0, "maxLimit": 100 }]
+  },
+  {
+    "id": "scroll",
+    "pointerPressed": "@onPressed",
+    "pointerMove": "@onPointerMove",
+    "pointerReleased": "@onReleased",
+    "drawMargin": [100, null, 50, null],
+    "tooltipPosition": "hidden",
+    "series": [
+      {
+        "type": "line",
+        "id": "scrollValues",
+        "values": [[0, 1000], [1, 1010], [2, 1005]],
+        "geometryStroke": null,
+        "geometryFill": null,
+        "dataPadding": [0, 1]
+      }
+    ],
+    "xAxes": [{ "isVisible": false }],
+    "yAxes": [{ "isVisible": false }],
+    "sections": [{ "id": "thumb", "xi": 0, "xj": 100, "fill": "#64FFCDD2" }]
+  }
+]

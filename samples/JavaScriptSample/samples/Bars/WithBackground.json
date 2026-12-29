@@ -1,0 +1,13 @@
+{
+  "series": [
+    {
+      "type": "column",
+      "isHoverable": false,
+      "values": [20, 50, 40, 20, 40, 30, 50, 20, 50, 40],
+      "fill": "#32b4b4b4",
+      "ignoresBarPosition": true
+    },
+    { "type": "column", "values": [3, 10, 5, 3, 7, 3, 8], "ignoresBarPosition": true }
+  ],
+  "yAxes": [{ "minLimit": 0, "maxLimit": 10 }]
+}

@@ -1,0 +1,25 @@
+{
+  "series": [
+    {
+      "type": "row",
+      "values": [8, -3, 4],
+      "showDataLabels": true,
+      "dataLabelsSize": 14,
+      "dataLabelsPosition": "end"
+    },
+    {
+      "type": "row",
+      "values": [4, -6, 5],
+      "showDataLabels": true,
+      "dataLabelsSize": 14,
+      "dataLabelsPosition": "middle"
+    },
+    {
+      "type": "row",
+      "values": [6, -9, 3],
+      "showDataLabels": true,
+      "dataLabelsSize": 14,
+      "dataLabelsPosition": "start"
+    }
+  ]
+}

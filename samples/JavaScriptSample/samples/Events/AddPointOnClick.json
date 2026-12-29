@@ -1,0 +1,14 @@
+{
+  "pointerPressed": "@onPressed",
+  "id": "chart",
+  "tooltipPosition": "hidden",
+  "series": [
+    {
+      "type": "line",
+      "id": "points",
+      "values": [[0, 5], [3, 8], [7, 9]],
+      "fill": null,
+      "dataPadding": [5, 5]
+    }
+  ]
+}

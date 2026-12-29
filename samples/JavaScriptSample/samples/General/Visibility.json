@@ -1,0 +1,7 @@
+{
+  "series": [
+    { "type": "column", "id": "s0", "values": [2, 5, 4, 3], "isVisible": true },
+    { "type": "column", "id": "s1", "values": [1, 2, 3, 4], "isVisible": true },
+    { "type": "column", "id": "s2", "values": [4, 3, 2, 1], "isVisible": true }
+  ]
+}

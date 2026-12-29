@@ -1,0 +1,18 @@
+{
+  "series": [
+    {
+      "type": "line",
+      "values": [4, 2, 8, 5, 3],
+      "lineSmoothness": 1,
+      "geometrySize": 22,
+      "fill": null,
+      "stroke": {
+        "type": "solid",
+        "color": "#6495ED",
+        "strokeCap": "round",
+        "strokeThickness": 10,
+        "pathEffect": { "type": "dash", "array": [30, 20] }
+      }
+    }
+  ]
+}

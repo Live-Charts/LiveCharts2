@@ -1,0 +1,75 @@
+{
+  "resources": { "blue": "#1976D2", "red": "#E53935", "yellow": "#C6A700" },
+  "defaults": {
+    "line": { "geometrySize": 10, "fill": null, "lineSmoothness": 1 },
+    "axis": { "nameTextSize": 14, "namePadding": [0, 20], "textSize": 12, "drawTicksPath": true }
+  },
+  "legendBackgroundPaint": { "type": "solid", "color": "#eee", "fontFamily": "Courier New" },
+  "legendTextPaint": "#323232",
+  "legendTextSize": 16,
+  "legendPosition": "left",
+  "series": [
+    {
+      "type": "line",
+      "name": "Tens",
+      "values": [14, 13, 14, 15, 17],
+      "stroke": { "type": "solid", "color": "$blue", "strokeThickness": 2 },
+      "geometryStroke": { "type": "solid", "color": "$blue", "strokeThickness": 2 },
+      "scalesYAt": 0
+    },
+    {
+      "type": "line",
+      "name": "Tens 2",
+      "values": [11, 12, 13, 10, 13],
+      "stroke": { "type": "solid", "color": "$blue", "strokeThickness": 2 },
+      "geometryStroke": { "type": "solid", "color": "$blue", "strokeThickness": 2 },
+      "scalesYAt": 0
+    },
+    {
+      "type": "line",
+      "name": "Hundreds",
+      "values": [533, 586, 425, 579, 518],
+      "stroke": { "type": "solid", "color": "$red", "strokeThickness": 2 },
+      "geometryStroke": { "type": "solid", "color": "$red", "strokeThickness": 2 },
+      "scalesYAt": 1
+    },
+    {
+      "type": "line",
+      "name": "Thousands",
+      "values": [5493, 7843, 4368, 9018, 3902],
+      "stroke": { "type": "solid", "color": "$yellow", "strokeThickness": 2 },
+      "geometryStroke": { "type": "solid", "color": "$yellow", "strokeThickness": 2 },
+      "scalesYAt": 2
+    }
+  ],
+  "yAxes": [
+    {
+      "name": "Tens",
+      "padding": [0, 0, 20, 0],
+      "namePaint": "$blue",
+      "labelsPaint": "$blue",
+      "ticksPaint": "$blue",
+      "subticksPaint": "$blue"
+    },
+    {
+      "name": "Hundreds",
+      "padding": [20, 0, 0, 0],
+      "position": "end",
+      "showSeparatorLines": false,
+      "namePaint": "$red",
+      "labelsPaint": "$red",
+      "ticksPaint": "$red",
+      "subticksPaint": "$red"
+    },
+    {
+      "name": "Thousands",
+      "padding": [20, 0, 0, 0],
+      "position": "end",
+      "showSeparatorLines": false,
+      "namePaint": "$yellow",
+      "labelsPaint": "$yellow",
+      "ticksPaint": "$yellow",
+      "subticksPaint": "$yellow"
+    }
+  ]
+}

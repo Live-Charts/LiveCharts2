@@ -1,0 +1,11 @@
+{
+  "series": [
+    {
+      "type": "column",
+      "showDataLabels": true,
+      "dataLabelsPosition": "top",
+      "values": [2, 5, 4, 6, 8, 3, 2, 4, 6],
+      "pointMeasured": "@onPointMeasured"
+    }
+  ]
+}

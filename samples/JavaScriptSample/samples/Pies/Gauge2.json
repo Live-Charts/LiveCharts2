@@ -1,0 +1,19 @@
+{
+  "chart": "pie",
+  "initialRotation": -225,
+  "maxAngle": 270,
+  "minValue": 0,
+  "maxValue": 100,
+  "series": [
+    {
+      "type": "gauge",
+      "gaugeValue": 30,
+      "fill": "#9ACD32",
+      "showDataLabels": true,
+      "dataLabelsSize": 50,
+      "dataLabelsPosition": "chartCenter",
+      "innerRadius": 75
+    },
+    { "type": "gaugeBackground", "innerRadius": 75, "fill": "#5A64B5F6" }
+  ]
+}

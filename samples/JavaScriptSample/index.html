@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LiveCharts for JavaScript</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="site.css">
+</head>
+
+<body>
+  <nav id="samples"></nav>
+
+  <main>
+    <div id="toolbar"></div>
+    <div id="charts"></div>
+    <details open>
+      <summary>JSON</summary>
+      <pre id="json"></pre>
+    </details>
+    <details id="page" open>
+      <summary>JavaScript</summary>
+      <pre id="code"></pre>
+    </details>
+  </main>
+
+  <script type="module">
+    import { getSamples, openSample } from './site.js';
+
+    const [list, toolbar, charts, json, page, code] =
+      ['samples', 'toolbar', 'charts', 'json', 'page', 'code'].map(id => document.getElementById(id));
+
+    // the menu, a sample is "Category/Name"
+    let category = '';
+    for (const name of await getSamples()) {
+      const parts = name.split('/');
+
+      if (parts[0] !== category) {
+        category = parts[0];
+        const title = document.createElement('h2');
+        title.textContent = category;
+        list.append(title);
+      }
+
+      const link = document.createElement('a');
+      link.href = `#${name}`;
+      link.textContent = parts[1];
+      list.append(link);
+    }
+
+    let sample = null;
+
+    async function open() {
+      const name = location.hash.slice(1) || 'General/FirstChart';
+      for (const link of list.querySelectorAll('a')) link.classList.toggle('selected', link.hash === `#${name}`);
+
+      sample?.close();
+      sample = null;
+      toolbar.replaceChildren();
+      charts.replaceChildren();
+      charts.className = name.replace('/', '-');
+
+      try {
+        sample = await openSample(name, charts, toolbar);
+        json.textContent = sample.json;
+        code.textContent = sample.code ?? '';
+        page.hidden = sample.code === null;
+      } catch (error) {
+        charts.textContent = error.message;
+      }
+    }
+
+    // one after the other, a sample can still be opening when other link is clicked
+    let opening = open();
+    addEventListener('hashchange', () => { opening = opening.then(open); });
+  </script>
+</body>
+
+</html>

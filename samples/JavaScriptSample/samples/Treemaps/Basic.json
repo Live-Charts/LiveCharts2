@@ -1,0 +1,42 @@
+{
+  "chart": "treemap",
+  "series": [
+    {
+      "type": "treemap",
+      "modelType": "treemapNode",
+      "values": [
+        {
+          "name": "Asia",
+          "children": [
+            { "value": 1400, "name": "China" },
+            { "value": 1300, "name": "India" },
+            { "value": 125, "name": "Japan" },
+            { "value": 270, "name": "Indonesia" }
+          ]
+        },
+        {
+          "name": "Europe",
+          "children": [
+            { "value": 83, "name": "Germany" },
+            { "value": 67, "name": "France" },
+            { "value": 60, "name": "Italy" },
+            { "value": 46, "name": "Spain" }
+          ]
+        },
+        {
+          "name": "Americas",
+          "children": [
+            { "value": 330, "name": "USA" },
+            { "value": 220, "name": "Brazil" },
+            { "value": 130, "name": "Mexico" }
+          ]
+        }
+      ],
+      "padding": 4,
+      "stroke": { "type": "solid", "color": "#fff", "strokeThickness": 2 },
+      "fill": "#608ada",
+      "dataLabelsPaint": "#fff",
+      "dataLabelsSize": 16
+    }
+  ]
+}

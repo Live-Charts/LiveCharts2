@@ -1,0 +1,18 @@
+{
+  "series": [
+    {
+      "type": "column",
+      "modelType": "dateTimePoint",
+      "values": [
+        { "dateTime": "2021-01-01", "value": 3 },
+        { "dateTime": "2021-01-02", "value": 6 },
+        { "dateTime": "2021-01-03", "value": 5 },
+        { "dateTime": "2021-01-04", "value": 3 },
+        { "dateTime": "2021-01-05", "value": 5 },
+        { "dateTime": "2021-01-06", "value": 8 },
+        { "dateTime": "2021-01-07", "value": 6 }
+      ]
+    }
+  ],
+  "xAxes": [{ "type": "dateTimeAxis", "interval": "1.00:00:00", "dateFormatter": "{value:MMMM dd}" }]
+}

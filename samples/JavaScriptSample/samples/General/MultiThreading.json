@@ -1,0 +1,12 @@
+{
+  "series": [
+    {
+      "type": "line",
+      "id": "values",
+      "values": [0, 3, -2, 5, 1, 8, 4, 9],
+      "geometryFill": null,
+      "geometryStroke": null,
+      "lineSmoothness": 0
+    }
+  ]
+}

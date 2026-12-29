@@ -1,0 +1,12 @@
+{
+  "tooltipPosition": "left",
+  "tooltipBackgroundPaint": "#480032",
+  "tooltipTextPaint": { "type": "solid", "color": "#F2F4FF", "fontFamily": "Courier New" },
+  "tooltipTextSize": 16,
+  "series": [
+    { "type": "column", "name": "Sales", "values": [200, 558, 458, 249] },
+    { "type": "line", "name": "Projected", "values": [300, 450, 400, 280], "fill": null }
+  ],
+  "xAxes": [{ "labels": ["Anne", "Johnny", "Zac", "Rosa"] }],
+  "yAxes": [{ "labeler": "{value:$#,##0.00}" }]
+}

@@ -1,0 +1,12 @@
+{
+  "chart": "pie",
+  "initialRotation": -90,
+  "minValue": 0,
+  "maxValue": 100,
+  "maxAngle": 270,
+  "legendPosition": "bottom",
+  "series": [
+    { "type": "gauge", "id": "north", "name": "North", "gaugeValue": 50, "dataLabelsPosition": "start" },
+    { "type": "gauge", "id": "south", "name": "South", "gaugeValue": 80, "dataLabelsPosition": "start" }
+  ]
+}

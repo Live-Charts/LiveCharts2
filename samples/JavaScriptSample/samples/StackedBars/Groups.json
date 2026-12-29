@@ -1,0 +1,16 @@
+{
+  "series": [
+    { "type": "stackedColumn", "values": [3, 5, 3], "stackGroup": 0 },
+    { "type": "stackedColumn", "values": [4, 2, 3], "stackGroup": 0 },
+    { "type": "stackedColumn", "values": [4, 6, 6], "stackGroup": 1 },
+    { "type": "stackedColumn", "values": [2, 5, 4], "stackGroup": 1 }
+  ],
+  "xAxes": [
+    {
+      "labelsRotation": -15,
+      "labels": ["Category 1", "Category 2", "Category 3"],
+      "minStep": 1,
+      "forceStepToMin": true
+    }
+  ]
+}

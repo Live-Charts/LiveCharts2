@@ -1,0 +1,18 @@
+{
+  "series": [
+    {
+      "type": "line",
+      "name": "Population",
+      "values": [
+        { "name": "Tokyo", "population": 4 },
+        { "name": "New York", "population": 6 },
+        { "name": "Seoul", "population": 2 },
+        { "name": "Moscow", "population": 8 },
+        { "name": "Shanghai", "population": 3 },
+        { "name": "Guadalajara", "population": 4 }
+      ],
+      "mapping": { "x": "index", "y": "model.population" },
+      "yToolTipLabelFormatter": "{model.population}M people in {model.name}"
+    }
+  ]
+}

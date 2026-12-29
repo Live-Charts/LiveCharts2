@@ -1,0 +1,23 @@
+{
+  "pointerPressed": "@onPressed",
+  "id": "chart",
+  "visualElements": [
+    {
+      "type": "visual",
+      "id": "circle",
+      "x": 5,
+      "y": 5,
+      "locationUnit": "chartValues",
+      "easing": "bounceOut",
+      "animationSpeed": 800,
+      "element": {
+        "type": "circleGeometry",
+        "width": 40,
+        "height": 40,
+        "translateTransform": [-20, -20],
+        "fill": "#640000FF",
+        "stroke": { "type": "solid", "color": "#0000FF", "strokeThickness": 3 }
+      }
+    }
+  ]
+}
