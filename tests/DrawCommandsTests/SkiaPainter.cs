@@ -11,6 +11,9 @@ public sealed class SkiaPainter : IDisposable
 {
     private readonly SKPaint _paint = new();
 
+    // what the frame defines, by id
+    private readonly Dictionary<int, SKObject> _resources = [];
+
     public void Paint(SKCanvas canvas, ReadOnlySpan<float> frame)
     {
         var reader = new Reader(frame);
@@ -49,6 +52,47 @@ public sealed class SkiaPainter : IDisposable
                     canvas.Clear(reader.NextColor());
                     break;
 
+                case DrawCommand.LinearGradient:
+                    var linearId = (int)reader.Next();
+                    var (start, end) = (reader.NextPoint(), reader.NextPoint());
+                    var linearMode = (SKShaderTileMode)reader.Next();
+                    var linear = reader.NextStops();
+                    _resources[linearId] = SKShader.CreateLinearGradient(start, end, linear.Colors, linear.Positions, linearMode);
+                    break;
+
+                case DrawCommand.RadialGradient:
+                    var radialId = (int)reader.Next();
+                    var (center, radius) = (reader.NextPoint(), reader.Next());
+                    var radialMode = (SKShaderTileMode)reader.Next();
+                    var radial = reader.NextStops();
+                    _resources[radialId] = SKShader.CreateRadialGradient(center, radius, radial.Colors, radial.Positions, radialMode);
+                    break;
+
+                case DrawCommand.DropShadow:
+                    _resources[(int)reader.Next()] = SKImageFilter.CreateDropShadow(
+                        reader.Next(), reader.Next(), reader.Next(), reader.Next(), reader.NextColor());
+                    break;
+
+                case DrawCommand.Blur:
+                    _resources[(int)reader.Next()] = SKImageFilter.CreateBlur(reader.Next(), reader.Next());
+                    break;
+
+                case DrawCommand.MergeFilters:
+                    var mergeId = (int)reader.Next();
+                    var filters = new SKImageFilter[(int)reader.Next()];
+                    for (var i = 0; i < filters.Length; i++) filters[i] = GetResource<SKImageFilter>(reader.Next())!;
+                    _resources[mergeId] = SKImageFilter.CreateMerge(filters);
+                    break;
+
+                case DrawCommand.Dash:
+                    var (dashId, phase) = ((int)reader.Next(), reader.Next());
+                    _resources[dashId] = SKPathEffect.CreateDash(reader.Next((int)reader.Next()).ToArray(), phase);
+                    break;
+
+                case DrawCommand.Path:
+                    _resources[(int)reader.Next()] = GetPath(reader.Next((int)reader.Next()));
+                    break;
+
                 case DrawCommand.Paint:
                     _paint.Style = reader.Next() == 1 ? SKPaintStyle.Stroke : SKPaintStyle.Fill;
                     _paint.Color = reader.NextColor();
@@ -57,6 +101,17 @@ public sealed class SkiaPainter : IDisposable
                     _paint.StrokeJoin = (SKStrokeJoin)reader.Next();
                     _paint.StrokeMiter = reader.Next();
                     _paint.IsAntialias = reader.Next() == 1;
+                    _paint.Shader = GetResource<SKShader>(reader.Next());
+                    _paint.ImageFilter = GetResource<SKImageFilter>(reader.Next());
+                    _paint.PathEffect = GetResource<SKPathEffect>(reader.Next());
+
+                    // the opacity of a gradient is the alpha of the color. Skia can do it with the color alone, but this is
+                    // what the SkiaSharp backend does, and the tests compare each pixel.
+                    _paint.ColorFilter?.Dispose();
+                    _paint.ColorFilter = _paint.Shader is null || _paint.Color.Alpha == 255
+                        ? null
+                        : SKColorFilter.CreateBlendMode(SKColors.White.WithAlpha(_paint.Color.Alpha), SKBlendMode.DstIn);
+                    if (_paint.Shader is not null) _paint.Color = SKColors.Black;
                     break;
 
                 case DrawCommand.Rectangle:
@@ -67,6 +122,10 @@ public sealed class SkiaPainter : IDisposable
                     canvas.DrawRoundRect(reader.NextRectangle(), reader.Next(), reader.Next(), _paint);
                     break;
 
+                case DrawCommand.Oval:
+                    canvas.DrawOval(reader.NextRectangle(), _paint);
+                    break;
+
                 case DrawCommand.Circle:
                     canvas.DrawCircle(reader.Next(), reader.Next(), reader.Next(), _paint);
                     break;
@@ -75,13 +134,59 @@ public sealed class SkiaPainter : IDisposable
                     canvas.DrawLine(reader.Next(), reader.Next(), reader.Next(), reader.Next(), _paint);
                     break;
 
+                case DrawCommand.DrawPath:
+                    var path = GetResource<SKPath>(reader.Next())!;
+                    var scale = SKMatrix.CreateScaleTranslation(reader.Next(), reader.Next(), reader.Next(), reader.Next());
+                    if (scale.IsIdentity)
+                    {
+                        canvas.DrawPath(path, _paint);
+                        break;
+                    }
+
+                    using (var scaled = new SKPath())
+                    {
+                        path.Transform(scale, scaled);
+                        canvas.DrawPath(scaled, _paint);
+                    }
+                    break;
+
                 default:
                     throw new NotSupportedException($"Unknown command {command}.");
             }
         }
+
+        // the ids are only valid in this frame
+        (_paint.Shader, _paint.ImageFilter, _paint.PathEffect) = (null, null, null);
+        foreach (var resource in _resources.Values) resource.Dispose();
+        _resources.Clear();
     }
 
     public void Dispose() => _paint.Dispose();
+
+    private T? GetResource<T>(float id) where T : SKObject => id < 0 ? null : (T)_resources[(int)id];
+
+    private static SKPath GetPath(ReadOnlySpan<float> numbers)
+    {
+        var path = new SKPath();
+        var reader = new Reader(numbers);
+
+        while (!reader.IsEnd)
+        {
+            var step = (PathCommand)reader.Next();
+
+            switch (step)
+            {
+                case PathCommand.MoveTo: path.MoveTo(reader.NextPoint()); break;
+                case PathCommand.LineTo: path.LineTo(reader.NextPoint()); break;
+                case PathCommand.QuadTo: path.QuadTo(reader.NextPoint(), reader.NextPoint()); break;
+                case PathCommand.CubicTo: path.CubicTo(reader.NextPoint(), reader.NextPoint(), reader.NextPoint()); break;
+                case PathCommand.Close: path.Close(); break;
+                default: throw new NotSupportedException($"Unknown step {step}.");
+            }
+        }
+
+        return path;
+    }
 
     private ref struct Reader(ReadOnlySpan<float> frame)
     {
@@ -91,6 +196,18 @@ public sealed class SkiaPainter : IDisposable
         public readonly bool IsEnd => _position >= _frame.Length;
 
         public float Next() => _frame[_position++];
+
+        public ReadOnlySpan<float> Next(int count) => _frame[_position..(_position += count)];
+
+        public SKPoint NextPoint() => new(Next(), Next());
+
+        public (SKColor[] Colors, float[] Positions) NextStops()
+        {
+            var count = (int)Next();
+            var (colors, positions) = (new SKColor[count], new float[count]);
+            for (var i = 0; i < count; i++) (colors[i], positions[i]) = (NextColor(), Next());
+            return (colors, positions);
+        }
 
         public SKRect NextRectangle() => new(Next(), Next(), Next(), Next());
 

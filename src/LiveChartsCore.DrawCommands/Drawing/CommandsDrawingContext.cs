@@ -23,6 +23,7 @@
 using System.Numerics;
 using LiveChartsCore.Drawing;
 using LiveChartsCore.DrawCommands.Painting;
+using LiveChartsCore.DrawCommands.Painting.ImageFilters;
 using LiveChartsCore.Motion;
 using LiveChartsCore.Painting;
 
@@ -148,9 +149,23 @@ public class CommandsDrawingContext(CommandsWriter commands, LvcColor background
         var paint = opacity < 1 ? ActiveLvcPaint : null;
         paint?.ApplyOpacityMask(this, opacity, element);
 
+        var filter = ActiveStyle.ImageFilter;
+        var shadow = ActiveLvcPaint is null ? null : element.DropShadow;
+        if (shadow is not null && shadow != LvcDropShadow.Empty)
+            ActiveStyle = ActiveStyle with { ImageFilter = GetShadow(shadow, filter as DropShadow) };
+
         element.Draw(this);
+
+        ActiveStyle = ActiveStyle with { ImageFilter = filter };
         paint?.RestoreOpacityMask(this, opacity, element);
     }
+
+    // The shadow of an element grows from the one of its paint, when both have one, and it comes back to it.
+    private static DropShadow GetShadow(LvcDropShadow shadow, DropShadow? paintShadow) => paintShadow is null
+        ? new(shadow.Dx, shadow.Dy, shadow.SigmaX, shadow.SigmaY, shadow.Color)
+        : new(
+            paintShadow.Dx, paintShadow.Dy, Math.Max(shadow.SigmaX, paintShadow.SigmaX),
+            Math.Max(shadow.SigmaY, paintShadow.SigmaY), paintShadow.Color);
 
     private static Matrix3x2 GetTransform(IDrawnElement element)
     {

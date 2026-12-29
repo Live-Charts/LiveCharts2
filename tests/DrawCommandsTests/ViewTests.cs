@@ -59,6 +59,27 @@ public class ViewTests
     }
 
     [TestMethod]
+    public void APathIsDefinedOnceUntilItChanges()
+    {
+        var writer = new CommandsWriter();
+        var path = CommandsPath.Parse("M0 0L10 0")!;
+        writer.Begin(100, 100);
+
+        writer.DrawPath(path);
+        var one = writer.Count;
+        writer.DrawPath(path);
+        var two = writer.Count;
+        path.LineTo(10, 10);
+        writer.DrawPath(path, 2, 3, 4, 5);
+
+        const float define = (float)DrawCommand.Path, draw = (float)DrawCommand.DrawPath;
+        CollectionAssert.AreEqual(new float[] { define, 0, 6, 1, 0, 0, 2, 10, 0, draw, 0, 1, 1, 0, 0 }, writer.Frame[4..one].ToArray());
+        CollectionAssert.AreEqual(new float[] { draw, 0, 1, 1, 0, 0 }, writer.Frame[one..two].ToArray());
+        CollectionAssert.AreEqual(
+            new float[] { define, 1, 9, 1, 0, 0, 2, 10, 0, 2, 10, 10, draw, 1, 2, 3, 4, 5 }, writer.Frame[two..].ToArray());
+    }
+
+    [TestMethod]
     public void ThePointerFindsThePoints()
     {
         var chart = GetChart();

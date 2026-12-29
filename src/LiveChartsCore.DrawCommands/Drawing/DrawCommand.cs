@@ -49,8 +49,38 @@ public enum DrawCommand
     Clear = 6,
 
     /// <summary>
+    /// Defines a linear gradient: id, x and y of the start, x and y of the end, what to draw out of it
+    /// (<see cref="Painting.GradientTileMode"/>), count of colors, and for each color: red, green, blue, alpha, position from
+    /// 0 to 1.
+    /// </summary>
+    LinearGradient = 10,
+
+    /// <summary>
+    /// Defines a radial gradient: id, x and y of the center, radius, and then the same as in a linear one.
+    /// </summary>
+    RadialGradient = 11,
+
+    /// <summary>Defines a shadow: id, x, y, blur in x, blur in y, red, green, blue, alpha.</summary>
+    DropShadow = 12,
+
+    /// <summary>Defines a blur: id, blur in x, blur in y.</summary>
+    Blur = 13,
+
+    /// <summary>Defines a filter that draws the result of others, one over the other: id, count, ids.</summary>
+    MergeFilters = 14,
+
+    /// <summary>Defines the dashes of an outline: id, where they start, count, lengths of the lines and the spaces.</summary>
+    Dash = 15,
+
+    /// <summary>
+    /// Defines a path: id, count of the numbers that follow, and the numbers, see <see cref="PathCommand"/>.
+    /// </summary>
+    Path = 16,
+
+    /// <summary>
     /// The paint of the next shapes, written only when it changes: 1 for the outline or 0 to fill, r, g, b, a, thickness of
-    /// the outline, <see cref="Painting.StrokeCap"/>, <see cref="Painting.StrokeJoin"/>, miter limit, 1 for smooth edges.
+    /// the outline, <see cref="Painting.StrokeCap"/>, <see cref="Painting.StrokeJoin"/>, miter limit, 1 for smooth edges, and the ids of its
+    /// gradient, its filter and its dashes, -1 when it has none. A gradient replaces the color, it only uses its alpha.
     /// </summary>
     Paint = 20,
 
@@ -60,9 +90,17 @@ public enum DrawCommand
     /// <summary>left, top, right, bottom, radius x, radius y.</summary>
     RoundedRectangle = 51,
 
+    /// <summary>An ellipse: left, top, right, bottom.</summary>
+    Oval = 52,
+
     /// <summary>center x, center y, radius.</summary>
     Circle = 53,
 
     /// <summary>x0, y0, x1, y1. A line has no inside, it is always an outline.</summary>
     Line = 54,
+
+    /// <summary>
+    /// Draws a path: id, scale in x, scale in y, x, y. The path is scaled and then moved, its outline keeps its thickness.
+    /// </summary>
+    DrawPath = 55,
 }
