@@ -137,6 +137,13 @@ export const tests = {
     await wait(100);
   },
 
+  async 'the world map is downloaded once'() {
+    const map = { chart: 'map', series: [{ type: 'heatLand', lands: [{ name: 'mex', value: 1 }] }] };
+    await Promise.all([load(map), load(map)]);
+    await load(map);
+    equal(performance.getEntriesByType('resource').filter(x => x.name.endsWith('world.geojson')).length, 1, 'the downloads');
+  },
+
   async 'a labeler receives the number'() {
     const { draws } = await load(
       { series: [columns], yAxes: [{ ...y, labeler: '@money' }] },

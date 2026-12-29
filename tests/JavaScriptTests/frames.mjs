@@ -33,6 +33,7 @@ const page = {
 };
 
 const { open } = await import(pathToFileURL(path.join(wasm, 'wasm.js')).href);
+const { addWorldMap } = await import(pathToFileURL(path.join(wasm, 'maps.js')).href);
 const lvc = await open(page);
 
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -52,7 +53,8 @@ async function getLastFrame(chart) {
 }
 
 async function getFrames(file) {
-  const chart = lvc.Load(await readFile(path.join(charts, file), 'utf8'));
+  const json = JSON.parse(await readFile(path.join(charts, file), 'utf8'));
+  const chart = lvc.Load(JSON.stringify(await addWorldMap(json)));
   if (chart === 0) return { error };
 
   lvc.Resize(chart, 600, 400);
