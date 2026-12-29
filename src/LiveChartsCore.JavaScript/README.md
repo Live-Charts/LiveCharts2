@@ -133,6 +133,9 @@ A chart is a number in the `.wasm`, and [Charts.cs](Charts.cs) has the functions
 to the page: a frame, the size of a text, or to call a function. The code of the charts is the same as in the other platforms, the
 animations, the tooltips and the zoom use the timers of .NET.
 
+The world map is not in the `.wasm`, it is `world.geojson`, next to it. [maps.js](js/maps.js) downloads it, once, when a chart is a map
+without an `activeMap`.
+
 [wasm.js](js/wasm.js) opens the `.wasm`. NetWasm also writes its own scripts next to it (`LiveCharts.mjs` and the `netwasm.*` files),
 but they are for any program and they are larger, a page does not need them. `wasm.js` follows the internal rules of a version of
 NetWasm: when the version changes in the project, run all the tests.
