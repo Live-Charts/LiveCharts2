@@ -59,24 +59,53 @@ internal sealed partial class JsonReader
     /// Runs an operation, or a list of them in order. An operation with an error does nothing, the ones before it are done.
     /// </summary>
     /// <param name="v">The operations.</param>
+    /// <param name="defaultTarget">The object of the operations that do not have a "target".</param>
     /// <returns>The JSON of the last "get".</returns>
-    public string? Apply(JsonElement v)
+    public string? Apply(JsonElement v, object defaultTarget)
     {
-        string? result = null;
-
-        if (v.ValueKind != JsonValueKind.Array)
+        return Apart(() =>
         {
-            ApplyOne(v, null, ref result);
+            string? result = null;
+
+            if (v.ValueKind != JsonValueKind.Array)
+            {
+                ApplyOne(v, null, defaultTarget, ref result);
+                return result;
+            }
+
+            var i = 0;
+            foreach (var item in v.EnumerateArray()) ApplyOne(item, i++, defaultTarget, ref result);
+
             return result;
-        }
-
-        var i = 0;
-        foreach (var item in v.EnumerateArray()) ApplyOne(item, i++, ref result);
-
-        return result;
+        });
     }
 
-    private void ApplyOne(JsonElement v, int? position, ref string? result)
+    /// <summary>The "set" of a property of an object, without the rest of an operation: a function does it for many points.</summary>
+    public void Apply(object target, string name, JsonElement v) =>
+        _ = Apart(() =>
+        {
+            _path.Add((name, 0));
+
+            try
+            {
+                Set(target, (name, 0), ReplaceResources(v));
+                SetIds();
+                _hasChanges = true;
+                if (target is PieChart pie && name == "series") SetGaugeRings(pie);
+                return true;
+            }
+            catch (Exception e) when (e is not JsonChartException)
+            {
+                throw Error(e.Message);
+            }
+            finally
+            {
+                _newIds.Clear();
+                _replaced = null;
+            }
+        });
+
+    private void ApplyOne(JsonElement v, int? position, object defaultTarget, ref string? result)
     {
         // an error in the operation says its position, and an error in the chart says the place in the chart
         _path.Clear();
@@ -98,7 +127,7 @@ internal sealed partial class JsonReader
             });
 
             var id = Read(v, "target", ReadString, null!);
-            var target = id is null ? View! : Find(id) ?? throw Error($"there is no object with the id \"{id}\"");
+            var target = id is null ? defaultTarget : Find(id) ?? throw Error($"there is no object with the id \"{id}\"");
             var path = Read(v, "path", ReadPath);
             var index = op is "insert" or "removeAt" ? Read(v, "index", ReadInt) : 0;
             var value = op is "set" or "add" or "insert" ? Read(v, "value", ReplaceResources) : default;
@@ -127,7 +156,7 @@ internal sealed partial class JsonReader
             _hasChanges = true;
 
             // the value of each gauge is in the position of its ring
-            if (id is null && View is PieChart pie && path[0].Name == "series" && path.Count <= 2) SetGaugeRings(pie);
+            if (id is null && defaultTarget is PieChart pie && path[0].Name == "series" && path.Count <= 2) SetGaugeRings(pie);
         }
         catch (Exception e) when (e is not JsonChartException)
         {

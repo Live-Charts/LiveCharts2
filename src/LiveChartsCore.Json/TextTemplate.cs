@@ -170,7 +170,8 @@ internal sealed class TextTemplate
         _ => source
     };
 
-    private static object? GetValue(ChartPoint point, string name)
+    /// <summary>A value of a point, by its name.</summary>
+    public static object? GetValue(ChartPoint point, string name)
     {
         var series = point.Context.Series;
 
@@ -222,7 +223,7 @@ internal sealed class TextTemplate
         return isPrimary == isHorizontal ? chart.XAxes[series.ScalesXAt] : chart.YAxes[series.ScalesYAt];
     }
 
-    private static object ToDate(double value, ICartesianAxis? axis) => axis switch
+    public static object ToDate(double value, ICartesianAxis? axis) => axis switch
     {
         DateTimeAxis when value >= 0 && value <= DateTime.MaxValue.Ticks => new DateTime((long)value),
         TimeSpanAxis when Math.Abs(value) < long.MaxValue => new TimeSpan((long)value),

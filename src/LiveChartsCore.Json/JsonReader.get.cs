@@ -157,15 +157,40 @@ internal sealed partial class JsonReader
                 : value;
     }
 
-    private string ToJson(object? value)
+    /// <summary>
+    /// The value of a property, or of an item of its list when there is an index. It is the object of C#, for the languages that
+    /// can keep one.
+    /// </summary>
+    public object? Read(object target, string name, int? index) =>
+        Apart(() =>
+        {
+            _path.Add((name, 0));
+            var value = Get(target, (name, 0));
+
+            if (index is not null)
+            {
+                _path.Add((null, index.Value));
+                value = Get(value ?? throw Error("it is null"), (null, index.Value));
+            }
+
+            return ToDates(target, name, value);
+        });
+
+    /// <summary>Writes a value as in the JSON.</summary>
+    /// <param name="value">A value that is data: a number, a list, an object of the user...</param>
+    /// <param name="markDates">See <see cref="IsMarked(string)"/>.</param>
+    public string ToJson(object? value, bool markDates = false)
     {
         using var stream = new MemoryStream();
-        using (var writer = new Utf8JsonWriter(stream)) Write(writer, value);
+        using (var writer = new Utf8JsonWriter(stream)) Write(writer, value, markDates);
 
         return Encoding.UTF8.GetString(stream.GetBuffer(), 0, (int)stream.Length);
     }
 
-    private void Write(Utf8JsonWriter writer, object? value)
+    /// <summary>True for the objects that are data, as an <see cref="ObservableValue"/> or an object of the user.</summary>
+    public static bool IsData(object value) => value is IReadOnlyDictionary<string, object?> || GetNames(value) is not null;
+
+    private void Write(Utf8JsonWriter writer, object? value, bool markDates)
     {
         switch (value)
         {
@@ -175,7 +200,9 @@ internal sealed partial class JsonReader
             case double x: if (double.IsFinite(x)) writer.WriteNumberValue(x); else writer.WriteNullValue(); break;
             case float x: if (float.IsFinite(x)) writer.WriteNumberValue(x); else writer.WriteNullValue(); break;
             case string x: writer.WriteStringValue(x); break;
-            case DateTime x: writer.WriteStringValue(x.ToString("yyyy-MM-ddTHH:mm:ss.FFFFFFF", CultureInfo.InvariantCulture)); break;
+            case DateTime x:
+                writer.WriteStringValue((markDates ? "@" : "") + x.ToString("yyyy-MM-ddTHH:mm:ss.FFFFFFF", CultureInfo.InvariantCulture));
+                break;
             case TimeSpan x: writer.WriteStringValue(x.ToString("c", CultureInfo.InvariantCulture)); break;
             case Enum x: writer.WriteStringValue(ToName(x)); break;
             case LvcColor x: writer.WriteStringValue(x.A == 255 ? $"#{x.R:x2}{x.G:x2}{x.B:x2}" : $"#{x.A:x2}{x.R:x2}{x.G:x2}{x.B:x2}"); break;
@@ -183,21 +210,24 @@ internal sealed partial class JsonReader
             case Padding x: WriteAll(writer, x.Left, x.Top, x.Right, x.Bottom); break;
             case Margin x: WriteAll(writer, x.Left, x.Top, x.Right, x.Bottom); break;
 
-            case SpecModel x:
+            case IReadOnlyDictionary<string, object?> x:
                 writer.WriteStartObject();
-                foreach (var item in x) { writer.WritePropertyName(item.Key); Write(writer, item.Value); }
+                foreach (var item in x) { writer.WritePropertyName(item.Key); Write(writer, item.Value, markDates); }
                 writer.WriteEndObject();
                 break;
 
             case IEnumerable x:
                 writer.WriteStartArray();
-                foreach (var item in x) Write(writer, item);
+                foreach (var item in x) Write(writer, item, markDates);
                 writer.WriteEndArray();
                 break;
 
             default:
+                var names = GetNames(value) ??
+                    throw Error($"it is an object ({value.GetType().Name.Split('`')[0]}), only its properties can be read");
+
                 writer.WriteStartObject();
-                foreach (var name in GetNames(value)) { writer.WritePropertyName(name); Write(writer, Get(value, (name, 0))); }
+                foreach (var name in names) { writer.WritePropertyName(name); Write(writer, Get(value, (name, 0)), markDates); }
                 writer.WriteEndObject();
                 break;
         }
@@ -214,8 +244,8 @@ internal sealed partial class JsonReader
             string.Join('|', Array.ConvertAll(value.ToString().Split(", "), JsonNamingPolicy.CamelCase.ConvertName));
     }
 
-    /// <summary>The names of the objects that are data, the other objects can only be read property by property.</summary>
-    private string[] GetNames(object value) => value switch
+    /// <summary>The names of the objects that are data, null for the others, that can only be read property by property.</summary>
+    private static string[]? GetNames(object value) => value switch
     {
         ObservableValue => ["value"],
         ObservablePoint => ["x", "y"],
@@ -233,6 +263,6 @@ internal sealed partial class JsonReader
         TreemapNode => ["name", "value", "children"],
         SankeyNode => ["name"],
         HeatLand => ["name", "value"],
-        _ => throw Error($"it is an object ({value.GetType().Name.Split('`')[0]}), only its properties can be read")
+        _ => null
     };
 }

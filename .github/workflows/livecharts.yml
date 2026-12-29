@@ -219,6 +219,9 @@ jobs:
       - name: Run painter tests
         run: dotnet run --project tests/JavaScriptPainterTests/JavaScriptPainterTests.csproj -c Debug --report-trx
 
+      - name: Run API tests
+        run: dotnet run --project tests/JavaScriptApiTests/JavaScriptApiTests.csproj -c Debug --report-trx
+
       - name: Upload the images that are not the same
         if: failure()
         uses: actions/upload-artifact@v6.0.0

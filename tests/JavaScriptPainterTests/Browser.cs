@@ -1,19 +1,13 @@
 using System.Diagnostics;
 using System.Net;
-using System.Text.Json;
 
-namespace JavaScriptPainterTests;
+namespace JavaScriptTests;
 
 /// <summary>
-/// Paints frames in a browser: it is a small web server, and a page that sends the images back.
+/// Opens a page in a browser: it is a small web server, the page sends its results back.
 /// </summary>
-public static class Browser
+internal static class Browser
 {
-    /// <summary>The text that the browser measures.</summary>
-    public const string Text = "AV office 12,345.67 é";
-
-    private static readonly JsonSerializerOptions s_json = new(JsonSerializerDefaults.Web);
-
     private static readonly string[] s_paths =
     [
         "/usr/bin/google-chrome",
@@ -24,10 +18,10 @@ public static class Browser
         @"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
     ];
 
-    /// <summary>Paints frames and measures a text, the images are PNG.</summary>
-    /// <param name="frames">The frames.</param>
-    /// <param name="family">The font of the text that it measures.</param>
-    public static async Task<Result> Paint(Dictionary<string, byte[]> frames, string family)
+    /// <summary>Opens the index.html of the folder Page.</summary>
+    /// <param name="respond">The response of an address with the content that the page sent, null when it is a file of the folder.</param>
+    /// <returns>What the page sends to the address "end".</returns>
+    public static async Task<byte[]> Open(Func<string, byte[], byte[]?> respond)
     {
         var browser = Environment.GetEnvironmentVariable("LIVECHARTS_BROWSER") ?? s_paths.FirstOrDefault(File.Exists) ??
             throw new Exception("There is no Chrome, set the path of a browser in the variable LIVECHARTS_BROWSER");
@@ -43,7 +37,7 @@ public static class Browser
 
         try
         {
-            return await Serve(server, frames, family).WaitAsync(TimeSpan.FromMinutes(2));
+            return await Serve(server, respond).WaitAsync(TimeSpan.FromMinutes(2));
         }
         finally
         {
@@ -53,55 +47,35 @@ public static class Browser
         }
     }
 
-    private static async Task<Result> Serve(HttpListener server, Dictionary<string, byte[]> frames, string family)
+    private static async Task<byte[]> Serve(HttpListener server, Func<string, byte[], byte[]?> respond)
     {
-        var images = new Dictionary<string, byte[]>();
-
         while (true)
         {
             var context = await server.GetContextAsync();
             var path = Uri.UnescapeDataString(context.Request.Url!.AbsolutePath).TrimStart('/');
-            var name = path[(path.IndexOf('/') + 1)..];
-            var isEnd = path == "end";
 
             using var body = new MemoryStream();
             await context.Request.InputStream.CopyToAsync(body);
-            if (path.StartsWith("images/")) images[name] = body.ToArray();
 
             var file = Path.Combine(AppContext.BaseDirectory, "Page", Path.GetFileName(path));
-            var response =
-                path == "work" ? JsonSerializer.SerializeToUtf8Bytes(new { names = frames.Keys, family, text = Text }, s_json) :
-                path.StartsWith("frames/") ? frames[name] :
-                File.Exists(file) ? await File.ReadAllBytesAsync(file) : [];
+            var response = path == "end" ? [] : respond(path, body.ToArray());
+            if (response is null && File.Exists(file)) response = await File.ReadAllBytesAsync(file);
+            if (response is null) context.Response.StatusCode = 404;
 
             context.Response.ContentType = Path.GetExtension(path) switch
             {
                 ".html" => "text/html",
-                ".js" => "text/javascript",
+                ".js" or ".mjs" => "text/javascript",
+                ".json" => "application/json",
+                ".wasm" => "application/wasm",
                 _ => "application/octet-stream"
             };
             context.Response.KeepAlive = false;
-            context.Response.ContentLength64 = response.Length;
-            await context.Response.OutputStream.WriteAsync(response);
+            context.Response.ContentLength64 = response?.Length ?? 0;
+            await context.Response.OutputStream.WriteAsync(response ?? []);
             context.Response.Close();
 
-            if (!isEnd) continue;
-
-            var end = JsonSerializer.Deserialize<End>(body.ToArray(), s_json)!;
-            return end.Error is null ? new(images, end.Texts!, end.Italics!) : throw new Exception(end.Error);
+            if (path == "end") return body.ToArray();
         }
     }
-
-    /// <summary>What the browser did.</summary>
-    /// <param name="Images">The image of each frame.</param>
-    /// <param name="Texts">The measures of the text, the keys are its weight and its slant.</param>
-    /// <param name="Italics">The images that have an italic text.</param>
-    public record Result(Dictionary<string, byte[]> Images, Dictionary<string, TextMeasures> Texts, string[] Italics);
-
-    /// <summary>The measures of a text.</summary>
-    /// <param name="Metrics">The metrics of the font.</param>
-    /// <param name="Advances">The width of each character.</param>
-    public record TextMeasures(double[] Metrics, int[] Advances);
-
-    private record End(string? Error, Dictionary<string, TextMeasures>? Texts, string[]? Italics);
 }

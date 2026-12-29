@@ -376,12 +376,11 @@ internal sealed partial class JsonReader
         switch (scope.Source)
         {
             case ElementSource.Point:
-                var ofAPoint = Find(name, typeof(Func<ChartPoint, T>)) as Func<ChartPoint, T?> ?? throw NotThisFunction(name, typeof(Func<ChartPoint, T>));
+                var ofAPoint = Find<Func<ChartPoint, T?>>(name);
                 return scope.IsCheck ? null : ofAPoint((ChartPoint)scope.Values!);
 
             case ElementSource.Points:
-                var ofAll = Find(name, typeof(Func<IEnumerable<ChartPoint>, T>)) as Func<IEnumerable<ChartPoint>, T?> ??
-                    throw NotThisFunction(name, typeof(Func<IEnumerable<ChartPoint>, T>));
+                var ofAll = Find<Func<IEnumerable<ChartPoint>, T?>>(name);
                 return scope.IsCheck ? null : ofAll(scope.Points);
 
             default:
