@@ -22,6 +22,7 @@
 
 using System.Text.Json;
 using LiveChartsCore.DrawCommands;
+using LiveChartsCore.Kernel.Sketches;
 using LiveChartsGeneratedCode;
 
 namespace LiveChartsCore.Json;
@@ -32,6 +33,7 @@ namespace LiveChartsCore.Json;
 /// <example>
 /// <code>
 /// var chart = JsonChart.Load("""{ "series": [{ "type": "column", "values": [2, 5, 4] }] }""");
+/// chart.Apply("""{ "op": "add", "path": "series[0].values", "value": 3 }""");
 /// </code>
 /// </example>
 public sealed class JsonChart
@@ -42,9 +44,12 @@ public sealed class JsonChart
         CommentHandling = JsonCommentHandling.Skip
     };
 
-    private JsonChart(SourceGenDrawnView view)
+    private readonly JsonReader _reader;
+
+    private JsonChart(JsonReader reader)
     {
-        View = view;
+        _reader = reader;
+        View = reader.ReadChart();
     }
 
     /// <summary>
@@ -62,18 +67,75 @@ public sealed class JsonChart
     /// <exception cref="JsonChartException">The JSON does not describe a chart, for example it has an unknown name.</exception>
     public static JsonChart Load(string json)
     {
-        JsonDocument document;
+        using var document = Parse(json);
+        return new(new JsonReader(document.RootElement));
+    }
 
+    /// <summary>
+    /// Gets the object that has an "id" in the JSON, it is the same object that C# code would create:
+    /// <code>chart.Get&lt;Axis&gt;("x").MinLimit = 5;</code>
+    /// </summary>
+    /// <typeparam name="T">The type of the object, or one of its interfaces.</typeparam>
+    /// <param name="id">The id.</param>
+    /// <returns>The object.</returns>
+    /// <exception cref="JsonChartException">There is no object with that id, or it is not of that type.</exception>
+    public T Get<T>(string id)
+        where T : class
+    {
+        lock (Sync)
+        {
+            var target = _reader.Find(id) ?? throw new JsonChartException(string.Empty, $"there is no object with the id \"{id}\"");
+
+            return target as T ??
+                throw new JsonChartException(string.Empty, $"\"{id}\" is not a {typeof(T).Name}, it is a {target.GetType().Name}");
+        }
+    }
+
+    /// <summary>
+    /// Changes the chart, or reads one of its values, with an operation in JSON, for the languages that do not have the objects
+    /// of C#. It can be a list of operations. It can be called from any thread.
+    /// </summary>
+    /// <example>
+    /// <code>
+    /// chart.Apply("""{ "op": "set", "target": "x", "path": "minLimit", "value": 5 }""");
+    /// chart.Apply("""{ "op": "add", "target": "mary", "path": "values", "value": 8 }""");
+    /// var json = chart.Apply("""{ "op": "get", "target": "mary", "path": "values" }""");
+    /// </code>
+    /// </example>
+    /// <param name="operations">The operation, or the operations, an operation with an error does nothing.</param>
+    /// <returns>The value of the last "get", in JSON, null when there is none.</returns>
+    /// <exception cref="JsonChartException">An operation is not valid, for example it has an unknown name.</exception>
+    public string? Apply(string operations)
+    {
+        using var document = Parse(operations);
+
+        lock (Sync)
+        {
+            try
+            {
+                return _reader.Apply(document.RootElement);
+            }
+            finally
+            {
+                // most of the objects tell the chart that they changed, but not all of them, a label for example; many
+                // updates together are only one
+                if (_reader.TakeChanges()) ((IChartView)View).CoreChart.Update();
+            }
+        }
+    }
+
+    // the chart draws with this lock
+    private object Sync => ((IChartView)View).SyncContext;
+
+    private static JsonDocument Parse(string json)
+    {
         try
         {
-            document = JsonDocument.Parse(json, s_options);
+            return JsonDocument.Parse(json, s_options);
         }
         catch (JsonException e)
         {
             throw new JsonChartException(string.Empty, $"It is not a valid JSON. {e.Message}");
         }
-
-        using (document)
-            return new(new JsonReader(document.RootElement).ReadChart());
     }
 }
