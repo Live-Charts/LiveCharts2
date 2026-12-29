@@ -1,5 +1,5 @@
 // The tests of the API, in a real page. ApiTests.cs opens it and shows the results, there is one test there for each name here.
-import { JsonChart, getCulture } from './livecharts.js';
+import { JsonChart, SharedAxes, getCulture } from './livecharts.js';
 
 // ---- what the charts draw
 
@@ -427,6 +427,20 @@ export const tests = {
 
     const { chart: other } = await load({ series: [columns] });
     await fails(() => other.rotateTo(1, 1), 'only a map can rotate');
+  },
+
+  async 'two charts share their axes'() {
+    const json = { series: [columns], zoomMode: 'x', xAxes: [{ id: 'x' }], yAxes: [y] };
+    const [a, b] = [await load(json), await load(json)];
+    SharedAxes.set(a.chart.get('x'), b.chart.get('x'));
+    await isReady(a.chart);
+    await isReady(b.chart);
+
+    const { left, top } = a.canvas.getBoundingClientRect();
+    a.canvas.dispatchEvent(new WheelEvent('wheel', { clientX: left + 300, clientY: top + 200, deltaY: -100 }));
+    await until(() => b.chart.get('x').minLimit !== null && b.chart.get('x').minLimit === a.chart.get('x').minLimit);
+    await fails(() => SharedAxes.set(a.chart.get('s')), 'it is not an axis');
+    await fails(() => SharedAxes.set('x'), 'it is not an object of a chart');
   },
 
   async 'two fingers zoom'() {
