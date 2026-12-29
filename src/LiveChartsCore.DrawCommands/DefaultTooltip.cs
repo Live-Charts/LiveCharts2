@@ -34,6 +34,7 @@ using LiveChartsCore.DrawCommands.Drawing.Geometries;
 using LiveChartsCore.DrawCommands.Drawing.Layouts;
 using LiveChartsCore.DrawCommands.Painting;
 using LiveChartsCore.DrawCommands.Painting.ImageFilters;
+using LiveChartsGeneratedCode;
 
 namespace LiveChartsCore.DrawCommands;
 
@@ -183,7 +184,7 @@ public class DefaultTooltip : Container<PopUpGeometry>, IChartTooltip
             }
 
             var content = point.Context.Series.GetPrimaryToolTipText(point) ?? string.Empty;
-            var rtl = LiveCharts.DefaultSettings.IsRightToLeft;
+            var rtl = ((SourceGenDrawnView)chart.View).IsRightToLeft;
 
             if (content != LiveCharts.IgnoreToolTipLabel)
             {

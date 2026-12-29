@@ -20,6 +20,7 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+using System.Globalization;
 using LiveChartsCore;
 using LiveChartsCore.Drawing;
 using LiveChartsCore.DrawCommands;
@@ -58,11 +59,48 @@ public abstract partial class SourceGenDrawnView : IBackendView
     /// <inheritdoc cref="IChartView.IsDarkMode" />
     public bool IsDarkMode { get; set; }
 
+    /// <summary>
+    /// Gets or sets the culture of the chart: how the numbers and the dates are written, and the side where the tooltips and
+    /// the legends start. Null, the default, is the one of the app.
+    /// </summary>
+    public CultureInfo? Culture
+    {
+        get;
+        set
+        {
+            field = value;
+            ((IChartView)this).CoreChart?.Update();
+        }
+    }
+
+    /// <summary>Gets or sets the side where the tooltips and the legends start, null is the one of the culture.</summary>
+    internal bool? StartsAtTheRight { get; set; }
+
+    internal bool IsRightToLeft =>
+        StartsAtTheRight ?? Culture?.TextInfo.IsRightToLeft ?? LiveCharts.DefaultSettings.IsRightToLeft;
+
     /// <summary>Gets or sets how to run an action in the thread of the user interface.</summary>
     public Action<Action> Dispatcher { get; set; } = static action => action();
 
     /// <inheritdoc cref="IChartView.InvokeOnUIThread(Action)" />
-    public void InvokeOnUIThread(Action action) => Dispatcher(action);
+    public void InvokeOnUIThread(Action action) =>
+        Dispatcher(Culture is { } culture ? () => Invoke(action, culture) : action);
+
+    // the chart measures and shows its tooltip here, LiveCharts writes its texts with the culture of the thread
+    private static void Invoke(Action action, CultureInfo culture)
+    {
+        var current = CultureInfo.CurrentCulture;
+        CultureInfo.CurrentCulture = culture;
+
+        try
+        {
+            action();
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = current;
+        }
+    }
 
     /// <summary>The control was loaded.</summary>
     public void Load() => OnDrawnViewLoaded();
