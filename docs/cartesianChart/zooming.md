@@ -109,6 +109,11 @@ the user moves both axes; it is easy to get lost in the data, so consider a butt
 The wheel zooms around the pointer: the value under the pointer stays in place. When the zoom is off, also when only the
 pan is on, the chart does not use the wheel, and the container scrolls.
 
+{{~ if !(wpf || winforms || eto) ~}}
+On a touch device, when the zoom and the pan are off, a finger that moves up or down on the chart scrolls the container,
+and sideways it moves the tooltip. When the zoom or the pan is on, the chart keeps the finger.
+{{~ end ~}}
+
 {{~ if wpf || winforms || blazor ~}}
 This control does not handle the pinch gesture, use the mouse wheel to zoom.
 {{~ end ~}}
