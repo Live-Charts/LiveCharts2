@@ -74,6 +74,18 @@ anymore.
 
 `SharedAxes.set(chart.get('x'), other.get('x'))` gives the same limits to the axes of two charts, also when one of them zooms.
 
+### The wheel and the fingers
+
+| | The zoom and the pan are off | They are on |
+|---|---|---|
+| The wheel | scrolls the page | zooms the chart, with only the pan it scrolls the page |
+| A finger that goes up or down | scrolls the page | pans the chart |
+| A finger that goes sideways | moves the tooltip | pans the chart |
+| Two fingers | zoom the page | zoom the chart |
+
+They are off by default, see `zoomMode`, and `interactionMode` in a map. To change what the fingers do in a chart without zoom, set
+[touch-action](https://developer.mozilla.org/docs/Web/CSS/touch-action) in the `style` of the canvas before the chart is loaded.
+
 ### Functions
 
 The JSON names a function, `"@money"`, and the function goes with the chart. It receives the same as in C#:
