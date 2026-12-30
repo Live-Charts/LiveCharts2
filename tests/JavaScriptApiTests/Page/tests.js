@@ -510,6 +510,34 @@ export const tests = {
     await fails(() => SharedAxes.set('x'), 'it is not an object of a chart');
   },
 
+  async 'the wheel scrolls the page when the zoom is off'() {
+    // true when the chart used it, then the page does not scroll
+    const isUsed = canvas => {
+      const { left, top } = canvas.getBoundingClientRect();
+      return !canvas.dispatchEvent(new WheelEvent('wheel', { clientX: left + 300, clientY: top + 200, deltaY: -100, cancelable: true }));
+    };
+    const lands = [{ type: 'heatLand', lands: [{ name: 'mex', value: 5 }] }];
+
+    for (const [json, expected] of [
+      [{ series: [columns] }, false],
+      [{ series: [columns], zoomMode: 'panX' }, false],
+      [{ series: [columns], zoomMode: 'zoomX' }, true],
+      [{ chart: 'pie', series: [{ type: 'pie', values: [1] }] }, false],
+      [{ chart: 'map', series: lands }, false],
+      [{ chart: 'map', series: lands, interactionMode: 'pan' }, false],
+      [{ chart: 'map', series: lands, interactionMode: 'both' }, true]
+    ]) {
+      const { chart, canvas } = await load(json);
+      equal(isUsed(canvas), expected, `the wheel in ${JSON.stringify(json)}`);
+      chart.unload();
+    }
+
+    // it can change later
+    const { chart, canvas } = await load({ series: [columns] });
+    chart.view.zoomMode = 'x';
+    equal(isUsed(canvas), true, 'the wheel after a change');
+  },
+
   async 'two fingers zoom'() {
     const { chart, canvas } = await load({ series: [columns], zoomMode: 'x', xAxes: [{ id: 'x' }], yAxes: [y] });
     await isReady(chart);

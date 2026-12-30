@@ -1,6 +1,10 @@
 ﻿using Factos;
 using SharedUITests.Helpers;
 using Xunit;
+#if AVALONIA_UI_TESTING
+using LiveChartsCore.Geo;
+using LiveChartsCore.SkiaSharpView.Avalonia;
+#endif
 
 // to run these tests, see the UITests project, specially the program.cs file.
 // to enable IDE intellisense for these tests, go to Directory.Build.props and set UITesting to true.
@@ -23,6 +27,30 @@ public class MapChartTests
     }
 
 #if AVALONIA_UI_TESTING
+    // the map took the wheel even when the zoom was off, then a ScrollViewer did not scroll over a map.
+    [AppTestMethod]
+    public async Task GeoMap_should_take_the_wheel_only_when_the_zoom_is_on()
+    {
+        var sut = new GeoMap();
+        await App.NavigateToView(sut);
+        await sut.WaitUntilChartRenders();
+
+        bool IsHandled(MapInteractionMode mode)
+        {
+            sut.InteractionMode = mode;
+            var e = new Avalonia.Input.PointerWheelEventArgs(
+                sut, new Avalonia.Input.Pointer(0, Avalonia.Input.PointerType.Mouse, true), sut, new(10, 10), 0,
+                Avalonia.Input.PointerPointProperties.None, Avalonia.Input.KeyModifiers.None, new(0, 1));
+            sut.RaiseEvent(e);
+            return e.Handled;
+        }
+
+        Assert.False(IsHandled(MapInteractionMode.None));
+        Assert.False(IsHandled(MapInteractionMode.Pan));
+        Assert.True(IsHandled(MapInteractionMode.Zoom));
+        Assert.True(IsHandled(MapInteractionMode.Both));
+    }
+
     // regression for https://github.com/Live-Charts/LiveCharts2/issues/1417
     // a GeoMap inside a TabControl crashed on the second tab switch (NRE in
     // GeoMapChart.Unload at _mapFactory.Dispose) and rendered blank on

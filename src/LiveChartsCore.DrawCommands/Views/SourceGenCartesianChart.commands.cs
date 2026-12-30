@@ -31,10 +31,11 @@ namespace LiveChartsGeneratedCode;
 public partial class SourceGenCartesianChart
 {
     /// <inheritdoc/>
-    public override void Wheel(float x, float y, float delta)
+    public override bool Wheel(float x, float y, float delta)
     {
-        if ((ZoomMode & (ZoomAndPanMode.ZoomX | ZoomAndPanMode.ZoomY)) == 0) return;
+        if ((ZoomMode & (ZoomAndPanMode.ZoomX | ZoomAndPanMode.ZoomY)) == 0) return false;
         ((CartesianChartEngine)CoreChart).Zoom(ZoomMode, new(x, y), delta < 0 ? ZoomDirection.ZoomIn : ZoomDirection.ZoomOut);
+        return true;
     }
 
     /// <inheritdoc/>
