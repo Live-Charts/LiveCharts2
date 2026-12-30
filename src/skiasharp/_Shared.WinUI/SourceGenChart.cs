@@ -64,6 +64,7 @@ public abstract partial class SourceGenChart : SourceGenDrawnView, IChartView
         _pointerController.Scrolled += OnScrolled;
         _pointerController.Pinched += OnPinched;
         _pointerController.Exited += OnExited;
+        _pointerController.UsesTouch = () => UsesTouch;
     }
 
     LvcColor IChartView.BackColor =>
@@ -157,6 +158,8 @@ public abstract partial class SourceGenChart : SourceGenDrawnView, IChartView
 
     private void OnExited(object? sender, LiveChartsCore.Native.Events.EventArgs args) =>
         CoreChart?.InvokePointerLeft();
+
+    internal virtual bool UsesTouch => false;
 
     internal virtual void OnScrolled(object? sender, LiveChartsCore.Native.Events.ScrollEventArgs args) { }
 

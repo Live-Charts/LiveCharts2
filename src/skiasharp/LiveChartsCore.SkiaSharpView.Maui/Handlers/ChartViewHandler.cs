@@ -57,6 +57,7 @@ public class ChartViewHandler : ContentViewHandler
         _pointerController.Released += OnReleased;
         _pointerController.Scrolled += OnScrolled;
         _pointerController.UsesScroll = () => ChartView?.UsesScroll == true;
+        _pointerController.UsesTouch = () => ChartView?.UsesTouch == true;
         _pointerController.Pinched += OnPinched;
         _pointerController.Exited += OnExited;
     }

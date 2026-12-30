@@ -36,6 +36,8 @@ public partial class SourceGenCartesianChart : SourceGenChart, ICartesianChartVi
 {
     internal override bool UsesScroll => (ZoomMode & (ZoomAndPanMode.ZoomX | ZoomAndPanMode.ZoomY)) != 0;
 
+    internal override bool UsesTouch => (ZoomMode & ZoomAndPanMode.Both) != 0;
+
     internal override void OnScrolled(object? sender, LiveChartsCore.Native.Events.ScrollEventArgs args)
     {
         // the wheel is for the container when the zoom is off, for example to scroll the page.

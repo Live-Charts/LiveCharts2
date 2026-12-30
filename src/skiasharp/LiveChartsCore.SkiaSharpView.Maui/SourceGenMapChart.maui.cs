@@ -67,6 +67,8 @@ public abstract partial class SourceGenMapChart : SourceGenDrawnView, IGeoMapVie
 
     internal override bool UsesScroll => (InteractionMode & MapInteractionMode.Zoom) != 0;
 
+    internal override bool UsesTouch => InteractionMode != MapInteractionMode.None;
+
     internal override void OnScrolled(object? sender, LiveChartsCore.Native.Events.ScrollEventArgs args)
     {
         // the wheel is for the container when the zoom is off, for example to scroll the page.
