@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using LiveChartsCore;
 using LiveChartsCore.Kernel.Sketches;
 using LiveChartsCore.SkiaSharpView;
+using LiveChartsCore.SkiaSharpView.Drawing.Geometries;
 using LiveChartsCore.SkiaSharpView.SKCharts;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -165,6 +166,27 @@ public class ChartLifecycleEventsTests
         Assert.AreEqual(1, measuring);
         Assert.AreEqual(1, started);
         Assert.AreEqual(1, finished);
+    }
+
+    [TestMethod]
+    public void GeoMapFiresLifecycleEvents()
+    {
+        // GeoMapChart has its own InvokeOnMeasuring / InvokeOnUpdateStarted call sites;
+        // pin that they also flow through to the map-level events, in order.
+        var chart = new SKGeoMap
+        {
+            Series = [new HeatLandSeries { Lands = [new HeatLand { Name = "bra", Value = 13 }] }],
+        };
+        var order = new List<string>();
+        chart.Measuring += c => order.Add($"{nameof(chart.Measuring)} {ReferenceEquals(c, chart)}");
+        chart.UpdateStarted += c => order.Add($"{nameof(chart.UpdateStarted)} {ReferenceEquals(c, chart)}");
+        chart.UpdateFinished += c => order.Add($"{nameof(chart.UpdateFinished)} {ReferenceEquals(c, chart)}");
+
+        _ = chart.GetImage();
+
+        CollectionAssert.AreEqual(new[] { "Measuring True", "UpdateStarted True" }, order.GetRange(0, 2));
+        Assert.AreEqual(1, order.FindAll(x => x == "Measuring True").Count);
+        Assert.AreEqual(1, order.FindAll(x => x == "UpdateStarted True").Count);
     }
 
     private static SKCartesianChart NewChart(bool animated = false)
