@@ -122,6 +122,10 @@ internal partial class PointerController : INativePointerController
         {
 #if MACCATALYST
             AllowedScrollTypesMask = UIScrollTypeMask.Discrete | UIScrollTypeMask.Continuous,
+            // when the chart uses the scroll, the scroll of its containers waits for this gesture, and
+            // it is canceled when this one starts. Otherwise the page scrolls while the chart zooms.
+            ShouldBeRequiredToFailBy = (_, other) =>
+                other.View is UIScrollView scroll && other == scroll.PanGestureRecognizer && UsesScroll?.Invoke() == true,
 #endif
             MinimumNumberOfTouches = 0,
             ShouldRecognizeSimultaneously = (g1, g2) => true
