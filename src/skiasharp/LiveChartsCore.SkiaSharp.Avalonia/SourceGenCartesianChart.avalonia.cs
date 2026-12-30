@@ -49,6 +49,14 @@ public partial class SourceGenCartesianChart : SourceGenChart, ICartesianChartVi
         AddHandler(PinchEvent, OnPinched);
 
         PointerWheelChanged += OnPointerWheelChanged;
+        PointerPressed += OnTouchStarted;
+    }
+
+    // when the fingers zoom or pan the chart, a parent ScrollViewer must not scroll with them. The gestures of the
+    // chart (the pinch) already have this event.
+    private void OnTouchStarted(object? sender, PointerPressedEventArgs e)
+    {
+        if ((ZoomMode & ZoomAndPanMode.Both) != 0) e.PreventGestureRecognition();
     }
 
     private void OnPointerWheelChanged(object? sender, PointerWheelEventArgs e)
