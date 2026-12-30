@@ -36,7 +36,7 @@
     blazor bug?
 -->
 
-<div @onmousewheel:preventDefault="UsesWheel">
+<div @onwheel:preventDefault="UsesWheel">
     @if (_useGpu)
     {
         <SKGLView
@@ -47,7 +47,7 @@
 	        @onpointermove="OnPointerMove"
 	        @onpointerup="OnPointerUp"
 	        @onpointerout="OnPointerOut"
-	        @onmousewheel="OnWheel">
+	        @onwheel="OnWheel">
         </SKGLView>
     }
     else
@@ -60,7 +60,7 @@
 	        @onpointermove="OnPointerMove"
 	        @onpointerup="OnPointerUp"
 	        @onpointerout="OnPointerOut"
-	        @onmousewheel="OnWheel">
+	        @onwheel="OnWheel">
         </SKCanvasView>
     }
 </div>
