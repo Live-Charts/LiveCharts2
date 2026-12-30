@@ -292,9 +292,9 @@ public static partial class Charts
     [JSExport]
     public static void PointerLeave(int chart) => s_charts[chart].View.PointerLeave();
 
-    /// <summary>The wheel moved, a negative delta zooms in.</summary>
+    /// <summary>The wheel moved, a negative delta zooms in. It is false when the chart did not use it.</summary>
     [JSExport]
-    public static void Wheel(int chart, float x, float y, float delta) => s_charts[chart].View.Wheel(x, y, delta);
+    public static bool Wheel(int chart, float x, float y, float delta) => s_charts[chart].View.Wheel(x, y, delta);
 
     /// <summary>Two fingers moved, a scale greater than 1 zooms in.</summary>
     [JSExport]

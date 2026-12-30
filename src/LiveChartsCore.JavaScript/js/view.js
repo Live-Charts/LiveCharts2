@@ -128,8 +128,8 @@ export class View {
     listen('pointerleave', event => { if (event.pointerType !== 'touch') wasm.PointerLeave(number); });
 
     listen('wheel', (event, x, y) => {
-      event.preventDefault();
-      wasm.Wheel(number, x, y, event.deltaY);
+      // when the zoom is off the wheel is for the page, it scrolls
+      if (wasm.Wheel(number, x, y, event.deltaY)) event.preventDefault();
     }, { passive: false });
 
     // the right button selects an area to zoom

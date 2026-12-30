@@ -169,7 +169,8 @@ public abstract partial class SourceGenDrawnView : IBackendView
     /// <param name="x">The x of the pointer.</param>
     /// <param name="y">The y of the pointer.</param>
     /// <param name="delta">How much it moved, negative to zoom in.</param>
-    public virtual void Wheel(float x, float y, float delta) { }
+    /// <returns>True when the chart used it to zoom, false when it is for the container, for example to scroll the page.</returns>
+    public virtual bool Wheel(float x, float y, float delta) => false;
 
     /// <summary>Two fingers moved.</summary>
     /// <param name="x">The x of the point between the fingers.</param>
