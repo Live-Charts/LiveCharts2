@@ -194,6 +194,25 @@ public class ViewTests
     }
 
     [TestMethod]
+    public void TheFingersAreForTheContainerWhenTheZoomAndThePanAreOff()
+    {
+        var chart = new CartesianChart();
+        Assert.IsFalse(chart.UsesTouch);
+        foreach (var mode in new[] { ZoomAndPanMode.PanX, ZoomAndPanMode.PanY, ZoomAndPanMode.ZoomX, ZoomAndPanMode.ZoomY })
+        {
+            chart.ZoomMode = mode;
+            Assert.IsTrue(chart.UsesTouch, $"{mode}");
+        }
+
+        Assert.IsFalse(new PieChart().UsesTouch);
+
+        var map = new GeoMap();
+        Assert.IsFalse(map.UsesTouch);
+        map.InteractionMode = MapInteractionMode.Pan;
+        Assert.IsTrue(map.UsesTouch);
+    }
+
+    [TestMethod]
     public void TwoBackendsLiveInTheSameApp()
     {
         IChartView commands = new CartesianChart(), skia = new SKCartesianChart();

@@ -538,6 +538,31 @@ export const tests = {
     equal(isUsed(canvas), true, 'the wheel after a change');
   },
 
+  async 'a finger scrolls the page when the zoom and the pan are off'() {
+    // true when the chart used it, then the page does not scroll
+    const isUsed = canvas => !canvas.dispatchEvent(new TouchEvent('touchmove', { cancelable: true }));
+    const lands = [{ type: 'heatLand', lands: [{ name: 'mex', value: 5 }] }];
+
+    for (const [json, expected] of [
+      [{ series: [columns] }, false],
+      [{ series: [columns], zoomMode: 'panX' }, true],
+      [{ series: [columns], zoomMode: 'zoomY' }, true],
+      [{ chart: 'pie', series: [{ type: 'pie', values: [1] }] }, false],
+      [{ chart: 'map', series: lands }, false],
+      [{ chart: 'map', series: lands, interactionMode: 'pan' }, true]
+    ]) {
+      const { chart, canvas } = await load(json);
+      equal(isUsed(canvas), expected, `the finger in ${JSON.stringify(json)}`);
+      equal(canvas.style.touchAction, 'pan-y pinch-zoom', 'touchAction');
+      chart.unload();
+    }
+
+    // it can change later
+    const { chart, canvas } = await load({ series: [columns] });
+    chart.view.zoomMode = 'x';
+    equal(isUsed(canvas), true, 'the finger after a change');
+  },
+
   async 'two fingers zoom'() {
     const { chart, canvas } = await load({ series: [columns], zoomMode: 'x', xAxes: [{ id: 'x' }], yAxes: [y] });
     await isReady(chart);

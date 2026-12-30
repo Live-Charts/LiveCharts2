@@ -153,6 +153,11 @@ public abstract partial class SourceGenDrawnView : IBackendView
         chart.UnloadAfterImage();
     }
 
+    /// <summary>
+    /// Gets whether the fingers zoom or pan the chart, when it is false the container can use them, for example to scroll the page.
+    /// </summary>
+    public virtual bool UsesTouch => false;
+
     /// <summary>The pointer moved, in the coordinates of the chart.</summary>
     public abstract void PointerMove(float x, float y);
 
