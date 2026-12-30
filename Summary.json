@@ -1,26 +1,26 @@
 {
   "summary": {
-    "generatedon": "2026-12-30T00:32:52Z",
+    "generatedon": "2026-12-30T23:18:35Z",
     "parser": "DynamicCodeCoverage",
     "assemblies": 2,
     "classes": 368,
     "files": 577,
     "coveredlines": 24062,
-    "uncoveredlines": 3639,
-    "coverablelines": 27701,
+    "uncoveredlines": 3641,
+    "coverablelines": 27703,
     "totallines": 79309,
     "linecoverage": 86.8,
     "coveredbranches": 0,
     "totalbranches": 0,
     "coveredmethods": 2877,
     "fullcoveredmethods": 2504,
-    "totalmethods": 3461,
+    "totalmethods": 3462,
     "methodcoverage": 83.1,
     "fullmethodcoverage": 72.3
  },
   "metrics": [
-    { "name": "Blocks covered", "value": 40633 },
-    { "name": "Blocks not covered", "value": 6027 } ],
+    { "name": "Blocks covered", "value": 40641 },
+    { "name": "Blocks not covered", "value": 6030 } ],
   "coverage": {
     "assemblies": [
       { "name": "LiveChartsCore.dll", "classes": 243, "coverage": 87.5, "coveredlines": 18177, "coverablelines": 20772, "totallines": 55949, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 86.2, "fullmethodcoverage": 76.3, "coveredmethods": 2187, "fullcoveredmethods": 1936, "totalmethods": 2536, "classesinassembly": [
@@ -267,9 +267,9 @@
         { "name": "LiveChartsCore.VisualStates.SetterExtensions", "coverage": 84.6, "coveredlines": 22, "coverablelines": 26, "totallines": 88, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 100, "fullmethodcoverage": 0, "coveredmethods": 1, "fullcoveredmethods": 0, "totalmethods": 1 },
         { "name": "LiveChartsCore.VisualStates.StateBehavior", "coverage": 100, "coveredlines": 5, "coverablelines": 5, "totallines": 49, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 100, "fullmethodcoverage": 100, "coveredmethods": 3, "fullcoveredmethods": 3, "totalmethods": 3 },
         { "name": "LiveChartsCore.VisualStates.VisualStatesDictionary", "coverage": 97.6, "coveredlines": 84, "coverablelines": 86, "totallines": 206, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 87.5, "fullmethodcoverage": 75, "coveredmethods": 7, "fullcoveredmethods": 6, "totalmethods": 8 } ] },
-      { "name": "LiveChartsCore.SkiaSharpView.dll", "classes": 125, "coverage": 84.9, "coveredlines": 5885, "coverablelines": 6929, "totallines": 23718, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 74.5, "fullmethodcoverage": 61.4, "coveredmethods": 690, "fullcoveredmethods": 568, "totalmethods": 925, "classesinassembly": [
+      { "name": "LiveChartsCore.SkiaSharpView.dll", "classes": 125, "coverage": 84.9, "coveredlines": 5885, "coverablelines": 6931, "totallines": 23718, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 74.5, "fullmethodcoverage": 61.3, "coveredmethods": 690, "fullcoveredmethods": 568, "totalmethods": 926, "classesinassembly": [
         { "name": "LiveChartsCore.SkiaSharpView.Axis", "coverage": 100, "coveredlines": 3, "coverablelines": 3, "totallines": 35, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 100, "fullmethodcoverage": 100, "coveredmethods": 1, "fullcoveredmethods": 1, "totalmethods": 1 },
-        { "name": "LiveChartsCore.SkiaSharpView.BoxSeries", "coverage": 47.3, "coveredlines": 9, "coverablelines": 19, "totallines": 162, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 44.4, "fullmethodcoverage": 44.4, "coveredmethods": 4, "fullcoveredmethods": 4, "totalmethods": 9 },
+        { "name": "LiveChartsCore.SkiaSharpView.BoxSeries", "coverage": 42.8, "coveredlines": 9, "coverablelines": 21, "totallines": 162, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 40, "fullmethodcoverage": 40, "coveredmethods": 4, "fullcoveredmethods": 4, "totalmethods": 10 },
         { "name": "LiveChartsCore.SkiaSharpView.CandlesticksSeries", "coverage": 33.3, "coveredlines": 7, "coverablelines": 21, "totallines": 162, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 30, "fullmethodcoverage": 30, "coveredmethods": 3, "fullcoveredmethods": 3, "totalmethods": 10 },
         { "name": "LiveChartsCore.SkiaSharpView.ColumnSeries", "coverage": 57.1, "coveredlines": 12, "coverablelines": 21, "totallines": 162, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 60, "fullmethodcoverage": 50, "coveredmethods": 6, "fullcoveredmethods": 5, "totalmethods": 10 },
         { "name": "LiveChartsCore.SkiaSharpView.DateTimeAxis", "coverage": 100, "coveredlines": 9, "coverablelines": 9, "totallines": 49, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 100, "fullmethodcoverage": 100, "coveredmethods": 2, "fullcoveredmethods": 2, "totalmethods": 2 },
