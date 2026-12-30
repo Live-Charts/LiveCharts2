@@ -42,6 +42,9 @@ public partial class SourceGenCartesianChart : SourceGenChart, ICartesianChartVi
     protected override void BuildRenderTree(RenderTreeBuilder builder) =>
         base.BuildRenderTree(builder);
 
+    /// <inheritdoc cref="SourceGenChart.UsesWheel" />
+    protected override bool UsesWheel => (ZoomMode & (ZoomAndPanMode.ZoomX | ZoomAndPanMode.ZoomY)) != 0;
+
     /// <inheritdoc cref="SourceGenChart.OnWheel(WheelEventArgs)" />
     protected override void OnWheel(WheelEventArgs e)
     {

@@ -166,7 +166,10 @@ internal partial class PointerController : INativePointerController
     private void OnWindowsPointerWheelChanged(object sender, PointerRoutedEventArgs e)
     {
         var p = e.GetCurrentPoint(sender as UIElement);
-        Scrolled?.Invoke(sender, new(new(p.Position.X, p.Position.Y), p.Properties.MouseWheelDelta, e));
+        var args = new Events.ScrollEventArgs(new(p.Position.X, p.Position.Y), p.Properties.MouseWheelDelta, e);
+
+        Scrolled?.Invoke(sender, args);
+        if (args.Handled) e.Handled = true;
     }
 
     private void OnWindowsPointerExited(object sender, PointerRoutedEventArgs e) =>

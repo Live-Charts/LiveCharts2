@@ -36,7 +36,7 @@
     blazor bug?
 -->
 
-<div>
+<div @onmousewheel:preventDefault="UsesWheel">
     @if (_useGpu)
     {
         <SKGLView
