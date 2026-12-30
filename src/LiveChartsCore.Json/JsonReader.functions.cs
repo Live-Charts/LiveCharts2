@@ -36,6 +36,8 @@ namespace LiveChartsCore.Json;
 // the functions, a JSON only has their names: "labeler": "@money"
 internal sealed partial class JsonReader
 {
+    private readonly Dictionary<string, Delegate?> _mapEvents = [];
+
     /// <summary>
     /// The function that a "@name" is, or the one that writes a text, "{value:N2}". It is the same delegate that the property takes in C#. A function of a
     /// <see cref="ChartPoint"/> is also a function of any of its generic types.
@@ -126,6 +128,33 @@ internal sealed partial class JsonReader
         }
 
         ICommand Read<T>() => IsNull(v) ? null! : new Command<T>(ReadFunction<Action<T>>(v));
+    }
+
+    /// <summary>A map has no commands in C#, it has the events. The names, and what a function receives, are the ones of the other charts.</summary>
+    private bool TrySetEvent(SourceGenMapChart map, string name, JsonElement v)
+    {
+        switch (name)
+        {
+            case "dataPointerDown":
+                Set<IEnumerable<ChartPoint>>(raise => map.DataPointerDown += (_, points) => raise(points));
+                return true;
+            case "hoveredPointsChanged":
+                Set<HoverCommandArgs>(raise => map.HoveredPointsChanged += (chart, added, removed) => raise(new(chart, added, removed)));
+                return true;
+            case "visualElementsPointerDown":
+                Set<VisualElementsEventArgs>(raise => map.VisualElementsPointerDown += (_, args) => raise(args));
+                return true;
+            default:
+                return false;
+        }
+
+        // the map is subscribed once, then a new function takes the place of the old one
+        void Set<T>(Action<Action<T>> subscribe)
+        {
+            var function = IsNull(v) ? null : ReadFunction<Action<T>>(v);
+            if (_mapEvents.TryAdd(name, function)) subscribe(args => ((Action<T>?)_mapEvents[name])?.Invoke(args));
+            else _mapEvents[name] = function;
+        }
     }
 
     /// <summary>

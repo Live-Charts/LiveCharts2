@@ -5,6 +5,7 @@ using LiveChartsCore.DrawCommands;
 using LiveChartsCore.DrawCommands.Drawing.Geometries;
 using LiveChartsCore.DrawCommands.Painting;
 using LiveChartsCore.DrawCommands.VisualElements;
+using LiveChartsCore.Geo;
 using LiveChartsCore.Json;
 using LiveChartsCore.Kernel;
 using LiveChartsCore.Kernel.Events;
@@ -35,6 +36,9 @@ public class FunctionsTests
         ["paint"] = (ChartPoint point) => Paint(point),
         ["danger"] = (ChartPoint point) => Danger(point),
         ["wrong"] = (int value) => value,
+        ["nodeText"] = (SankeyNode node) => $"<{node.Name}>",
+        ["nodeColor"] = (SankeyNode node) => NodeColor(node),
+        ["linkColor"] = (SankeyLink<SankeyNode> link) => LinkColor(link),
     };
 
     private static readonly Dictionary<string, (Func<SourceGenDrawnView> Create, string Json)> s_all = new()
@@ -118,6 +122,35 @@ public class FunctionsTests
                 return new CartesianChart { Series = [series] };
             },
             """{ "series": [{ "type": "column", "values": [2, 5, 4], "pointCreated": "@paint" }] }"""),
+
+        ["Sankey"] = (
+            () =>
+            {
+                SankeyNode bills = new("Bills"), needs = new("Needs"), savings = new("Savings");
+                return new SankeyChart
+                {
+                    Series = [new SankeySeries<SankeyNode>
+                    {
+                        Values = [bills, needs, savings],
+                        Links = [new(bills, needs, 320), new(bills, savings, 80)],
+                        DataLabelsPaint = Black(),
+                        LabelMapper = x => $"<{x.Name}>",
+                        NodeColorMapper = NodeColor,
+                        LinkColorMapper = LinkColor
+                    }]
+                };
+            },
+            """
+            {
+                "chart": "sankey",
+                "series": [{
+                    "type": "sankey", "dataLabelsPaint": "#000",
+                    "labelMapper": "@nodeText", "nodeColorMapper": "@nodeColor", "linkColorMapper": "@linkColor",
+                    "values": [{ "name": "Bills" }, { "name": "Needs" }, { "name": "Savings" }],
+                    "links": [{ "source": "Bills", "target": "Needs", "weight": 320 }, { "source": "Bills", "target": "Savings", "weight": 80 }]
+                }]
+            }
+            """),
 
         ["VisualStates"] = (
             () =>
@@ -249,6 +282,80 @@ public class FunctionsTests
         Assert.DoesNotContain("move", events);
     }
 
+    /// <summary>A map has no commands, the functions are the ones of its events.</summary>
+    [TestMethod]
+    public async Task TheEventsOfAMap()
+    {
+        var events = new List<string>();
+        var functions = new Dictionary<string, Delegate>
+        {
+            ["data"] = (IEnumerable<ChartPoint> x) => events.Add($"data {Name(x)}"),
+            ["hovered"] = (HoverCommandArgs x) => events.Add($"hovered {Name(x.NewPoints)}, not {Name(x.OldPoints)}"),
+            ["visuals"] = (VisualElementsEventArgs x) => events.Add($"visuals {x.VisualElements.Count()}"),
+            ["other"] = (IEnumerable<ChartPoint> x) => events.Add("other"),
+        };
+
+        var chart = JsonChart.Load(
+            """
+            {
+                "chart": "map", "dataPointerDown": "@data", "hoveredPointsChanged": "@hovered", "visualElementsPointerDown": "@visuals",
+                "activeMap": { "type": "geoJson", "data": { "type": "FeatureCollection", "features": [{
+                    "type": "Feature", "properties": { "name": "Square", "shortName": "sq", "setOf": "x" },
+                    "geometry": { "type": "MultiPolygon", "coordinates": [[[[-90, -45], [90, -45], [90, 45], [-90, 45], [-90, -45]]]] }
+                }] } },
+                "title": { "type": "label", "text": "Lands", "textSize": 40 }
+            }
+            """, functions);
+
+        try
+        {
+            _ = Frames.Get(() => chart.View);
+        }
+        finally
+        {
+            CoreMotionCanvas.DebugElapsedMilliseconds = -1;
+        }
+
+        chart.View.PointerMove(300, 200);
+        await Until("hovered square, not ");
+
+        chart.View.PointerDown(300, 200);
+        chart.View.PointerUp(300, 200);
+        Assert.Contains("data square", events);
+
+        chart.View.PointerDown(300, 20);
+        chart.View.PointerUp(300, 20);
+        Assert.Contains("visuals 1", events);
+
+        chart.View.PointerLeave();
+        await Until("hovered , not square");
+
+        // a new function takes the place of the old one, and null removes it
+        events.Clear();
+        _ = chart.Apply("""{ "op": "set", "path": "dataPointerDown", "value": "@other" }""");
+        Click();
+        Assert.AreEqual("other", string.Join(' ', events.Where(x => x is "other" or "data square")));
+
+        events.Clear();
+        _ = chart.Apply("""{ "op": "set", "path": "dataPointerDown", "value": null }""");
+        Click();
+        Assert.DoesNotContain("other", events);
+
+        void Click()
+        {
+            chart.View.PointerDown(300, 200);
+            chart.View.PointerUp(300, 200);
+        }
+
+        async Task Until(string expected)
+        {
+            for (var i = 0; i < 200 && !events.ToArray().Contains(expected); i++) await Task.Delay(20);
+            Assert.Contains(expected, events.ToArray());
+        }
+
+        static string? Name(IEnumerable<ChartPoint>? points) => ((LandDefinition?)points?.Single().Context.DataSource)?.Name;
+    }
+
     /// <summary>A point is created once, and it is measured each time.</summary>
     [TestMethod]
     public void AnEventOfASeriesHasOneFunction()
@@ -301,6 +408,9 @@ public class FunctionsTests
     [DataRow("""{ "series": [{ "type": "line", "pointMeasured": "@money" }] }""", "series[0].pointMeasured", "it must be a Action<ChartPoint>")]
     [DataRow("""{ "series": [{ "type": "line", "mapping": "@wrong" }] }""", "series[0].mapping", "must be a Func<SpecModel, int, Coordinate>, or a Func<double, int, Coordinate>")]
     [DataRow("""{ "pointerPressed": "@money" }""", "pointerPressed", "it must be a Action<PointerCommandArgs>")]
+    [DataRow("""{ "chart": "map", "dataPointerDown": "@money" }""", "dataPointerDown", "it must be a Action<IEnumerable<ChartPoint>>")]
+    [DataRow("""{ "chart": "map", "pointerPressed": "@money" }""", "pointerPressed", "there is no property with this name")]
+    [DataRow("""{ "chart": "sankey", "series": [{ "type": "sankey", "labelMapper": "@money" }] }""", "series[0].labelMapper", "it must be a Func<SankeyNode, string>")]
     [DataRow("""{ "pointerPressedCommand": "@money" }""", "pointerPressedCommand", "the function of a command is \"pointerPressed\"")]
     [DataRow("""{ "series": [{ "type": "line", "visualStates": [] }] }""", "series[0].visualStates", "[] is not an object")]
     [DataRow("""{ "series": [{ "type": "line", "visualStates": { "A": { "fill": "#f00" } } }] }""", "series[0].visualStates.A", "\"fill\" is not one of its names: element, set")]
@@ -328,6 +438,11 @@ public class FunctionsTests
 
         Assert.Contains(message, Assert.ThrowsExactly<JsonChartException>(() => chart.Apply(operation)).Message);
     }
+
+    private static LvcColor NodeColor(SankeyNode node) => node.Name == "Bills" ? new(255, 0, 0) : new(0, 0, 255);
+
+    private static LvcColor LinkColor(SankeyLink<SankeyNode> link) =>
+        link.Source.Name == "Bills" && link.Target.Name == "Savings" && link.Weight == 80 ? new(0, 255, 0) : new(200, 200, 200);
 
     private static SolidColorPaint Black() => new(new(0, 0, 0));
 

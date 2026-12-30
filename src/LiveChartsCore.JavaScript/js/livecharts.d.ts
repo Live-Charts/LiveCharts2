@@ -142,6 +142,18 @@ export interface VisualElementEventArgs {
   visualElement: ChartElement;
 }
 
+/** A node of a sankey, what its "labelMapper" and its "nodeColorMapper" receive. */
+export interface SankeyNode {
+  name: string | null;
+}
+
+/** A link of a sankey, what its "linkColorMapper" receives. */
+export interface SankeyLink {
+  source: SankeyNode;
+  target: SankeyNode;
+  weight: number;
+}
+
 /** The place of a point, what a "mapping" returns: x is the index when it is missing, and null is a gap. */
 export type Coordinate =
   | { x?: number | Date; y: number | Date | null; weight?: number }
