@@ -40,4 +40,9 @@ public class ScrollEventArgs(LvcPoint location, double scrollDelta, object origi
     /// Gets the scroll delta.
     /// </summary>
     public double ScrollDelta { get; } = scrollDelta;
+
+    /// <summary>
+    /// Gets or sets whether the chart used the scroll, for example to zoom, then the container must not scroll.
+    /// </summary>
+    public bool Handled { get; set; }
 }

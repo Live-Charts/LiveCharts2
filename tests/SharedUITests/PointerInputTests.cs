@@ -15,6 +15,7 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.Windows.Input;
+using LiveChartsCore.Measure;
 using LiveChartsCore.SkiaSharpView;
 #endif
 #if WINUI_UI_TESTING
@@ -136,6 +137,55 @@ public class PointerInputTests
         }
     }
 
+    // the wheel is for the chart when the zoom is on, and for the container (for example a ScrollViewer)
+    // when it is off. WheelTests has the same test for WPF and WinForms.
+    [AppTestMethod]
+    public async Task TheChartTakesTheWheelOnlyWhenTheZoomIsOn()
+    {
+        var sut = new CartesianChart
+        {
+            Series = [new LineSeries<double> { Values = [2, 5, 3, 6, 4, 7] }]
+        };
+
+#if MAUI_UI_TESTING
+        await App.NavigateToView(new Microsoft.Maui.Controls.ContentPage { Content = sut });
+        await sut.WaitUntilChartLoadsAndRenders();
+        var element = (Microsoft.UI.Xaml.FrameworkElement)sut.Handler!.PlatformView!;
+#else
+        await App.NavigateToView(sut);
+        await sut.WaitUntilChartLoadsAndRenders();
+        var element = sut;
+#endif
+
+        bool? isHandled = null;
+        // handledEventsToo, and it is added after the handler of the chart, then it sees the result.
+        element.AddHandler(Microsoft.UI.Xaml.UIElement.PointerWheelChangedEvent,
+            new Microsoft.UI.Xaml.Input.PointerEventHandler((_, e) => isHandled = e.Handled), true);
+
+        RealMouse.BringAppWindowToFront();
+        await Task.Delay(300);
+        var (x, y) = RealMouse.ToScreen(element, 0.5, 0.5);
+        RealMouse.MoveTo(x, y);
+        await Task.Delay(100);
+
+        async Task<bool?> Roll(ZoomAndPanMode mode)
+        {
+            sut.ZoomMode = mode;
+            isHandled = null;
+            for (var i = 0; i < 5 && isHandled is null; i++)
+            {
+                RealMouse.Wheel(120);
+                await Task.Delay(200);
+            }
+            return isHandled;
+        }
+
+        // null: the wheel did not reach the chart.
+        Assert.Equal(false, await Roll(ZoomAndPanMode.None));
+        Assert.Equal(false, await Roll(ZoomAndPanMode.PanX));
+        Assert.Equal(true, await Roll(ZoomAndPanMode.X));
+    }
+
     private sealed class CountingCommand(Action onExecute) : ICommand
     {
         public event EventHandler? CanExecuteChanged { add { } remove { } }
@@ -146,7 +196,7 @@ public class PointerInputTests
     // real OS mouse input through SendInput, in physical screen pixels.
     private static class RealMouse
     {
-        private const uint MOVE = 0x0001, LEFTDOWN = 0x0002, LEFTUP = 0x0004, ABSOLUTE = 0x8000;
+        private const uint MOVE = 0x0001, LEFTDOWN = 0x0002, LEFTUP = 0x0004, WHEEL = 0x0800, ABSOLUTE = 0x8000;
 
         public static (int X, int Y) ToScreen(Microsoft.UI.Xaml.FrameworkElement element, double fx, double fy)
         {
@@ -165,12 +215,14 @@ public class PointerInputTests
 
         public static void LeftUp() => Send(LEFTUP, 0, 0);
 
+        public static void Wheel(int delta) => Send(WHEEL, 0, 0, delta);
+
         public static void BringAppWindowToFront() =>
             _ = SetForegroundWindow(Process.GetCurrentProcess().MainWindowHandle);
 
-        private static void Send(uint flags, int dx, int dy)
+        private static void Send(uint flags, int dx, int dy, int data = 0)
         {
-            var input = new INPUT { type = 0, mi = new MOUSEINPUT { dx = dx, dy = dy, dwFlags = flags } };
+            var input = new INPUT { type = 0, mi = new MOUSEINPUT { dx = dx, dy = dy, mouseData = (uint)data, dwFlags = flags } };
             if (SendInput(1, [input], Marshal.SizeOf<INPUT>()) != 1)
                 throw new InvalidOperationException($"SendInput failed, error {Marshal.GetLastWin32Error()}.");
         }

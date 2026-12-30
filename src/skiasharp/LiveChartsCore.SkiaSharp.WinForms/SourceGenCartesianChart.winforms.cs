@@ -45,6 +45,10 @@ public partial class SourceGenCartesianChart : SourceGenChart, ICartesianChartVi
 
     private void OnMouseWheel(object? sender, MouseEventArgs e)
     {
+        // the wheel is for the container when the zoom is off, for example to scroll the page.
+        if ((ZoomMode & (ZoomAndPanMode.ZoomX | ZoomAndPanMode.ZoomY)) == 0) return;
+        if (e is HandledMouseEventArgs handled) handled.Handled = true;
+
         var c = (CartesianChartEngine)CoreChart;
         var p = e.Location;
         c.Zoom(ZoomMode, new LvcPoint(p.X, p.Y), e.Delta > 0 ? ZoomDirection.ZoomIn : ZoomDirection.ZoomOut);
