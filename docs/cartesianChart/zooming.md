@@ -106,7 +106,8 @@ the user moves both axes; it is easy to get lost in the data, so consider a butt
 | Pan             | Press the left button and drag  | Press and drag                                           |
 | Zoom by section | Press the right button and drag | Double tap, keep the finger down on the second tap, drag |
 
-The wheel zooms around the pointer: the value under the pointer stays in place.
+The wheel zooms around the pointer: the value under the pointer stays in place. When the zoom is off, also when only the
+pan is on, the chart does not use the wheel, and the container scrolls.
 
 {{~ if wpf || winforms || blazor ~}}
 This control does not handle the pinch gesture, use the mouse wheel to zoom.

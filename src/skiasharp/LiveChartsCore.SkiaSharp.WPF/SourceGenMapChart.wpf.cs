@@ -62,6 +62,10 @@ public abstract partial class SourceGenMapChart : SourceGenDrawnView, IGeoMapVie
 
     private void OnMouseWheel(object? sender, MouseWheelEventArgs e)
     {
+        // the wheel is for the container when the zoom is off, for example to scroll the page.
+        if ((InteractionMode & MapInteractionMode.Zoom) == 0) return;
+        e.Handled = true;
+
         var p = e.GetPosition(this);
         CoreChart?.InvokePointerWheel(
             new LvcPoint((float)p.X, (float)p.Y),

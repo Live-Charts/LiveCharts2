@@ -37,6 +37,10 @@ public partial class SourceGenCartesianChart : SourceGenChart, ICartesianChartVi
 {
     internal override void OnScrolled(object? sender, ScrollEventArgs args)
     {
+        // the wheel is for the container when the zoom is off, for example to scroll the page.
+        if ((ZoomMode & (ZoomAndPanMode.ZoomX | ZoomAndPanMode.ZoomY)) == 0) return;
+        args.Handled = true;
+
         var c = (CartesianChartEngine)CoreChart;
         c.Zoom(ZoomMode, args.Location, args.ScrollDelta > 0 ? ZoomDirection.ZoomIn : ZoomDirection.ZoomOut);
     }

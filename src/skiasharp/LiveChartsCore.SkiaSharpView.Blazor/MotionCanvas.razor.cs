@@ -115,6 +115,12 @@ public partial class MotionCanvas : IDisposable, IRenderMode
     public EventCallback<WheelEventArgs> OnWheelCallback { get; set; }
 
     /// <summary>
+    /// Gets or sets whether the chart uses the wheel, then the page does not scroll.
+    /// </summary>
+    [Parameter]
+    public bool UsesWheel { get; set; }
+
+    /// <summary>
     /// Gets or sets the pointer leave callback.
     /// </summary>
     [Parameter]

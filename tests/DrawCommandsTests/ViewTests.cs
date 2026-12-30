@@ -1,6 +1,7 @@
 using LiveChartsCore;
 using LiveChartsCore.Drawing;
 using LiveChartsCore.DrawCommands.Drawing;
+using LiveChartsCore.Geo;
 using LiveChartsCore.Kernel;
 using LiveChartsCore.Kernel.Sketches;
 using LiveChartsCore.Measure;
@@ -162,12 +163,34 @@ public class ViewTests
         var chart = GetChart();
         chart.ZoomMode = ZoomAndPanMode.X;
 
-        chart.Wheel(300, 200, -1);
+        Assert.IsTrue(chart.Wheel(300, 200, -1));
 
         var axis = chart.XAxes.First();
         Assert.IsNotNull(axis.MinLimit);
         Assert.IsNotNull(axis.MaxLimit);
         Assert.IsLessThan(5, axis.MaxLimit.Value - axis.MinLimit.Value);
+    }
+
+    [TestMethod]
+    public void TheWheelIsForTheContainerWhenTheZoomIsOff()
+    {
+        var chart = GetChart();
+        foreach (var mode in new[] { ZoomAndPanMode.None, ZoomAndPanMode.PanX, ZoomAndPanMode.PanX | ZoomAndPanMode.PanY })
+        {
+            chart.ZoomMode = mode;
+            Assert.IsFalse(chart.Wheel(300, 200, -1), $"{mode}");
+        }
+
+        Assert.IsNull(chart.XAxes.First().MinLimit);
+        Assert.IsFalse(new PieChart().Wheel(300, 200, -1));
+        Assert.IsFalse(new PolarChart().Wheel(300, 200, -1));
+
+        var map = new GeoMap();
+        Assert.IsFalse(map.Wheel(300, 200, -1));
+        map.InteractionMode = MapInteractionMode.Pan;
+        Assert.IsFalse(map.Wheel(300, 200, -1));
+        map.InteractionMode = MapInteractionMode.Zoom;
+        Assert.IsTrue(map.Wheel(300, 200, -1));
     }
 
     [TestMethod]

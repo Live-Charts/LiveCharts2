@@ -65,6 +65,9 @@ public abstract partial class SourceGenMapChart : SourceGenDrawnView, IGeoMapVie
 
     private void OnPointerWheelChanged(object sender, PointerRoutedEventArgs e)
     {
+        // when the zoom is off the wheel is for the container, for example a ScrollViewer.
+        if ((InteractionMode & MapInteractionMode.Zoom) == 0) return;
+
         var pp = e.GetCurrentPoint(this);
         var p = pp.Position;
         var delta = pp.Properties.MouseWheelDelta;

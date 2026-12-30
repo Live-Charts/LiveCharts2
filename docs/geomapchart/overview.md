@@ -408,7 +408,8 @@ geoMap1.InteractionMode = LiveChartsCore.Geo.MapInteractionMode.Both; // mark
 The wheel zooms around the pointer. `ZoomingSpeed` sets how much each step of the wheel zooms, from `0.1` to `0.95`,
 `0.2` by default. The zoom level goes from `MinZoomLevel` (`1` by default) to `MaxZoomLevel` (`100`). When the user
 releases the pointer, the map springs back to cover the control: it undoes a zoom below `MinZoomLevel` and a pan that
-leaves an empty band at an edge. Dragging an orthographic map moves the globe, it does not rotate it.
+leaves an empty band at an edge. Dragging an orthographic map moves the globe, it does not rotate it. When the zoom is
+off the map does not use the wheel, and the container scrolls.
 
 From code, the `CoreChart` of the map has `ZoomLevel` to read or set the zoom, `Zoom(pivot, direction)` to zoom around
 a pixel, `Pan(delta)` to move the map by a number of pixels, and `ResetViewport()` to go back to zoom `1` with no pan.

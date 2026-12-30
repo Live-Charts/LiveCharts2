@@ -64,6 +64,7 @@ public abstract partial class SourceGenChart : SourceGenDrawnView, IChartView
         builder.AddAttribute(3, "OnPointerUpCallback", EventCallback.Factory.Create<PointerEventArgs>(this, OnPointerUp));
         builder.AddAttribute(4, "OnPointerOutCallback", EventCallback.Factory.Create<PointerEventArgs>(this, OnPointerOut));
         builder.AddAttribute(5, "OnWheelCallback", EventCallback.Factory.Create<WheelEventArgs>(this, OnWheel));
+        builder.AddAttribute(6, "UsesWheel", UsesWheel);
         builder.AddComponentReferenceCapture(7, r => _motionCanvas = (MotionCanvas)r);
         builder.CloseComponent();
     }
@@ -137,6 +138,11 @@ public abstract partial class SourceGenChart : SourceGenDrawnView, IChartView
         CoreChart?.InvokePointerUp(new LvcPoint((float)e.OffsetX, (float)e.OffsetY), e.Button == 2);
         _ = OnPointerUpCallback.InvokeAsync(e);
     }
+
+    /// <summary>
+    /// Gets whether the chart uses the wheel, otherwise it is for the page, that scrolls.
+    /// </summary>
+    protected virtual bool UsesWheel => false;
 
     /// <summary>
     /// Called then mouse wheel moves.

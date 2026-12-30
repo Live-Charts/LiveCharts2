@@ -63,6 +63,10 @@ public abstract partial class SourceGenMapChart : SourceGenDrawnView, IGeoMapVie
     public override void PointerLeave() => CoreChart.InvokePointerLeft();
 
     /// <inheritdoc/>
-    public override void Wheel(float x, float y, float delta) =>
+    public override bool Wheel(float x, float y, float delta)
+    {
+        if ((InteractionMode & MapInteractionMode.Zoom) == 0) return false;
         CoreChart.InvokePointerWheel(new(x, y), delta < 0 ? ZoomDirection.ZoomIn : ZoomDirection.ZoomOut);
+        return true;
+    }
 }
