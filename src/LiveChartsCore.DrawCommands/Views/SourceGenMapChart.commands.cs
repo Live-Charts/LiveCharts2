@@ -63,6 +63,9 @@ public abstract partial class SourceGenMapChart : SourceGenDrawnView, IGeoMapVie
     public override void PointerLeave() => CoreChart.InvokePointerLeft();
 
     /// <inheritdoc/>
+    public override bool UsesTouch => InteractionMode != MapInteractionMode.None;
+
+    /// <inheritdoc/>
     public override bool Wheel(float x, float y, float delta)
     {
         if ((InteractionMode & MapInteractionMode.Zoom) == 0) return false;

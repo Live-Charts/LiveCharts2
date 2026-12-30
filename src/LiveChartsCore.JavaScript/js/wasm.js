@@ -11,7 +11,7 @@ const RESULTS = {
 
 const EXPORTS = ['Apply', 'GetFrame', 'GetObject', 'GetPointsAt', 'Load', 'Pinch', 'PointerDown', 'PointerLeave', 'PointerMove',
   'PointerUp', 'Read', 'Resize', 'RotateTo', 'ScaleDataToPixels', 'ScalePixelsToData', 'SetSharedAxes', 'SetState', 'SetTransition',
-  'Unload', 'Wheel', 'Write'];
+  'Unload', 'UsesTouch', 'Wheel', 'Write'];
 
 /**
  * Opens the .wasm.
