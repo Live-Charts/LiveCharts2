@@ -28,7 +28,7 @@ chart
 ```
 
 The names are the ones of JavaScript and C#: `chart.view` is the chart, `chart.get("id")` is an object of the JSON, and a list has `add`,
-`insert`, `removeAt`, `clear` and `values[0] = 5`. A chart can change from any thread.
+`insert`, `removeAt`, `clear` and `values[0] = 5`. A chart can change from any thread. `chart.rotateTo(longitude, latitude)` turns a globe.
 
 - What is read is what the JSON has: `chart.get("x").minLimit` is `None` when the JSON does not set it, Python does not ask the page.
 - A mistake in the JSON is seen in the page, in the place of the chart.
