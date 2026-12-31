@@ -60,6 +60,11 @@ chart.get("x").labelsPaint = "#00f"`,
     `from livechartscore import JsonChart\nfrom IPython.display import display\nchart = JsonChart({"series": [{"type": "line", "id": "points", "values": [1, 5, 3]}]})\nchart.get("points").stroke = "#0f0"\nchart.get("points").values.add(7)\ndisplay(chart)`,
     `other = JsonChart({"series": [{"type": "line", "id": "points", "values": [1, 5, 3]}]})\nother.get("points").stroke = "#0f0"\nother`,
   ],
+  // a globe turns before it is in the page, another one after, and the last one does not turn
+  globe: [
+    `from livechartscore import JsonChart\nfrom IPython.display import display\nglobes = [JsonChart({"chart": "map", "mapProjection": "orthographic", "series": [{"type": "heatLand", "lands": [{"name": "mex", "value": 1}, {"name": "jpn", "value": 2}]}]}, height="250px") for _ in range(3)]\nglobes[0].rotateTo(100, 35)\ndisplay(*globes)`,
+    `globes[1].rotateTo(100, 35, 300)`,
+  ],
   click: [
     `from livechartscore import JsonChart\nfrom IPython.display import display\ndef on_pressed(e):\n    p = e.chart.scalePixelsToData(e.pointerPosition)\n    chart.get("points").values.add([p.x, p.y])\nchart = JsonChart({"pointerPressed": "@on_pressed", "series": [{"type": "line", "id": "points", "values": [[0, 5], [3, 8], [7, 9]]}]}, {"on_pressed": on_pressed})\ndisplay(chart)\ndisplay(chart)`,
     `print("points:", len(chart.get("points").values))`,
@@ -189,6 +194,21 @@ const tests = {
     check(await until(async () => { const x = await isGreen(); return x.length === 2 && x.every(Boolean); }, 10000), `the changes before the chart is shown: ${await isGreen()}`);
     check(!got.errors.length, `early: no errors ${got.errors}`);
     if (pictures) await page.screenshot({ path: join(pictures, 'early.png') });
+  },
+  async globe() {
+    const { page, got } = await open('globe');
+    await run(page, 0);
+    check(await until(async () => (await drawn(page)).filter(Boolean).length === 3), 'three globes');
+    await run(page, 1);
+    // Japan is the only thing in blue, and it is at the other side until the globe turns
+    const hasJapan = () => page.evaluate(() => [...document.querySelectorAll('.jp-OutputArea canvas')].map(c => {
+      const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+      for (let i = 0; i < d.length; i += 4) if (d[i + 3] === 255 && d[i + 2] > d[i] + 100) return true;
+      return false;
+    }).join());
+    check(await until(async () => await hasJapan() === 'true,true,false', 10000), `a globe turns, before and after it is in the page: ${await hasJapan()}`);
+    check(!got.errors.length, `globe: no errors ${got.errors}`);
+    if (pictures) await page.screenshot({ path: join(pictures, 'globe.png') });
   },
   async click() {
     const { page, got } = await open('click');
