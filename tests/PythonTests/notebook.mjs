@@ -55,6 +55,11 @@ chart.get("x").labelsPaint = "#00f"`,
   mistake: [`from livechartscore import JsonChart\nJsonChart({"series": [{"type": "pie", "values": [1]}]})`],
   // the first chart of the page, in a cell that is still running
   busy: [`from livechartscore import JsonChart\nfrom IPython.display import display\nimport time, random\nchart = JsonChart({"series": [{"type": "line", "id": "points", "values": []}]})\ndisplay(chart)\nfor i in range(80):\n    chart.get("points").values.add(random.random())\n    time.sleep(0.1)\nprint("done")`],
+  // the changes are before the chart is in the page, and nothing changes after
+  early: [
+    `from livechartscore import JsonChart\nfrom IPython.display import display\nchart = JsonChart({"series": [{"type": "line", "id": "points", "values": [1, 5, 3]}]})\nchart.get("points").stroke = "#0f0"\nchart.get("points").values.add(7)\ndisplay(chart)`,
+    `other = JsonChart({"series": [{"type": "line", "id": "points", "values": [1, 5, 3]}]})\nother.get("points").stroke = "#0f0"\nother`,
+  ],
   click: [
     `from livechartscore import JsonChart\nfrom IPython.display import display\ndef on_pressed(e):\n    p = e.chart.scalePixelsToData(e.pointerPosition)\n    chart.get("points").values.add([p.x, p.y])\nchart = JsonChart({"pointerPressed": "@on_pressed", "series": [{"type": "line", "id": "points", "values": [[0, 5], [3, 8], [7, 9]]}]}, {"on_pressed": on_pressed})\ndisplay(chart)\ndisplay(chart)`,
     `print("points:", len(chart.get("points").values))`,
@@ -171,6 +176,19 @@ const tests = {
     await until(async () => { for (const h of await drawn(page)) if (h) seen.add(h); return (await text(page)).includes('done'); });
     check(seen.size > 10, `the first chart moves while its cell runs: ${seen.size} different pictures`);
     check(!got.errors.length, `busy: no errors ${got.errors}`);
+  },
+  async early() {
+    const { page, got } = await open('early');
+    await run(page, 0);
+    await run(page, 1);
+    const isGreen = () => page.evaluate(() => [...document.querySelectorAll('.jp-OutputArea canvas')].map(c => {
+      const d = c.getContext('2d').getImageData(0, 0, c.width || 1, c.height || 1).data;
+      for (let i = 0; i < d.length; i += 4) if (d[i] === 0 && d[i + 1] === 255 && d[i + 2] === 0) return true;
+      return false;
+    }));
+    check(await until(async () => { const x = await isGreen(); return x.length === 2 && x.every(Boolean); }, 10000), `the changes before the chart is shown: ${await isGreen()}`);
+    check(!got.errors.length, `early: no errors ${got.errors}`);
+    if (pictures) await page.screenshot({ path: join(pictures, 'early.png') });
   },
   async click() {
     const { page, got } = await open('click');
