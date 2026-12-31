@@ -35,6 +35,8 @@ namespace LiveChartsGeneratedCode;
 /// <inheritdoc cref="IChartView" />
 public partial class SourceGenCartesianChart : SourceGenChart, ICartesianChartView
 {
+    internal override bool UsesTouch => (ZoomMode & ZoomAndPanMode.Both) != 0;
+
     internal override void OnScrolled(object? sender, ScrollEventArgs args)
     {
         // the wheel is for the container when the zoom is off, for example to scroll the page.

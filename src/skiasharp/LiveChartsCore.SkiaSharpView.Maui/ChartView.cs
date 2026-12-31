@@ -33,6 +33,7 @@ public abstract partial class ChartView : ContentView
     internal virtual void OnMoved(object? sender, Native.Events.ScreenEventArgs args) { }
     internal virtual void OnReleased(object? sender, Native.Events.PressedEventArgs args) { }
     internal virtual bool UsesScroll => false;
+    internal virtual bool UsesTouch => false;
     internal virtual void OnScrolled(object? sender, Native.Events.ScrollEventArgs args) { }
     internal virtual void OnPinched(object? sender, Native.Events.PinchEventArgs args) { }
     internal virtual void OnExited(object? sender, Native.Events.EventArgs args) { }
