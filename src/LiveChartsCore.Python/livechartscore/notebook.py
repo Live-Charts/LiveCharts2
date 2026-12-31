@@ -1,6 +1,7 @@
 """A chart in a notebook. Python has its JSON and says what changes, the page calculates it and draws it."""
 
 import threading
+import uuid
 
 import anywidget
 import ipywidgets
@@ -8,7 +9,7 @@ import traitlets
 
 from . import _elements, _json, _page
 
-__all__ = ["JsonChart"]
+__all__ = ["JsonChart", "SharedAxes"]
 
 
 class _LiveCharts(ipywidgets.Widget):
@@ -45,6 +46,7 @@ class JsonChart(anywidget.AnyWidget):
         self._json = _json.to_json(json)
         _json.check_functions(self._json, self._functions)
         self._rotation = None  # of a globe, it is not in the JSON
+        self._shared = {}  # the axes that are shared, and the group of each one
         self._number = 0  # of the last change, the page knows with it when it lost one
         self._lock = threading.RLock()  # a chart can change from any thread
 
@@ -69,7 +71,13 @@ class JsonChart(anywidget.AnyWidget):
         self._run({"op": "rotateTo", **rotation, "durationMs": int(durationMs)}, lambda: setattr(self, "_rotation", rotation))
 
     def _get_state(self):
-        return {"number": self._number, "json": self._json, "rotation": self._rotation, "functions": list(self._functions)}
+        return {
+            "number": self._number,
+            "json": self._json,
+            "rotation": self._rotation,
+            "shared": dict(self._shared),
+            "functions": list(self._functions),
+        }
 
     def _change(self, operation, change):
         """Changes the JSON, and sends the change to the page."""
@@ -101,3 +109,18 @@ class JsonChart(anywidget.AnyWidget):
             if self._trait_values.get("_state"):
                 self._trait_values["_state"] = self._get_state()
             return super().get_state(*args, **kwargs)
+
+
+class SharedAxes:
+    """Axes that have always the same limits, they can be in different charts."""
+
+    @staticmethod
+    def set(*axes):
+        """Shares some axes: SharedAxes.set(first.get("x"), second.get("x"))."""
+        places = [(axis._chart, *axis._get_place()) for axis in axes]
+        if any(id is None or path for _, id, path in places):
+            raise ValueError('an axis needs an "id" to be shared')
+
+        group = uuid.uuid4().hex
+        for chart, id, _ in places:
+            chart._run({"op": "share", "axis": id, "group": group}, lambda: chart._shared.__setitem__(id, group))

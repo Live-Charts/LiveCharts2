@@ -28,7 +28,8 @@ chart
 ```
 
 The names are the ones of JavaScript and C#: `chart.view` is the chart, `chart.get("id")` is an object of the JSON, and a list has `add`,
-`insert`, `removeAt`, `clear` and `values[0] = 5`. A chart can change from any thread. `chart.rotateTo(longitude, latitude)` turns a globe.
+`insert`, `removeAt`, `clear` and `values[0] = 5`. A chart can change from any thread. `chart.rotateTo(longitude, latitude)` turns a globe, and
+`SharedAxes.set(first.get("x"), second.get("x"))` shares the axes of two charts.
 
 - What is read is what the JSON has: `chart.get("x").minLimit` is `None` when the JSON does not set it, Python does not ask the page.
 - A mistake in the JSON is seen in the page, in the place of the chart.
@@ -50,6 +51,8 @@ json_chart(
 
 Streamlit runs the whole script again on each change. The `key` says that it is the same chart, then the page finds what is different in
 the JSON and the chart moves to it. A series is the same one when its `id`, or its `name`, is the same.
+
+Each chart is in a page of its own and there is no object to call, so `rotateTo` and `SharedAxes` are only for notebooks.
 
 A message that appears for a moment above a chart, as the one of `st.cache_data`, makes Streamlit create the chart again, without the
 animation: use `show_spinner=False`.

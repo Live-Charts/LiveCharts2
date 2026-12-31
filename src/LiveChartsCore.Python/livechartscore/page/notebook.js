@@ -15,6 +15,17 @@ function openLiveCharts(model) {
   return versions.get(version);
 }
 
+// the axes that are shared, they can be in different charts: group -> [{ view, id, axis }]
+const groups = (globalThis.__livechartscoreAxes ??= new Map());
+
+function setGroup(group, axes, SharedAxes) {
+  if (axes.length) groups.set(group, axes);
+  else groups.delete(group);
+
+  SharedAxes.set(...axes.map(x => x.axis));
+  for (const { axis } of axes) axis.isVisible = axis.isVisible; // to draw again the charts that were already there
+}
+
 const links = new WeakMap(); // model -> Link
 
 /** What Python sends to a chart. The same chart can be several times in the page. */
@@ -50,6 +61,7 @@ class ChartView {
   #canvas;
   #onError;
   #chart = null;
+  #sharedAxes = null; // SharedAxes of LiveCharts
   #number = -1; // of the last change that the chart has
   #queue = Promise.resolve();
   #isClosed = false;
@@ -69,7 +81,7 @@ class ChartView {
   close() {
     this.#isClosed = true;
     this.#link.views.delete(this);
-    this.#chart?.unload();
+    this.#unload();
   }
 
   async #update() {
@@ -90,6 +102,7 @@ class ChartView {
       this.#number = number;
       try {
         if (operation.op === 'rotateTo') this.#chart.rotateTo(operation.longitude, operation.latitude, operation.durationMs);
+        else if (operation.op === 'share') this.#share(operation.axis, operation.group);
         else this.#chart.apply(operation);
       } catch (error) {
         this.#onError(error);
@@ -97,13 +110,30 @@ class ChartView {
     }
   }
 
-  async #load({ number, json, rotation, functions }) {
-    const { model } = this.#link;
-    this.#number = number;
+  #share(id, group) {
+    this.#leaveGroups(x => x.id === id); // an axis is in one group
+    setGroup(group, [...(groups.get(group) ?? []), { view: this, id, axis: this.#chart.get(id) }], this.#sharedAxes);
+  }
+
+  #leaveGroups(isAxis = () => true) {
+    for (const [group, axes] of [...groups]) {
+      const others = axes.filter(x => x.view !== this || !isAxis(x));
+      if (others.length < axes.length) setGroup(group, others, this.#sharedAxes);
+    }
+  }
+
+  #unload() {
+    this.#leaveGroups();
     this.#chart?.unload();
     this.#chart = null;
+  }
 
-    const { loadChart } = await openLiveCharts(model);
+  async #load({ number, json, rotation, shared, functions }) {
+    const { model } = this.#link;
+    this.#number = number;
+    this.#unload();
+
+    const { loadChart, SharedAxes } = await openLiveCharts(model);
     const chart = await loadChart(this.#canvas, json, functions, (name, argument) => model.send({ type: 'event', name, argument }));
     if (this.#isClosed) {
       chart.unload();
@@ -112,6 +142,8 @@ class ChartView {
 
     if (rotation) chart.rotateTo(rotation.longitude, rotation.latitude, 1); // it was already there
     this.#chart = chart;
+    this.#sharedAxes = SharedAxes;
+    for (const [id, group] of Object.entries(shared)) this.#share(id, group);
   }
 }
 

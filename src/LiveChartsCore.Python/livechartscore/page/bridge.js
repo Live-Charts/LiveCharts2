@@ -2,6 +2,8 @@
 import { toJson } from './dates.js';
 import { JsonChart } from './livecharts.js';
 
+export { SharedAxes } from './livecharts.js';
+
 /**
  * Loads a chart, the functions that its JSON names are in Python.
  * @param send Sends an event to Python: its function, and what the function receives.
