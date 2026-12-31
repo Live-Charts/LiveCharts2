@@ -14,8 +14,9 @@ the axes. Legends have their own
 ## Behaviour
 
 With a mouse, the tooltip opens when the pointer moves over a point and closes when the pointer leaves the chart.
-On a touch screen, slide your finger over the chart to open it; it closes when the finger goes up. The tooltip also
-closes when the user starts panning the chart.
+On a touch screen, slide your finger sideways over the chart to open it; it closes when the finger goes up. A finger that
+goes up or down [scrolls the page]({{ website_url }}/docs/{{ platform }}/{{ version }}/CartesianChart.Zooming%20and%20panning#scrolling-the-page).
+The tooltip also closes when the user starts panning the chart.
 
 Every series takes part in the tooltip. Set `isHoverable` to `false` on a series to leave it out, it is `true` by
 default.

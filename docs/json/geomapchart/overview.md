@@ -238,6 +238,9 @@ default. The zoom level goes from `minZoomLevel` (`1` by default) to `maxZoomLev
 pointer, the map springs back to cover the chart: it undoes a zoom below `minZoomLevel` and a pan that leaves an empty band
 at an edge. Dragging an orthographic map moves the globe, it does not rotate it.
 
+With `none` the wheel and a finger that goes up or down scroll the page. With `pan` the wheel still scrolls the page, but the
+map takes the fingers. With `zoom` or `both` the map takes the wheel and the fingers.
+
 ::: live
 ```json
 {

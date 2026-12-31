@@ -64,6 +64,25 @@ The wheel zooms around the pointer: the value under the pointer stays in place.
 With `invertPanningPointerTrigger` the triggers swap: the right button (or a double tap) pans,
 and the left button (or a single tap) starts a zoom by section.
 
+## Scrolling the page
+
+A chart uses the wheel and the fingers only when it needs them, so a page with charts scrolls as usual:
+
+| Action                         | Zoom and pan off   | Only the pan on    | Zoom on            |
+| ------------------------------ | ------------------ | ------------------ | ------------------ |
+| Mouse wheel                    | Scrolls the page   | Scrolls the page   | Zooms the chart    |
+| A finger that goes up or down  | Scrolls the page   | Used by the chart  | Used by the chart  |
+| A finger that goes sideways    | Moves the tooltip  | Used by the chart  | Used by the chart  |
+
+When the zoom or the pan is on, a finger that starts on the chart does not scroll the page, so leave some space around a
+chart that fills the screen of a phone.
+{{~ if javascript ~}}
+
+To change what the fingers do in a chart without zoom and pan, set
+[touch-action](https://developer.mozilla.org/docs/Web/CSS/touch-action) in the `style` of the canvas before the chart is
+loaded.
+{{~ end ~}}
+
 ## Zoom by section
 
 The user can draw a rectangle over the chart and zoom to it. The feature is enabled with zooming, add
