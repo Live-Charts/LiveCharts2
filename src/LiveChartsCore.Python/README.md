@@ -4,7 +4,8 @@ LiveCharts for Python, in notebooks and in Streamlit. Python has the data and th
 and the page calculates it and draws it with [LiveCharts for JavaScript](../LiveChartsCore.JavaScript/README.md). Nothing is drawn in
 Python.
 
-> Work in progress, it is not published.
+> Work in progress, it is not published. The package will be `livechartscore.py`, with `[notebook]` or `[streamlit]` for what each one
+> needs, and its name in the code is `livechartscore`.
 
 ```
 Python (data, JSON) <-> messages <-> the page (LiveCharts.wasm and its painter)
@@ -81,7 +82,9 @@ python build.py
 - `livechartscore/page/files.js`: a notebook has no addresses, so the page receives the files from Python, once for all its charts, and
   gives them one.
 
-[PythonSample](../../samples/PythonSample) has a notebook and a dashboard. To run them without installing the package:
+[PythonSample](../../samples/PythonSample) has a notebook, a dashboard, and a gallery with the
+[samples of JavaScript](../../samples/JavaScriptSample) that are only a chart. The ones that also have code are in its `samples` folder,
+each file is a cell of a notebook. To run them without installing the package:
 
 ```bash
 pip install jupyterlab anywidget
@@ -89,6 +92,7 @@ PYTHONPATH=src/LiveChartsCore.Python jupyter lab samples/PythonSample/livecharts
 
 pip install streamlit
 PYTHONPATH=src/LiveChartsCore.Python streamlit run samples/PythonSample/dashboard.py
+PYTHONPATH=src/LiveChartsCore.Python streamlit run samples/PythonSample/gallery.py
 ```
 
 ## Tests
