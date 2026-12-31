@@ -79,6 +79,10 @@ class JsonChart(anywidget.AnyWidget):
         if message["type"] == "state":  # the page lost a change
             with self._lock:
                 self.send_state("_state")
+        elif message["type"] == "opened":  # the chart could change before the page was ready
+            with self._lock:
+                if message["number"] != self._number:
+                    self.send_state("_state")
         elif message["type"] == "event":
             self._functions[message["name"]](_json.get_argument(message, lambda: self, self.get))
 
