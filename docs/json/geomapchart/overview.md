@@ -112,8 +112,8 @@ and is centered in the canvas.
 | `mercator`     | The projection of most web maps; it keeps the shapes and stretches the areas near the poles. |
 | `orthographic` | A globe: only the hemisphere that faces the viewer is drawn, lands are cut at the horizon.   |
 
-The [basic map](#basic-map) uses `mercator`. The globe faces longitude 0 and latitude 0{{ if javascript }} until you rotate it, see
-[rotate the globe](#rotate-the-globe){{ end }}:
+The [basic map](#basic-map) uses `mercator`. The globe faces longitude 0 and latitude 0 until you rotate it, see
+[rotate the globe](#rotate-the-globe):
 
 ::: live
 ![A globe that faces Africa and Europe]({{ assets_url }}tests/SnapshotTests/Snapshots/MapsTests_OrthographicDefault.png)
@@ -173,22 +173,28 @@ Set the four bounds to focus on a region. These bounds frame Europe:
 ```
 :::
 
-The orthographic projection ignores the bounds{{ if javascript }}, rotate the globe instead{{ end }}.
+The orthographic projection ignores the bounds, rotate the globe instead.
 
-{{~ if javascript ~}}
 ## Rotate the globe
 
 On the orthographic projection, `rotateTo(longitude, latitude, durationMs)` turns the globe to a point. The rotation is
 animated, in 800 ms by default, and takes the shortest way around the globe. The other projections do not use it.
 
+{{~ if javascript ~}}
 ```js
 map.rotateTo(139.69, 35.69); // Tokyo
 ```
+{{~ else if python ~}}
+```python
+chart.rotateTo(139.69, 35.69)  # Tokyo
+```
+
+It works in notebooks. Streamlit gives no chart to call it on.
+{{~ end ~}}
 
 This sample calls it every 5 seconds, from North America (`-95, 35`) to Asia (`100, 35`) and back:
 
 {{ render_sample "maps/rotatingOrthographic" }}
-{{~ end ~}}
 
 ## Custom maps
 
