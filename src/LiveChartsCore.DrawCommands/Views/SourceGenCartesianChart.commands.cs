@@ -31,6 +31,9 @@ namespace LiveChartsGeneratedCode;
 public partial class SourceGenCartesianChart
 {
     /// <inheritdoc/>
+    public override bool UsesTouch => (ZoomMode & ZoomAndPanMode.Both) != 0;
+
+    /// <inheritdoc/>
     public override bool Wheel(float x, float y, float delta)
     {
         if ((ZoomMode & (ZoomAndPanMode.ZoomX | ZoomAndPanMode.ZoomY)) == 0) return false;

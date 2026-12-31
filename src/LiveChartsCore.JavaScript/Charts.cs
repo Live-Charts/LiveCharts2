@@ -296,6 +296,10 @@ public static partial class Charts
     [JSExport]
     public static bool Wheel(int chart, float x, float y, float delta) => s_charts[chart].View.Wheel(x, y, delta);
 
+    /// <summary>Gets whether the fingers zoom or pan the chart, otherwise they can scroll the page.</summary>
+    [JSExport]
+    public static bool UsesTouch(int chart) => s_charts[chart].View.UsesTouch;
+
     /// <summary>Two fingers moved, a scale greater than 1 zooms in.</summary>
     [JSExport]
     public static void Pinch(int chart, float x, float y, float scale) => s_charts[chart].View.Pinch(x, y, scale);

@@ -134,7 +134,11 @@ export class View {
 
     // the right button selects an area to zoom
     listen('contextmenu', event => event.preventDefault());
-    canvas.style.touchAction ||= 'none';
+
+    // a finger that goes up or down scrolls the page, and sideways it moves the tooltip; when the zoom or the pan are on, every
+    // gesture is for the chart. That is asked in each move because the browser reads touchAction only when the touch starts.
+    canvas.style.touchAction ||= 'pan-y pinch-zoom';
+    listen('touchmove', event => { if (event.cancelable && wasm.UsesTouch(number)) event.preventDefault(); }, { passive: false });
   }
 
   #getPinch() {
