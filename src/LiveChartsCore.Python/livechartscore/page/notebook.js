@@ -35,6 +35,9 @@ class Link {
       this.changes = this.changes.filter(x => x.number > number);
       this.#update();
     });
+
+    // the changes that Python sent before this line did not arrive
+    model.send({ type: 'opened', number: model.get('_state').number });
   }
 
   #update() {
