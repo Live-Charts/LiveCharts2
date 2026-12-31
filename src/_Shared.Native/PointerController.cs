@@ -41,4 +41,16 @@ internal partial class PointerController
     public event PinchHandler? Pinched;
 
     public event ScrollHandler? Scrolled;
+
+    /// <summary>
+    /// Gets or sets a function that returns whether the chart uses the scroll, for example to zoom. It is for the
+    /// platforms that must know it when the scroll starts, the others use <see cref="ScrollEventArgs.Handled"/>.
+    /// </summary>
+    public System.Func<bool>? UsesScroll { get; set; }
+
+    /// <summary>
+    /// Gets or sets a function that returns whether the fingers zoom or pan the chart. When they do not, the container
+    /// can use them, for example to scroll.
+    /// </summary>
+    public System.Func<bool>? UsesTouch { get; set; }
 }

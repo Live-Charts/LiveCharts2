@@ -65,10 +65,14 @@ public abstract partial class SourceGenMapChart : SourceGenDrawnView, IGeoMapVie
     internal override void OnExited(object? sender, LiveChartsCore.Native.Events.EventArgs args) =>
         CoreChart?.InvokePointerLeft();
 
+    internal override bool UsesScroll => (InteractionMode & MapInteractionMode.Zoom) != 0;
+
+    internal override bool UsesTouch => InteractionMode != MapInteractionMode.None;
+
     internal override void OnScrolled(object? sender, LiveChartsCore.Native.Events.ScrollEventArgs args)
     {
         // the wheel is for the container when the zoom is off, for example to scroll the page.
-        if ((InteractionMode & MapInteractionMode.Zoom) == 0) return;
+        if (!UsesScroll) return;
         args.Handled = true;
 
         CoreChart?.InvokePointerWheel(

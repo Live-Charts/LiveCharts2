@@ -58,7 +58,8 @@ internal partial class PointerController : INativePointerController
         winUIView.PointerWheelChanged += OnWindowsPointerWheelChanged;
         winUIView.PointerExited += OnWindowsPointerExited;
 
-        winUIView.ManipulationMode = ManipulationModes.Scale;
+        winUIView.PointerEntered += OnPointerEntered;
+        SetManipulationMode(winUIView);
         winUIView.ManipulationDelta += OnPinching;
     }
 
@@ -74,7 +75,23 @@ internal partial class PointerController : INativePointerController
         winUIView.PointerWheelChanged -= OnWindowsPointerWheelChanged;
         winUIView.PointerExited -= OnWindowsPointerExited;
 
+        winUIView.PointerEntered -= OnPointerEntered;
         winUIView.ManipulationDelta -= OnPinching;
+    }
+
+    // the zoom could change since the last touch, a touch enters before it is pressed.
+    private void OnPointerEntered(object sender, PointerRoutedEventArgs e) =>
+        SetManipulationMode((UIElement)sender);
+
+    // Scale is the pinch, and then the container does not scroll. When the chart does not zoom or pan, a finger that
+    // goes up or down is for the container (System), and sideways it is for the chart, it moves the tooltip.
+    private void SetManipulationMode(UIElement element)
+    {
+        var mode = UsesTouch?.Invoke() == false
+            ? ManipulationModes.System | ManipulationModes.TranslateX
+            : ManipulationModes.Scale;
+
+        if (element.ManipulationMode != mode) element.ManipulationMode = mode;
     }
 
     private void OnWindowsPointerPressed(object sender, PointerRoutedEventArgs e)
