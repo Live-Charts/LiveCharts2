@@ -65,6 +65,18 @@ chart.get("x").labelsPaint = "#00f"`,
     `from livechartscore import JsonChart\nfrom IPython.display import display\nglobes = [JsonChart({"chart": "map", "mapProjection": "orthographic", "series": [{"type": "heatLand", "lands": [{"name": "mex", "value": 1}, {"name": "jpn", "value": 2}]}]}, height="250px") for _ in range(3)]\nglobes[0].rotateTo(100, 35)\ndisplay(*globes)`,
     `globes[1].rotateTo(100, 35, 300)`,
   ],
+  // "alone" is the same chart as "first", without sharing
+  shared: [
+    `from livechartscore import JsonChart, SharedAxes
+from IPython.display import display
+def get_chart(count):
+    return JsonChart({"zoomMode": "x", "series": [{"type": "line", "values": list(range(count))}], "xAxes": [{"id": "x"}], "yAxes": [{"minLimit": 0, "maxLimit": 50}]}, height="200px")
+first, second, alone = get_chart(10), get_chart(50), get_chart(10)
+display(first, alone)`,
+    `SharedAxes.set(first.get("x"), second.get("x"))
+second`,
+    `second.close()`,
+  ],
   click: [
     `from livechartscore import JsonChart\nfrom IPython.display import display\ndef on_pressed(e):\n    p = e.chart.scalePixelsToData(e.pointerPosition)\n    chart.get("points").values.add([p.x, p.y])\nchart = JsonChart({"pointerPressed": "@on_pressed", "series": [{"type": "line", "id": "points", "values": [[0, 5], [3, 8], [7, 9]]}]}, {"on_pressed": on_pressed})\ndisplay(chart)\ndisplay(chart)`,
     `print("points:", len(chart.get("points").values))`,
@@ -209,6 +221,26 @@ const tests = {
     check(await until(async () => await hasJapan() === 'true,true,false', 10000), `a globe turns, before and after it is in the page: ${await hasJapan()}`);
     check(!got.errors.length, `globe: no errors ${got.errors}`);
     if (pictures) await page.screenshot({ path: join(pictures, 'globe.png') });
+  },
+  async shared() {
+    const { page, got } = await open('shared');
+    const isSame = (a, b) => until(async () => { const x = await drawn(page); return x[0] && (x[0] === x[1]) === (a === b); }, 10000);
+    await run(page, 0);
+    check(await isSame(1, 1), 'two charts with the same data');
+    await run(page, 1);
+    check(await until(async () => (await drawn(page)).filter(Boolean).length === 3), 'the second chart is drawn');
+    check(await isSame(1, 2), 'the first one has now the limits of the second one');
+    await sleep(1200);
+    const before = await drawn(page), { x, y, width } = await page.locator('.jp-OutputArea canvas').nth(2).boundingBox();
+    await page.mouse.move(x + width / 2, y + 100);
+    await page.mouse.wheel(0, -300);
+    check(await until(async () => { const z = await drawn(page); return z[0] !== before[0] && z[2] !== before[2]; }), 'zooming the second one also moves the first one');
+    await sleep(1200);
+    check((await drawn(page))[1] === before[1], 'and not the other');
+    if (pictures) await page.screenshot({ path: join(pictures, 'shared.png') });
+    await run(page, 2);
+    check(await until(async () => (await drawn(page)).length === 2), 'the second one is closed');
+    check(!got.errors.length, `shared: no errors ${got.errors}`);
   },
   async click() {
     const { page, got } = await open('click');
