@@ -350,7 +350,5 @@ In this sample both axes draw a crosshair, and only the Y crosshair snaps to the
 
 {{ render_sample "axes/crosshairs" }}
 
-{{~ if javascript ~}}
 When axes are shared between charts with `SharedAxes.set`, the crosshair moves in all of them, see the
 [shared axes]({{ website_url }}/docs/{{ platform }}/{{ version }}/CartesianChart.Axes#shared-axes).
-{{~ end ~}}

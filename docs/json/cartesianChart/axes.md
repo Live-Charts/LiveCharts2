@@ -274,21 +274,29 @@ and the other two at their own axes on the right, which hide their separators wi
 
 {{ render_sample "axes/multiple" }}
 
-{{~ if javascript ~}}
 ## Shared axes
 
 Shared axes keep two or more charts aligned: the range of each axis includes the data of the others, and zooming,
 panning and crosshairs in one chart are applied to the others. Give an `id` to one axis of each chart and share them with
 `SharedAxes.set`. The labels can have different widths in each chart, so set the same left `drawMargin` in both to align them.
 
+{{~ if javascript ~}}
 ```js
 import { JsonChart, SharedAxes } from 'livechartscore.js';
 
 SharedAxes.set(first.get('x1'), second.get('x2'));
 ```
+{{~ else if python ~}}
+```python
+from livechartscore import JsonChart, SharedAxes
+
+SharedAxes.set(first.get("x"), second.get("x"))
+```
+
+It works in notebooks. In Streamlit each chart is in a page of its own, so they can not share an axis.
+{{~ end ~}}
 
 {{ render_sample "axes/shared" }}
-{{~ end ~}}
 
 ## Match the axes scale
 
