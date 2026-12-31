@@ -44,6 +44,7 @@ class JsonChart(anywidget.AnyWidget):
         self._functions = functions or {}
         self._json = _json.to_json(json)
         _json.check_functions(self._json, self._functions)
+        self._rotation = None  # of a globe, it is not in the JSON
         self._number = 0  # of the last change, the page knows with it when it lost one
         self._lock = threading.RLock()  # a chart can change from any thread
 
@@ -62,14 +63,22 @@ class JsonChart(anywidget.AnyWidget):
             raise KeyError(f'nothing in the chart has the id "{id}"')
         return _elements.ChartElement(self, node, lambda: (id, ""))
 
+    def rotateTo(self, longitude, latitude, durationMs=800):
+        """Turns a globe to a place."""
+        rotation = {"longitude": float(longitude), "latitude": float(latitude)}
+        self._run({"op": "rotateTo", **rotation, "durationMs": int(durationMs)}, lambda: setattr(self, "_rotation", rotation))
+
     def _get_state(self):
-        return {"number": self._number, "json": self._json, "functions": list(self._functions)}
+        return {"number": self._number, "json": self._json, "rotation": self._rotation, "functions": list(self._functions)}
 
     def _change(self, operation, change):
         """Changes the JSON, and sends the change to the page."""
         _json.check_functions(operation.get("value"), self._functions, operation["path"].split(".")[-1])
         if operation["target"] is None:
             del operation["target"]
+        self._run(operation, change)
+
+    def _run(self, operation, change):
         with self._lock:
             change()
             self._number += 1

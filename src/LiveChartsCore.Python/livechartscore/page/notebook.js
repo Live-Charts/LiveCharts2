@@ -89,14 +89,15 @@ class ChartView {
 
       this.#number = number;
       try {
-        this.#chart.apply(operation);
+        if (operation.op === 'rotateTo') this.#chart.rotateTo(operation.longitude, operation.latitude, operation.durationMs);
+        else this.#chart.apply(operation);
       } catch (error) {
         this.#onError(error);
       }
     }
   }
 
-  async #load({ number, json, functions }) {
+  async #load({ number, json, rotation, functions }) {
     const { model } = this.#link;
     this.#number = number;
     this.#chart?.unload();
@@ -104,8 +105,13 @@ class ChartView {
 
     const { loadChart } = await openLiveCharts(model);
     const chart = await loadChart(this.#canvas, json, functions, (name, argument) => model.send({ type: 'event', name, argument }));
-    if (this.#isClosed) chart.unload();
-    else this.#chart = chart;
+    if (this.#isClosed) {
+      chart.unload();
+      return;
+    }
+
+    if (rotation) chart.rotateTo(rotation.longitude, rotation.latitude, 1); // it was already there
+    this.#chart = chart;
   }
 }
 
