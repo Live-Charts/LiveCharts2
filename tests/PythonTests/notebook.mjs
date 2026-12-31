@@ -77,6 +77,21 @@ display(first, alone)`,
 second`,
     `second.close()`,
   ],
+  // one that is in the page, one that is not, a globe that turned, and a page that zoomed
+  image: [
+    `from livechartscore import JsonChart
+from IPython.display import display
+import pathlib, struct
+json = {"zoomMode": "x", "series": [{"type": "line", "id": "a", "values": list(range(50))}]}
+shown, hidden = JsonChart(json, height="300px"), JsonChart(json)
+globe = JsonChart({"chart": "map", "mapProjection": "orthographic", "series": [{"type": "heatLand", "lands": [{"name": "mex", "value": 1}, {"name": "jpn", "value": 2}]}]})
+globe.rotateTo(100, 35)
+shown.saveImage("shown.png")
+hidden.saveImage("hidden.jpg", "jpeg", 90, width=500, height=200)
+globe.saveImage("globe.png", width=300, height=300)
+display(shown)`,
+    `shown.saveImage("zoomed.png")`,
+  ],
   click: [
     `from livechartscore import JsonChart\nfrom IPython.display import display\ndef on_pressed(e):\n    p = e.chart.scalePixelsToData(e.pointerPosition)\n    chart.get("points").values.add([p.x, p.y])\nchart = JsonChart({"pointerPressed": "@on_pressed", "series": [{"type": "line", "id": "points", "values": [[0, 5], [3, 8], [7, 9]]}]}, {"on_pressed": on_pressed})\ndisplay(chart)\ndisplay(chart)`,
     `print("points:", len(chart.get("points").values))`,
@@ -241,6 +256,39 @@ const tests = {
     await run(page, 2);
     check(await until(async () => (await drawn(page)).length === 2), 'the second one is closed');
     check(!got.errors.length, `shared: no errors ${got.errors}`);
+  },
+  async image() {
+    const { page, got } = await open('image');
+    await run(page, 0);
+    // the size and the colors of a file
+    const read = async (name, type) => {
+      let bytes;
+      if (!await until(() => { try { bytes = readFileSync(join(root, name)); return bytes.length > 0; } catch { return false; } }, 15000)) return null;
+      return page.evaluate(async ([data, type]) => {
+        const image = await createImageBitmap(await (await fetch(`data:${type};base64,${data}`)).blob());
+        const context = new OffscreenCanvas(image.width, image.height).getContext('2d');
+        context.drawImage(image, 0, 0);
+        const d = context.getImageData(0, 0, image.width, image.height).data;
+        let blue = 0, hash = 0;
+        for (let i = 0; i < d.length; i += 4) { if (d[i + 2] > d[i] + 100) blue++; hash = (hash * 31 + d[i]) | 0; }
+        return { size: `${image.width} x ${image.height}`, blue, hash };
+      }, [bytes.toString('base64'), type]);
+    };
+    const [shown, hidden, globe] = await Promise.all([read('shown.png', 'image/png'), read('hidden.jpg', 'image/jpeg'), read('globe.png', 'image/png')]);
+    const { width } = await page.locator('.jp-OutputArea canvas').first().boundingBox();
+    check(shown?.size === `${width} x 300` && shown.blue > 100, `the image of a chart: ${JSON.stringify(shown)}`);
+    check(hidden?.size === '500 x 200' && hidden.blue > 100, `the one of a chart that is not in the page: ${JSON.stringify(hidden)}`);
+    check(globe?.size === '300 x 300' && globe.blue > 20, `the one of a globe that turned: ${JSON.stringify(globe)}`);
+    const { x, y } = await page.locator('.jp-OutputArea canvas').first().boundingBox();
+    await page.mouse.move(x + width / 2, y + 100);
+    await page.mouse.wheel(0, -600);
+    await sleep(500);
+    await run(page, 1);
+    const zoomed = await read('zoomed.png', 'image/png');
+    check(zoomed && zoomed.size === shown.size && zoomed.hash !== shown.hash, `with the zoom of the page: ${JSON.stringify(zoomed)}`);
+    if (pictures) for (const name of ['shown.png', 'hidden.jpg', 'globe.png', 'zoomed.png']) writeFileSync(join(pictures, name), readFileSync(join(root, name)));
+    check(!got.errors.length, `image: no errors ${got.errors}`);
+    check(await page.evaluate(() => document.querySelectorAll('body > canvas').length) === 0, 'nothing stays in the page');
   },
   async click() {
     const { page, got } = await open('click');
