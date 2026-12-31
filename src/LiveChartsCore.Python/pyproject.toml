@@ -3,7 +3,7 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "livechartscore"
+name = "livechartscore.py"
 version = "0.0.0"
 description = "LiveCharts for Python: charts for notebooks and dashboards."
 readme = "README.md"
