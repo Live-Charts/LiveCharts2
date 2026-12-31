@@ -1,4 +1,4 @@
-// The sample's drop-down (ViewModelsSamples/General/Legends/ViewModel.cs): where the legend goes.
+// The sample's drop-down: where the legend goes.
 export default function ({ chart, select }) {
   const positions = ['hidden', 'top', 'bottom', 'right', 'left'];
   select('Legend position', positions, 'left', value => {

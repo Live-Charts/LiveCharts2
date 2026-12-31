@@ -1,9 +1,11 @@
 // Opens a sample: its JSON, and the code of its page when it has one, for its functions, its buttons or its timers.
 import { JsonChart } from '../../src/LiveChartsCore.JavaScript/out/browser/livecharts.js';
 
+export { JsonChart };
+
 /** Gets the names of the samples, "Lines/Basic", in the order of ViewModelsSamples/Index.cs. */
 export async function getSamples() {
-  return (await fetch('samples/index.json')).json();
+  return (await fetch(getUrl('index.json'))).json();
 }
 
 /**
@@ -11,10 +13,11 @@ export async function getSamples() {
  * @param name The name.
  * @param host The element where the charts go.
  * @param toolbar The element where the buttons go.
+ * @param hasCode False when the sample is only a JSON, so the page does not ask for a file that does not exist.
  */
-export async function openSample(name, host, toolbar) {
-  const json = await readText(`samples/${name}.json`);
-  const code = await readText(`samples/${name}.js`);
+export async function openSample(name, host, toolbar, hasCode = true) {
+  const json = await readText(getUrl(`${name}.json`));
+  const code = hasCode ? await readText(getUrl(`${name}.js`)) : null;
   const page = code === null ? {} : await import(`./samples/${name}.js`);
 
   // most of them are a chart, the others are a list
@@ -39,6 +42,9 @@ export async function openSample(name, host, toolbar) {
     }
   };
 }
+
+// next to this file, other pages also open the samples
+const getUrl = file => new URL(`./samples/${file}`, import.meta.url);
 
 async function readText(url) {
   const response = await fetch(url);

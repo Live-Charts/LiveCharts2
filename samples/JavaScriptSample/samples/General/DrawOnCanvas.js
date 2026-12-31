@@ -1,4 +1,4 @@
-// The sample's function (ViewModelsSamples/General/DrawOnCanvas/ViewModel.cs): each click makes the circle bigger or smaller.
+// The sample's function: each click makes the circle bigger or smaller.
 let isBig = false;
 
 export const functions = {

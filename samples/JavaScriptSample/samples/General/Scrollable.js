@@ -1,4 +1,4 @@
-// The sample's view model (ViewModelsSamples/General/Scrollable/ViewModel.cs): two charts show 500 points of a random
+// Two charts show 500 points of a random
 // trend; dragging on the bottom one moves the range of the top one, and zooming the top one moves the thumb.
 const count = 500;
 let isDown = false;

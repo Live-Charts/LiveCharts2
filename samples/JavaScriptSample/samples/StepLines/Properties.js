@@ -1,5 +1,4 @@
-// The sample's buttons (ViewModelsSamples/StepLines/Properties/ViewModel.cs): each one changes one property of the
-// series, as the view model's bound properties do.
+// The sample's buttons: each one changes one property of the series.
 export default function ({ chart, button, random, randomColor }) {
   const line = chart.get('line'); // the "id" of the series
 

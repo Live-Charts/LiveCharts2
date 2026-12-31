@@ -1,4 +1,4 @@
-// The sample's functions (ViewModelsSamples/Events/Tutorial/ViewModel.cs): a click paints a column, another click removes
+// The sample's functions: a click paints a column, another click removes
 // the color; the column under the pointer has a border.
 const active = new Set();
 

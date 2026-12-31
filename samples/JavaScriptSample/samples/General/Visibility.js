@@ -1,4 +1,4 @@
-// The sample's buttons (ViewModelsSamples/General/Visibility/ViewModel.cs): each one shows or hides a series.
+// The sample's buttons: each one shows or hides a series.
 export default function ({ chart, button }) {
   ['s0', 's1', 's2'].forEach((id, i) => {
     const series = chart.get(id);

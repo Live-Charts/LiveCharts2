@@ -1,7 +1,6 @@
-// The sample's data (ViewModelsSamples/General/MultiThreading2/ViewModel.cs): 1,500 points of a random walk, then, after a
+// The sample's data: 1,500 points of a random walk, then, after a
 // second, 10 readers keep adding a point and dropping the oldest. A page has one thread, so the readers become one
-// timer that adds 10 points (and drops 10) every 16 ms; the C# sample's point, updates from several threads, has no
-// equivalent here.
+// timer that adds 10 points (and drops 10) every 16 ms.
 export default function ({ chart, every, random }) {
   let current = 0;
   const start = [];

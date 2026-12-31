@@ -1,4 +1,4 @@
-// Each column starts later than the previous one (ViewModelsSamples/Bars/DelayedAnimation/ViewModel.cs). The animation of
+// Each column starts later than the previous one. The animation of
 // a point can use any function: it receives the time, from 0 to 1, and returns the progress, where 0 is the start and 1
 // the end of the movement.
 const count = 41; // the columns of each series

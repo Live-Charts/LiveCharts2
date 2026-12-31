@@ -1,4 +1,4 @@
-// The sample's timer (ViewModelsSamples/General/ConditionalDraw/ViewModel.cs): every 3 seconds each column takes a
+// The sample's timer: every 3 seconds each column takes a
 // new random value in place; the columns above 5 are in the "Danger" states, whose colors
 // are in the JSON.
 export const functions = {

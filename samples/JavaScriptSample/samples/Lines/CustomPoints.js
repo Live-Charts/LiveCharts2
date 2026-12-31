@@ -1,4 +1,4 @@
-// Each point turns to its own angle (ViewModelsSamples/Lines/CustomPoints/ViewModel.cs). The chart calls this function
+// Each point turns to its own angle. The chart calls this function
 // each time it measures a point; point.model is the object of the point in "values".
 export const functions = {
   onPointMeasured(point) {
