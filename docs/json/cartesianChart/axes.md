@@ -260,7 +260,7 @@ panning and crosshairs in one chart are applied to the others. Give an `id` to o
 `SharedAxes.set`. The labels can have different widths in each chart, so set the same left `drawMargin` in both to align them.
 
 ```js
-import { JsonChart, SharedAxes } from './livecharts.js';
+import { JsonChart, SharedAxes } from 'livechartscore.js';
 
 SharedAxes.set(first.get('x1'), second.get('x2'));
 ```
