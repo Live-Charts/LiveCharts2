@@ -93,7 +93,7 @@ series is horizontal, so it takes the value from the X axis and the header from 
 a scatter series shows the X and the Y, a financial series the high, open, close and low values, and a range series both
 ends of the range.
 
-Both are a text with values in braces, or a function:
+Both are a text with values in braces{{ if javascript }}, or a function{{ end }}:
 
 ::: live
 ![A tooltip with a header and money values]({{ assets_url }}docs/_assets/tooltip-format3.png)
@@ -155,6 +155,7 @@ With your own objects, a tooltip can show everything that the object has:
 ```
 :::
 
+{{~ if javascript ~}}
 A function receives the point and returns the text:
 
 ```js
@@ -164,6 +165,22 @@ await JsonChart.load(canvas, {
   describe: point => point.value > 4 ? `${point.value}, the best!` : `${point.value}`
 });
 ```
+{{~ else if python ~}}
+When a format is not enough, write the text of each point in your data, and use it as `{model.text}`:
+
+```python
+sales = [2, 5, 4]
+
+JsonChart({
+    "series": [{
+        "type": "column",
+        "values": [{"value": value, "text": f"{value}, the best!" if value == max(sales) else str(value)} for value in sales],
+        "mapping": {"y": "model.value"},
+        "yToolTipLabelFormatter": "{model.text}"
+    }]
+})
+```
+{{~ end ~}}
 
 Pie series have no X and Y, they use `toolTipLabelFormatter` for the value and show no header.
 
@@ -266,6 +283,7 @@ moves.
 
 {{ render_sample "general/templatedTooltips" }}
 
+{{~ if javascript ~}}
 A text or a paint of the tooltip can be a function. In the `itemTemplate` it receives the point, and in the `content` all the
 points, for example to write a total:
 
@@ -289,7 +307,9 @@ await JsonChart.load(canvas, {
   tone: point => point.value > 4 ? '#008000' : '#ff0000'
 });
 ```
+{{~ end ~}}
 
+{{~ if javascript ~}}
 ## Tooltips in HTML
 
 To show the points in an element of your page instead of the canvas, hide the tooltip and use the `hoveredPointsChanged`
@@ -306,6 +326,12 @@ await JsonChart.load(canvas, {
   }
 });
 ```
+{{~ else if python ~}}
+## Tooltips in a widget
+
+To show the points in a widget of the notebook, hide the tooltip and use the `hoveredPointsChanged` event, see the
+[events article]({{ website_url }}/docs/{{ platform }}/{{ version }}/Overview.Events#hovered-points).
+{{~ end ~}}
 
 ## Crosshairs
 
@@ -324,5 +350,7 @@ In this sample both axes draw a crosshair, and only the Y crosshair snaps to the
 
 {{ render_sample "axes/crosshairs" }}
 
+{{~ if javascript ~}}
 When axes are shared between charts with `SharedAxes.set`, the crosshair moves in all of them, see the
 [shared axes]({{ website_url }}/docs/{{ platform }}/{{ version }}/CartesianChart.Axes#shared-axes).
+{{~ end ~}}

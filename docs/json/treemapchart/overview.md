@@ -86,8 +86,9 @@ children have no label.
 
 ## Your own objects
 
-The nodes always have the `name`, `value` and `children` names. When your data uses other names, convert it with JavaScript:
+The nodes always have the `name`, `value` and `children` names. When your data uses other names, convert it with {{ if javascript }}JavaScript{{ else }}Python{{ end }}:
 
+{{~ if javascript ~}}
 ```js
 const folders = [
   { path: 'docs', size: 40 },
@@ -103,6 +104,24 @@ const chart = await JsonChart.load(canvas, {
   series: [{ type: 'treemap', showDataLabels: true, values: folders.map(toNode) }]
 });
 ```
+{{~ else if python ~}}
+```python
+folders = [
+    {"path": "docs", "size": 40},
+    {"path": "src", "files": [{"path": "core", "size": 90}, {"path": "views", "size": 60}]}
+]
+
+def to_node(folder):
+    if "files" in folder:
+        return {"name": folder["path"], "children": [to_node(file) for file in folder["files"]]}
+    return {"name": folder["path"], "value": folder["size"]}
+
+JsonChart({
+    "chart": "treemap",
+    "series": [{"type": "treemap", "showDataLabels": True, "values": [to_node(folder) for folder in folders]}]
+})
+```
+{{~ end ~}}
 
 ## Several series
 
@@ -200,6 +219,6 @@ node shrinks to its center.
 
 ## Data, names and updates
 
-- The chart updates when a root node is added, removed or replaced, `chart.get('regions').values.add({ name: 'Africa', value: 150 })`,
+- The chart updates when a root node is added, removed or replaced, {{ if javascript }}`chart.get('regions').values.add({ name: 'Africa', value: 150 })`{{ else }}`chart.get("regions").values.add({"name": "Africa", "value": 150})`{{ end }},
   see [automatic updates]({{ website_url }}/docs/{{ platform }}/{{ version }}/Overview.Automatic%20updates).
 - `name` is shown in tooltips and legends.

@@ -112,8 +112,8 @@ and is centered in the canvas.
 | `mercator`     | The projection of most web maps; it keeps the shapes and stretches the areas near the poles. |
 | `orthographic` | A globe: only the hemisphere that faces the viewer is drawn, lands are cut at the horizon.   |
 
-The [basic map](#basic-map) uses `mercator`. The globe faces longitude 0 and latitude 0 until you rotate it, see
-[rotate the globe](#rotate-the-globe):
+The [basic map](#basic-map) uses `mercator`. The globe faces longitude 0 and latitude 0{{ if javascript }} until you rotate it, see
+[rotate the globe](#rotate-the-globe){{ end }}:
 
 ::: live
 ![A globe that faces Africa and Europe]({{ assets_url }}tests/SnapshotTests/Snapshots/MapsTests_OrthographicDefault.png)
@@ -173,8 +173,9 @@ Set the four bounds to focus on a region. These bounds frame Europe:
 ```
 :::
 
-The orthographic projection ignores the bounds, rotate the globe instead.
+The orthographic projection ignores the bounds{{ if javascript }}, rotate the globe instead{{ end }}.
 
+{{~ if javascript ~}}
 ## Rotate the globe
 
 On the orthographic projection, `rotateTo(longitude, latitude, durationMs)` turns the globe to a point. The rotation is
@@ -187,12 +188,14 @@ map.rotateTo(139.69, 35.69); // Tokyo
 This sample calls it every 5 seconds, from North America (`-95, 35`) to Asia (`100, 35`) and back:
 
 {{ render_sample "maps/rotatingOrthographic" }}
+{{~ end ~}}
 
 ## Custom maps
 
 `activeMap` is the map the chart draws, the built-in world map when it is missing. To draw your own GeoJSON, load the file and
 set it as the `data`:
 
+{{~ if javascript ~}}
 ```js
 const response = await fetch('states.geojson');
 
@@ -202,6 +205,20 @@ const chart = await JsonChart.load(canvas, {
   series: [{ type: 'heatLand', lands: [{ name: 'jal', value: 84 }] }]
 });
 ```
+{{~ else if python ~}}
+```python
+import json
+
+with open("states.geojson") as file:
+    states = json.load(file)
+
+JsonChart({
+    "chart": "map",
+    "activeMap": {"type": "geoJson", "data": states},
+    "series": [{"type": "heatLand", "lands": [{"name": "jal", "value": 84}]}]
+})
+```
+{{~ end ~}}
 
 The map reads the `Polygon` and `MultiPolygon` features of the file, other geometry types are skipped. Each feature needs a
 `name` property, shown in the tooltip, and should have a `shortName` property, the name the series use; when `shortName` is
@@ -335,6 +352,7 @@ Write the name of a function in the event, and give the function next to the JSO
 
 The `model` of a point has the `name` and the `shortName` of the land:
 
+{{~ if javascript ~}}
 ```js
 const map = await JsonChart.load(canvas, {
   chart: 'map',
@@ -346,22 +364,52 @@ const map = await JsonChart.load(canvas, {
   hover: ({ newPoints }) => console.log('over', newPoints[0]?.model.shortName)
 });
 ```
+{{~ else if python ~}}
+```python
+details = ipywidgets.Label()
 
+def on_click(lands):
+    details.value = f"clicked {lands[0].model['name']}"
+
+def on_hover(e):
+    details.value = f"over {e.newPoints[0].model['shortName']}" if e.newPoints else ""
+
+chart = JsonChart(
+    {
+        "chart": "map",
+        "dataPointerDown": "@on_click",
+        "hoveredPointsChanged": "@on_hover",
+        "series": [{"type": "heatLand", "lands": [{"name": "bra", "value": 13}, {"name": "usa", "value": 15}]}]
+    },
+    functions={"on_click": on_click, "on_hover": on_hover},
+)
+display(chart, details)
+```
+{{~ end ~}}
+
+{{~ if javascript ~}}
 To find the land at any other pixel of the canvas, use `getPointsAt`. The list is empty when there is no land:
 
 ```js
 const [land] = map.getPointsAt({ x: 200, y: 150 });
 if (land) console.log(land.model.name);
 ```
+{{~ end ~}}
 
 ## Series, names and updates
 
 - A change in a `value`, in the items of `lands`, or a new list of `lands`, updates the map, see
   [automatic updates]({{ website_url }}/docs/{{ platform }}/{{ version }}/Overview.Automatic%20updates):
 
+{{~ if javascript ~}}
 ```js
 map.get('population').lands = [{ name: 'bra', value: 212 }, { name: 'usa', value: 340 }];
 ```
+{{~ else if python ~}}
+```python
+chart.get("population").lands = [{"name": "bra", "value": 212}, {"name": "usa", "value": 340}]
+```
+{{~ end ~}}
 
 - `name` is shown in the tooltip.
 - A map can have several series. When two series give a value to the same land, the land takes the color of the last one, and

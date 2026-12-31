@@ -76,13 +76,24 @@ The legend shows the `name` of each series, so set it on every series that appea
 
 `isVisibleAtLegend` does not depend on `isVisible`: a series hidden with `"isVisible": false` is still listed in the
 default legend. The default legend does not react to the pointer, so clicking an item does not hide its series. To
-let users hide series, change `isVisible` from your own page:
+let users hide series, change `isVisible` from {{ if javascript }}your own page{{ else }}a widget{{ end }}:
 
+{{~ if javascript ~}}
 ```js
 checkbox.onchange = () => {
   chart.get('mary').isVisible = checkbox.checked;
 };
 ```
+{{~ else if python ~}}
+```python
+def on_change(change):
+    chart.get("mary").isVisible = change["new"]
+
+checkbox = ipywidgets.Checkbox(value=True, description="Mary")
+checkbox.observe(on_change, "value")
+display(checkbox, chart)
+```
+{{~ end ~}}
 
 ## Series miniature
 
@@ -116,10 +127,12 @@ of the series. In this sample the legend stacks the items vertically, and each o
 
 {{ render_sample "general/templatedLegends" }}
 
+{{~ if javascript ~}}
 ## Legends in HTML
 
 A legend can also be a normal part of your page, with links, buttons or anything else: leave `legendPosition` hidden, and
 write the names yourself. Set the paints of the series in the JSON, so the page knows their colors.
+{{~ end ~}}
 
 ## Heat legend
 

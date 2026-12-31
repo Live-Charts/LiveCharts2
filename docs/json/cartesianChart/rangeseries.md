@@ -32,9 +32,15 @@ like a plain number in a line or column series.
 A change in `low` or `high` updates the point. When either of them is `null`, the point is empty: a range line breaks there,
 and a range bar is not drawn. When the axis limits are missing, the value axis grows to fit both the low and the high values.
 
+{{~ if javascript ~}}
 ```js
 chart.get('temperature').values[1].high = 25;
 ```
+{{~ else if python ~}}
+```python
+chart.get("temperature").values[1].high = 25
+```
+{{~ end ~}}
 
 ## Range line
 
@@ -58,7 +64,7 @@ value, the bar always covers the space between both.
 
 A waterfall chart uses that: each bar goes from the previous total (`low`) to the new total (`high`), so a step that
 lowers the total has a `low` greater than its `high`. The first and last bars start at zero to show the totals.
-The X axis names each step with `labels`, and a function writes the change of each step in the tooltip:
+The X axis names each step with `labels`, {{ if javascript }}and a function writes the change of each step in the tooltip{{ else }}with the change of each one{{ end }}:
 
 {{ render_sample "bars/waterfall" }}
 

@@ -160,10 +160,12 @@ path.
 
 {{ render_sample "bars/custom" }}
 
+{{~ if javascript ~}}
 ## Customize each bar
 
 The `pointMeasured` event receives each point and its shape, so a bar can have its own color, see the
 [mappers article]({{ website_url }}/docs/{{ platform }}/{{ version }}/Overview.Mappers#customize-visuals).
+{{~ end ~}}
 
 ## Data, names and updates
 
