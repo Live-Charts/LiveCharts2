@@ -26,6 +26,77 @@ function setGroup(group, axes, SharedAxes) {
   for (const { axis } of axes) axis.isVisible = axis.isVisible; // to draw again the charts that were already there
 }
 
+// the charts in the page by their id, anywidget gives a different model to each one
+const views = (globalThis.__livechartscoreViews ??= new Set());
+
+async function sendImage(model, message) {
+  const answer = { type: 'image', id: message.id }, buffers = [];
+  try {
+    buffers.push(await createImage(model, await findView(model.get('_id')), message));
+  } catch (error) {
+    console.error(error);
+    answer.error = error.message;
+  }
+
+  try {
+    await model.send(answer, undefined, buffers);
+  } catch (error) {
+    console.warn(error); // Jupyter connected again and this model is an old one, the new one also has the message
+  }
+}
+
+/** Gets a chart of the page. It waits a moment, the same cell can show it after it asks for the image. */
+async function findView(id) {
+  for (let i = 0; i < 10; i++) {
+    for (const view of views) if (view.id === id && view.size[0]) return view;
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+}
+
+/** Draws a chart again, out of the screen and without animations, and gives its image. */
+async function createImage(model, view, { state, format, quality, size }) {
+  const { loadChart } = await openLiveCharts(model);
+  const { json, rotation, functions } = state;
+  const [width, height] = [size[0] ?? view?.size[0] ?? 900, size[1] ?? view?.size[1] ?? 600]; // the default is the one of C#
+
+  const canvas = document.createElement('canvas');
+  canvas.style.cssText = `position: fixed; left: -100000px; top: 0; width: ${width}px; height: ${height}px`;
+  document.body.append(canvas);
+
+  let chart, setDrawn;
+  try {
+    const isDrawn = new Promise(resolve => { setDrawn = resolve; });
+    const isMap = json.chart === 'map'; // it has no updateStarted
+    const complete = { ...json, ...view?.getLimits(json), animationsSpeed: 0, ...(!isMap && { updateStarted: '@imageStarted' }) };
+    chart = await loadChart(canvas, complete, [...functions, 'imageStarted'], name => { if (name === 'imageStarted') setDrawn(); });
+    if (rotation) chart.rotateTo(rotation.longitude, rotation.latitude, 1);
+
+    if (!isMap) await isDrawn;
+    await waitUntilStill(canvas);
+
+    const image = await new Promise(resolve => canvas.toBlob(resolve, `image/${format}`, quality / 100));
+    if (image?.type !== `image/${format}`) throw new Error(`this browser can not write a ${format} of ${width} x ${height}`);
+    return await image.arrayBuffer();
+  } finally {
+    chart?.unload();
+    canvas.remove();
+  }
+}
+
+const isCartesian = json => (json.chart ?? 'cartesian') === 'cartesian';
+
+/** Waits until a canvas has something, and it is the same for a while. */
+async function waitUntilStill(canvas) {
+  const end = performance.now() + 5000; // a chart without data can be empty
+  let last = null, since = 0;
+  while (performance.now() < end) {
+    await new Promise(requestAnimationFrame);
+    const now = canvas.toDataURL(), isEmpty = !canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data.some(Boolean);
+    if (isEmpty || now !== last) [last, since] = [now, performance.now()];
+    else if (performance.now() - since > 150) return;
+  }
+}
+
 const links = new WeakMap(); // model -> Link
 
 /** What Python sends to a chart. The same chart can be several times in the page. */
@@ -71,6 +142,7 @@ class ChartView {
     this.#canvas = canvas;
     this.#onError = onError;
     link.views.add(this);
+    views.add(this);
     this.update();
   }
 
@@ -78,9 +150,25 @@ class ChartView {
     this.#queue = this.#queue.then(() => this.#update()).catch(this.#onError);
   }
 
+  get id() { return this.#link.model.get('_id'); }
+
+  /** The size in the page, nothing when it is hidden. */
+  get size() { return [this.#canvas.clientWidth || undefined, this.#canvas.clientHeight || undefined]; }
+
+  /** The axes of a JSON with the limits that they have in the page, the user can zoom. */
+  getLimits(json) {
+    const result = {};
+    for (const name of ['xAxes', 'yAxes']) {
+      const axes = isCartesian(json) ? this.#chart?.view[name] : null;
+      if (axes?.length) result[name] = Array.from(axes, ({ minLimit, maxLimit }, i) => ({ ...json[name]?.[i], minLimit, maxLimit }));
+    }
+    return result;
+  }
+
   close() {
     this.#isClosed = true;
     this.#link.views.delete(this);
+    views.delete(this);
     this.#unload();
   }
 
@@ -134,7 +222,9 @@ class ChartView {
     this.#unload();
 
     const { loadChart, SharedAxes } = await openLiveCharts(model);
-    const chart = await loadChart(this.#canvas, json, functions, (name, argument) => model.send({ type: 'event', name, argument }));
+    // an image needs the limits of the axes when the user can zoom, and only the axes of the JSON can be read
+    const axes = json.zoomMode && isCartesian(json) ? { xAxes: json.xAxes ?? [{}], yAxes: json.yAxes ?? [{}] } : {};
+    const chart = await loadChart(this.#canvas, { ...json, ...axes }, functions, (name, argument) => model.send({ type: 'event', name, argument }));
     if (this.#isClosed) {
       chart.unload();
       return;
@@ -155,6 +245,7 @@ const getLink = model => {
 export default {
   initialize({ model }) {
     getLink(model); // the changes can arrive before the chart is in the page
+    model.on('msg:custom', message => { if (message.type === 'image') sendImage(model, message); });
   },
 
   render({ model, el }) {

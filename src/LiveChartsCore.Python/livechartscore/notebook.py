@@ -1,5 +1,6 @@
 """A chart in a notebook. Python has its JSON and says what changes, the page calculates it and draws it."""
 
+import pathlib
 import threading
 import uuid
 
@@ -37,6 +38,7 @@ class JsonChart(anywidget.AnyWidget):
 
     # a notebook has no addresses, a script can not import another one
     _esm = "\n".join((_page.FOLDER / name).read_text("utf-8") for name in ("files.js", "notebook.js"))
+    _id = traitlets.Unicode().tag(sync=True)
     _livecharts = traitlets.Dict().tag(sync=True)
     _state = traitlets.Dict().tag(sync=True)
     _size = traitlets.Dict().tag(sync=True)
@@ -47,10 +49,12 @@ class JsonChart(anywidget.AnyWidget):
         _json.check_functions(self._json, self._functions)
         self._rotation = None  # of a globe, it is not in the JSON
         self._shared = {}  # the axes that are shared, and the group of each one
+        self._images = {}  # the ones that the page did not send yet: the file and the message of each one
         self._number = 0  # of the last change, the page knows with it when it lost one
         self._lock = threading.RLock()  # a chart can change from any thread
 
-        super().__init__(_livecharts=_LiveCharts.share(), _state=self._get_state(), _size={"width": width, "height": height})
+        size = {"width": width, "height": height}
+        super().__init__(_id=uuid.uuid4().hex, _livecharts=_LiveCharts.share(), _state=self._get_state(), _size=size)
         self.on_msg(self._receive)
 
     @property
@@ -69,6 +73,28 @@ class JsonChart(anywidget.AnyWidget):
         """Turns a globe to a place."""
         rotation = {"longitude": float(longitude), "latitude": float(latitude)}
         self._run({"op": "rotateTo", **rotation, "durationMs": int(durationMs)}, lambda: setattr(self, "_rotation", rotation))
+
+    def saveImage(self, path, format="png", quality=80, width=None, height=None):
+        """Saves the chart in a file, as it is now and without animations.
+
+        width, height: the ones in the page when they are missing, or 900 x 600 for a chart that is not there.
+
+        format: "png", "jpeg" or "webp".
+        quality: from 0 to 100, a png does not use it.
+
+        The page makes the image and Python receives it when the cell ends, the file does not exist before.
+        """
+        if format not in ("png", "jpeg", "webp"):
+            raise ValueError(f'the format is "png", "jpeg" or "webp", not {format!r}')
+        file = pathlib.Path(path).expanduser().resolve()  # the folder of Python can change before the image comes
+        if not file.parent.is_dir():
+            raise FileNotFoundError(f"the folder {file.parent} does not exist")
+
+        id = uuid.uuid4().hex
+        with self._lock:
+            message = {"type": "image", "id": id, "format": format, "quality": quality, "size": [width, height], "state": self._get_state()}
+            self._images[id] = file, message
+            self.send(message)
 
     def _get_state(self):
         return {
@@ -100,6 +126,15 @@ class JsonChart(anywidget.AnyWidget):
             with self._lock:
                 if message["number"] != self._number:
                     self.send_state("_state")
+                for _, image in self._images.values():
+                    self.send(image)
+        elif message["type"] == "image":
+            file, _ = self._images.pop(message["id"], (None, None))  # the same notebook can be in two pages
+            if file is None:
+                return
+            if message.get("error"):
+                raise RuntimeError(f"{file.name} was not saved: {message['error']}")
+            file.write_bytes(buffers[0])
         elif message["type"] == "event":
             self._functions[message["name"]](_json.get_argument(message, lambda: self, self.get))
 
