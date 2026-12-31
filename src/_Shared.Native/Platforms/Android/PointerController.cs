@@ -159,7 +159,8 @@ internal partial class PointerController : INativePointerController
         if (screenTolerance < yTolerance) yTolerance = screenTolerance;
 
         var yMovement = Math.Abs(p.Y - _touchStart.Y);
-        var isChartInteraction = yMovement < yTolerance;
+        // when the fingers zoom or pan the chart, they are always for the chart.
+        var isChartInteraction = yMovement < yTolerance || UsesTouch?.Invoke() == true;
 
         // workaround for https://github.com/dotnet/maui/issues/18547
         // intercept events while the vertical movement is less than the threshold

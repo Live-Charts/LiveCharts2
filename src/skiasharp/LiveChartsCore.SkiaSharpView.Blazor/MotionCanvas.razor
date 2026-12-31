@@ -36,7 +36,7 @@
     blazor bug?
 -->
 
-<div @onwheel:preventDefault="UsesWheel">
+<div @onwheel:preventDefault="UsesWheel" style="touch-action: @(UsesTouch ? "pinch-zoom" : "pan-y pinch-zoom")">
     @if (_useGpu)
     {
         <SKGLView

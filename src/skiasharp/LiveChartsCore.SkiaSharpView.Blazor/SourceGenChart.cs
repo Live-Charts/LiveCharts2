@@ -65,7 +65,8 @@ public abstract partial class SourceGenChart : SourceGenDrawnView, IChartView
         builder.AddAttribute(4, "OnPointerOutCallback", EventCallback.Factory.Create<PointerEventArgs>(this, OnPointerOut));
         builder.AddAttribute(5, "OnWheelCallback", EventCallback.Factory.Create<WheelEventArgs>(this, OnWheel));
         builder.AddAttribute(6, "UsesWheel", UsesWheel);
-        builder.AddComponentReferenceCapture(7, r => _motionCanvas = (MotionCanvas)r);
+        builder.AddAttribute(7, "UsesTouch", UsesTouch);
+        builder.AddComponentReferenceCapture(8, r => _motionCanvas = (MotionCanvas)r);
         builder.CloseComponent();
     }
 
@@ -143,6 +144,11 @@ public abstract partial class SourceGenChart : SourceGenDrawnView, IChartView
     /// Gets whether the chart uses the wheel, otherwise it is for the page, that scrolls.
     /// </summary>
     protected virtual bool UsesWheel => false;
+
+    /// <summary>
+    /// Gets whether a finger pans the chart, otherwise it can scroll the page.
+    /// </summary>
+    protected virtual bool UsesTouch => false;
 
     /// <summary>
     /// Called then mouse wheel moves.

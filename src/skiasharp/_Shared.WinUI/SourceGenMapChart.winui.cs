@@ -49,6 +49,7 @@ public abstract partial class SourceGenMapChart : SourceGenDrawnView, IGeoMapVie
         PointerMoved += OnPointerMoved;
         PointerReleased += OnPointerReleased;
         PointerExited += OnPointerExited;
+        PointerEntered += OnPointerEntered;
     }
 
     /// <inheritdoc />
@@ -75,6 +76,14 @@ public abstract partial class SourceGenMapChart : SourceGenDrawnView, IGeoMapVie
             new LvcPoint((float)p.X, (float)p.Y),
             delta > 0 ? ZoomDirection.ZoomIn : ZoomDirection.ZoomOut);
         e.Handled = true;
+    }
+
+    // when the fingers move the map, a parent ScrollViewer must not scroll with them. The mode could change since the last
+    // touch, a touch enters before it is pressed.
+    private void OnPointerEntered(object sender, PointerRoutedEventArgs e)
+    {
+        var mode = InteractionMode == MapInteractionMode.None ? ManipulationModes.System : ManipulationModes.None;
+        if (ManipulationMode != mode) ManipulationMode = mode;
     }
 
     private void OnPointerPressed(object sender, PointerRoutedEventArgs e)

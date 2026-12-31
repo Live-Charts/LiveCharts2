@@ -121,6 +121,13 @@ public partial class MotionCanvas : IDisposable, IRenderMode
     public bool UsesWheel { get; set; }
 
     /// <summary>
+    /// Gets or sets whether a finger pans the chart, then the page does not scroll with it. When it does not, a finger
+    /// that goes up or down scrolls the page, and sideways it moves the tooltip.
+    /// </summary>
+    [Parameter]
+    public bool UsesTouch { get; set; }
+
+    /// <summary>
     /// Gets or sets the pointer leave callback.
     /// </summary>
     [Parameter]

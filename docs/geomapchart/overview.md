@@ -411,6 +411,11 @@ releases the pointer, the map springs back to cover the control: it undoes a zoo
 leaves an empty band at an edge. Dragging an orthographic map moves the globe, it does not rotate it. When the zoom is
 off the map does not use the wheel, and the container scrolls.
 
+{{~ if !(wpf || winforms || eto) ~}}
+On a touch device, a finger that moves up or down on the map scrolls the container only when the interaction mode is
+`None`, otherwise the map keeps the finger.
+{{~ end ~}}
+
 From code, the `CoreChart` of the map has `ZoomLevel` to read or set the zoom, `Zoom(pivot, direction)` to zoom around
 a pixel, `Pan(delta)` to move the map by a number of pixels, and `ResetViewport()` to go back to zoom `1` with no pan.
 They work whatever the `InteractionMode`.

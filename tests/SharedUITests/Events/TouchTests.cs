@@ -31,3 +31,61 @@ public class TouchTests
     }
 }
 #endif
+
+#if AVALONIA_UI_TESTING
+using System.Reflection;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Factos;
+using LiveChartsCore.Geo;
+using LiveChartsCore.Measure;
+using LiveChartsCore.SkiaSharpView.Avalonia;
+using SharedUITests.Helpers;
+using Xunit;
+
+namespace SharedUITests.Events;
+
+public class TouchTests
+{
+    public AppController App => AppController.Current;
+
+    // the ScrollViewer took the finger from the chart, then the page scrolled and the chart did not pan.
+    [AppTestMethod]
+    public async Task Chart_should_keep_the_finger_only_when_the_zoom_or_the_pan_are_on()
+    {
+        var sut = new CartesianChart();
+        await App.NavigateToView(sut);
+        await sut.WaitUntilChartRenders();
+
+        Assert.False(KeepsTheFinger(sut, () => sut.ZoomMode = ZoomAndPanMode.None));
+        Assert.True(KeepsTheFinger(sut, () => sut.ZoomMode = ZoomAndPanMode.PanX));
+        Assert.True(KeepsTheFinger(sut, () => sut.ZoomMode = ZoomAndPanMode.ZoomX));
+    }
+
+    [AppTestMethod]
+    public async Task Map_should_keep_the_finger_only_when_the_zoom_or_the_pan_are_on()
+    {
+        var sut = new GeoMap();
+        await App.NavigateToView(sut);
+        await sut.WaitUntilChartRenders();
+
+        Assert.False(KeepsTheFinger(sut, () => sut.InteractionMode = MapInteractionMode.None));
+        Assert.True(KeepsTheFinger(sut, () => sut.InteractionMode = MapInteractionMode.Pan));
+        Assert.True(KeepsTheFinger(sut, () => sut.InteractionMode = MapInteractionMode.Zoom));
+    }
+
+    private static bool KeepsTheFinger(Interactive chart, Action setMode)
+    {
+        setMode();
+        var e = new PointerPressedEventArgs(
+            chart, new Avalonia.Input.Pointer(1, PointerType.Touch, true), chart, new(10, 10), 0,
+            new(RawInputModifiers.LeftMouseButton, PointerUpdateKind.LeftButtonPressed), KeyModifiers.None);
+        chart.RaiseEvent(e);
+
+        // PreventGestureRecognition() sets it, and Avalonia has no public way to read it.
+        return (bool)typeof(PointerEventArgs)
+            .GetProperty("IsGestureRecognitionSkipped", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .GetValue(e)!;
+    }
+}
+#endif

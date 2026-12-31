@@ -64,6 +64,9 @@ public partial class SourceGenMapChart : SourceGenDrawnView, IGeoMapView
 
     private void OnPointerPressed(object? sender, PointerPressedEventArgs e)
     {
+        // when the fingers move the map, a parent ScrollViewer must not scroll with them.
+        if (InteractionMode != MapInteractionMode.None) e.PreventGestureRecognition();
+
         var p = e.GetPosition(this);
         CoreChart?.InvokePointerDown(new LvcPoint((float)p.X, (float)p.Y), isSecondaryAction: false);
     }

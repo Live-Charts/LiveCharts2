@@ -60,7 +60,8 @@ public abstract partial class SourceGenMapChart : SourceGenDrawnView, IGeoMapVie
         builder.AddAttribute(4, "OnPointerOutCallback", EventCallback.Factory.Create<PointerEventArgs>(this, OnPointerOut));
         builder.AddAttribute(5, "OnWheelCallback", EventCallback.Factory.Create<WheelEventArgs>(this, OnWheel));
         builder.AddAttribute(6, "UsesWheel", (InteractionMode & MapInteractionMode.Zoom) != 0);
-        builder.AddComponentReferenceCapture(7, r => _motionCanvas = (MotionCanvas)r);
+        builder.AddAttribute(7, "UsesTouch", InteractionMode != MapInteractionMode.None);
+        builder.AddComponentReferenceCapture(8, r => _motionCanvas = (MotionCanvas)r);
         builder.CloseComponent();
     }
 
