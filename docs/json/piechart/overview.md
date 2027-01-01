@@ -24,6 +24,7 @@ all the series. By default the first slice starts at 3 o'clock and the next ones
 
 A series with more than one value draws one ring per value, see [nested pies](#nested-pies).
 
+{{~ if javascript ~}}
 When the values are in a list, let JavaScript build the series:
 
 ```js
@@ -34,6 +35,18 @@ const chart = await JsonChart.load(canvas, {
   series: values.map(value => ({ type: 'pie', name: `Slice ${value}`, values: [value] }))
 });
 ```
+{{~ else if python ~}}
+When the values are in a dictionary or a table, let Python build the series:
+
+```python
+sales = {"Mary": 10, "Ana": 6, "John": 4}
+
+JsonChart({
+    "chart": "pie",
+    "series": [{"type": "pie", "name": name, "values": [value]} for name, value in sales.items()]
+})
+```
+{{~ end ~}}
 
 ## Doughnut
 

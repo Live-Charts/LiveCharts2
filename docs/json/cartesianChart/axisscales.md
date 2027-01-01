@@ -11,7 +11,7 @@ axis properties see the [axes article]({{ website_url }}/docs/{{ platform }}/{{ 
 
 ## Date time axis
 
-A date is written as `"2026-01-31"` or `"2026-01-31T18:30:00"`, in JavaScript it can also be a `Date`. The `dateTimePoint`
+A date is written as `"2026-01-31"` or `"2026-01-31T18:30:00"`, {{ if javascript }}in JavaScript it can also be a `Date`{{ else }}and it can also be a `datetime`, or a date of numpy or pandas{{ end }}. The `dateTimePoint`
 model has a `dateTime` and a `value`; a `null` value leaves a gap. The `dateTimeAxis` writes the dates in the labels and in the
 tooltips.
 
@@ -19,11 +19,15 @@ tooltips.
 
 `dateFormatter` is the text of each label, with a
 [date format of .NET](https://learn.microsoft.com/en-us/dotnet/standard/base-types/custom-date-and-time-format-strings) such as
-`{value:MMM dd}` or `{value:yyyy-MM-dd HH:mm}`, or a function that receives a `Date`. The names of the months are in the
+`{value:MMM dd}` or `{value:yyyy-MM-dd HH:mm}`{{ if javascript }}, or a function that receives a `Date`{{ end }}. The names of the months are in the
 `culture` of the chart.
 
+{{~ if javascript ~}}
 A chart has no time zones: it shows the same date and hour that is written in the JSON, and of a `Date`, the ones the user
 sees.
+{{~ else if python ~}}
+A chart has no time zones: it shows the same date and hour that the value has, also when a `datetime` has a time zone.
+{{~ end ~}}
 
 ## The unit
 
@@ -121,7 +125,7 @@ types.
 
 The `fff` format shows only the milliseconds part of the duration; for longer spans use a
 [format](https://learn.microsoft.com/en-us/dotnet/standard/base-types/custom-timespan-format-strings) that includes the
-minutes and the seconds, such as `{value:mm\\:ss}`. The function of a `timeFormatter` receives milliseconds.
+minutes and the seconds, such as `{value:mm\\:ss}`.{{ if javascript }} The function of a `timeFormatter` receives milliseconds.{{ end }}
 
 ## Logarithmic axis
 
@@ -129,10 +133,11 @@ A `logarithmicAxis` does not transform the data. The data must be mapped to its 
 exponent back into a value for the labels and the tooltips: with base `10`, the value `3` on the axis is labeled
 `1,000.00`. The `logBase` of the axis and the base of the mapping must be the same.
 
-This sample maps each value to its base 10 logarithm with a function, and uses a `logarithmicAxis` with base 10 on the Y axis:
+This sample {{ if javascript }}maps each value to its base 10 logarithm with a function{{ else }}calculates the base 10 logarithm of each value{{ end }}, and uses a `logarithmicAxis` with base 10 on the Y axis:
 
 {{ render_sample "axes/logarithmic" }}
 
+{{~ if javascript ~}}
 `Math.log10` returns `-Infinity` for `0` and `NaN` for a negative value. Return `null` when your data can have them, then the
 point is a gap:
 
@@ -141,10 +146,20 @@ const functions = {
   logPoint: (value, index) => value > 0 ? { x: index, y: Math.log10(value) } : null
 };
 ```
+{{~ else if python ~}}
+`math.log10` is an error for `0` and for a negative value. Use `null` when your data can have them, then the point is a gap:
+
+```python
+values = [math.log10(value) if value > 0 else None for value in data]
+```
+
+With numpy, `np.log10(data)` works for the complete list, and what is not a number is a gap too.
+{{~ end ~}}
 
 ## Log labels and subseparators
 
 The separators fall on whole exponents, the powers of the base, and the labels have two decimals. To change the format, set
+{{~ if javascript ~}}
 your own `labeler` with a function, it receives the exponent:
 
 ```js
@@ -156,6 +171,16 @@ await JsonChart.load(canvas, {
   power: exponent => String(10 ** exponent)
 });
 ```
+{{~ else if python ~}}
+your own `labeler`, its value is the exponent:
+
+```python
+JsonChart({
+    "series": [{"type": "line", "values": [math.log10(value) for value in [1, 10, 100, 1000]]}],
+    "yAxes": [{"type": "logarithmicAxis", "logBase": 10, "labeler": "10^{value:N0}"}]
+})
+```
+{{~ end ~}}
 
 Subseparators are spaced on a logarithmic scale too, closer together as they approach the next power of the base.
 Set `subseparatorsCount` to the base minus one, `9` for base 10 as in the sample, so they fall on 2, 3, 4... 9 times

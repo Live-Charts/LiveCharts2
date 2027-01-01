@@ -36,8 +36,9 @@ In the sample, `Fixed Expenses` receives 320 + 420 + 180 + 950 = 1870.
 its `weight` is `0` or negative. The links must not form a cycle: it is an error when a node can be reached again by following
 the links from it.
 
-When your data uses other names, convert it with JavaScript:
+When your data uses other names, convert it with {{ if javascript }}JavaScript{{ else }}Python{{ end }}:
 
+{{~ if javascript ~}}
 ```js
 const transfers = [
   { from: 'Salary', to: 'Rent', amount: 950 },
@@ -58,6 +59,24 @@ const chart = await JsonChart.load(canvas, {
   ]
 });
 ```
+{{~ else if python ~}}
+```python
+transfers = [("Salary", "Rent", 950), ("Salary", "Savings", 300)]
+names = dict.fromkeys(name for source, target, _ in transfers for name in (source, target))
+
+JsonChart({
+    "chart": "sankey",
+    "series": [
+        {
+            "type": "sankey",
+            "values": [{"name": name} for name in names],
+            "links": [{"source": source, "target": target, "weight": weight} for source, target, weight in transfers],
+            "showDataLabels": True
+        }
+    ]
+})
+```
+{{~ end ~}}
 
 ## Layout
 
@@ -198,6 +217,7 @@ their source node at half its opacity. When the series has a `fill` of its own, 
 ```
 :::
 
+{{~ if javascript ~}}
 To choose each color with your own code, use a function. `nodeColorMapper` receives a node, with its `name`, and
 `linkColorMapper` receives a link, with its `source` node, its `target` node and its `weight`. Both return a color:
 
@@ -225,13 +245,21 @@ const chart = await JsonChart.load(canvas, {
 
 `nodeColorMapper` is used before `nodeColors`. Without a `linkColorMapper`, each ribbon takes the color of its source node, at
 half its opacity.
+{{~ else if python ~}}
+To choose the color of each node with your own code, build the list, it has the order of `values`:
+
+```python
+"nodeColors": ["#40af6e" if name == "Savings" else "#608ada" for name in names]
+```
+{{~ end ~}}
 
 ## Labels
 
 The node labels are hidden by default. Set `dataLabelsPaint` to show them, or set `showDataLabels` to `true` to use the label
 paint of the theme. `dataLabelsSize` sets the text size, `16` by default. The text is the `name` of the node;
-`dataLabelsFormatter` is not used. To write another text, set a function in `labelMapper`, it receives the node:
+`dataLabelsFormatter` is not used. {{ if javascript }}To write another text, set a function in `labelMapper`, it receives the node:{{ else }}To write another text, change the name.{{ end }}
 
+{{~ if javascript ~}}
 ```js
 const chart = await JsonChart.load(canvas, {
   chart: 'sankey',
@@ -246,6 +274,7 @@ const chart = await JsonChart.load(canvas, {
   ]
 }, { label: node => node.name.toUpperCase() });
 ```
+{{~ end ~}}
 
 `nodeLabelPosition` places the labels in the column layout:
 
@@ -300,6 +329,7 @@ and [animations]({{ website_url }}/docs/{{ platform }}/{{ version }}/Overview.An
 - Add one series to the chart. Every series is laid out in the whole chart area, so two series draw on top of each other.
 - The nodes and the links of a series are read together, so to change them, set a new series:
 
+{{~ if javascript ~}}
 ```js
 chart.view.series = [
   {
@@ -309,5 +339,16 @@ chart.view.series = [
   }
 ];
 ```
+{{~ else if python ~}}
+```python
+chart.view.series = [
+    {
+        "type": "sankey",
+        "values": [{"name": "Salary"}, {"name": "Rent"}],
+        "links": [{"source": "Salary", "target": "Rent", "weight": 1000}]
+    }
+]
+```
+{{~ end ~}}
 
 - `name` is the name of the series in the legend.

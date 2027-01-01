@@ -94,7 +94,7 @@ There are two ways to set the text of the labels:
   is a category: the first point is at `0`, the second at `1` and so on. Values outside the list get an empty label.
   While `labels` is set, the axis steps by whole names, as few as the names need: every name that fits is drawn, and
   when they do not fit, every 2nd, 3rd or 5th one.
-- `labeler` is the text of each value, with the `{value}` in braces, or a function that returns it.
+- `labeler` is the text of each value, with the `{value}` in braces{{ if javascript }}, or a function that returns it{{ end }}.
 
 When `labels` is set, `labeler` is ignored. This sample names the categories of the X axis with `labels`, formats the
 Y axis as currency with a `labeler`, and changes the font of the Y labels in its `labelsPaint`.
@@ -112,6 +112,7 @@ After the `:` there is a [format of .NET](https://learn.microsoft.com/en-us/dotn
 The commas and the points are the ones of the `culture` of the chart, by default the one of the browser. `C2` is an error, it
 does not say which currency: write the symbol, as above.
 
+{{~ if javascript ~}}
 When a text is not enough, use a function:
 
 ```js
@@ -122,6 +123,18 @@ await JsonChart.load(canvas, {
   millions: value => `${value / 1000000} M`
 });
 ```
+{{~ else if python ~}}
+When a format is not enough, change the values, or write the texts of a category axis yourself:
+
+```python
+sales = [1500000, 2300000]
+
+JsonChart({
+    "series": [{"type": "column", "values": [value / 1000000 for value in sales]}],
+    "yAxes": [{"labeler": "{value:N1} M"}]
+})
+```
+{{~ end ~}}
 
 ## Non-Latin labels
 
@@ -200,15 +213,23 @@ sample places them at 0, 10, 25, 50 and 100, and sets the limits of the axis to 
 
 They can change later, with the `id` of the axis:
 
+{{~ if javascript ~}}
 ```js
 const x = chart.get('x');
 x.minLimit = 5;
 x.maxLimit = 10;
 ```
+{{~ else if python ~}}
+```python
+x = chart.get("x")
+x.minLimit = 5
+x.maxLimit = 10
+```
+{{~ end ~}}
 
 Zooming and panning change both properties, see
 [zooming and panning]({{ website_url }}/docs/{{ platform }}/{{ version }}/CartesianChart.Zooming%20and%20panning),
-which also shows how to read them and how to clear the zoom.
+which also shows how to {{ if javascript }}read them and how to {{ end }}clear the zoom.
 
 ## Inverted axes
 
@@ -259,11 +280,21 @@ Shared axes keep two or more charts aligned: the range of each axis includes the
 panning and crosshairs in one chart are applied to the others. Give an `id` to one axis of each chart and share them with
 `SharedAxes.set`. The labels can have different widths in each chart, so set the same left `drawMargin` in both to align them.
 
+{{~ if javascript ~}}
 ```js
 import { JsonChart, SharedAxes } from 'livechartscore.js';
 
 SharedAxes.set(first.get('x1'), second.get('x2'));
 ```
+{{~ else if python ~}}
+```python
+from livechartscore import JsonChart, SharedAxes
+
+SharedAxes.set(first.get("x"), second.get("x"))
+```
+
+It works in notebooks. In Streamlit each chart is in a page of its own, so they can not share an axis.
+{{~ end ~}}
 
 {{ render_sample "axes/shared" }}
 

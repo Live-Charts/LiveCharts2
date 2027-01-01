@@ -6,8 +6,9 @@ Samples are pulled from the repository with render_sample, the code shown always
 # Custom drawing
 
 You can add your own shapes to a chart. There are two ways: visual elements add shapes, labels or layouts to the chart, and
-the chart places and animates them for you; visual states change how a single point is drawn, for example its fill, while
-the page runs.
+the chart places and animates them for you; visual states change how a single point is drawn, for example its fill{{ if javascript }}, while
+the page runs{{ else }}, when the
+pointer is over it{{ end }}.
 
 ## Visual elements
 
@@ -51,11 +52,19 @@ The width of the border is the `strokeThickness` of the shape. The place is the 
 With an `id`, the visual changes later, and it animates to the new value. `easing` and `animationSpeed` of the visual set its
 own animation, and `isVisible` shows or hides it:
 
+{{~ if javascript ~}}
 ```js
 const mark = chart.get('mark');
 mark.x = 1;
 mark.element.width = 100;
 ```
+{{~ else if python ~}}
+```python
+mark = chart.get("mark")
+mark.x = 1
+mark.element.width = 100
+```
+{{~ end ~}}
 
 ## Labels
 
@@ -154,6 +163,7 @@ A text is centered on its place, inside a layout set its `horizontalAlign` and `
 
 The `pointerDown` of a visual runs when the pointer goes down over it, inside the rectangle of its element:
 
+{{~ if javascript ~}}
 ```js
 await JsonChart.load(canvas, {
   series: [{ type: 'column', values: [2, 5, 4] }],
@@ -167,8 +177,25 @@ await JsonChart.load(canvas, {
   }
 });
 ```
+{{~ else if python ~}}
+```python
+def on_pressed(e):
+    e.visualElement.element.fill = "#00ff00"
 
-The chart also has `visualElementsPointerDown`, with every visual under the pointer, see the
+JsonChart(
+    {
+        "series": [{"type": "column", "values": [2, 5, 4]}],
+        "visualElements": [{
+            "type": "visual", "id": "square", "x": 100, "y": 50, "pointerDown": "@on_pressed",
+            "element": {"type": "rectangleGeometry", "width": 40, "height": 40, "fill": "#ff0000"}
+        }]
+    },
+    functions={"on_pressed": on_pressed},
+)
+```
+{{~ end ~}}
+
+{{ if python }}The visual needs an `id`, Python finds it by its name. {{ end }}The chart also has `visualElementsPointerDown`, with every visual under the pointer, see the
 [events article]({{ website_url }}/docs/{{ platform }}/{{ version }}/Overview.Events).
 
 ## Drawing order
@@ -193,6 +220,7 @@ By default a visual is drawn on top of the series. To draw it behind the series,
 Visuals on the same side of the series are drawn in `zIndex` order, so a visual with a higher `zIndex` covers one with a
 lower value.
 
+{{~ if javascript ~}}
 ## Per point states
 
 A visual state is a named set of property values for the shape of a point, or for its label. The `visualStates` of the series
@@ -200,9 +228,15 @@ define them; then `point.visual.setState('Danger')` applies one to a point and `
 values the shape had before. In this sample the columns and their labels turn red when the value is greater than `5`.
 
 {{ render_sample "general/conditionalDraw" }}
+{{~ else if python ~}}
+## Per point states
+
+A visual state is a named set of property values for the shape of a point, or for its label. The `visualStates` of the series
+define them.
+{{~ end ~}}
 
 The library applies the `Hover` state when the pointer enters a point and clears it when the pointer leaves. The theme
-defines it for every series; a `Hover` state you define replaces the one of the theme, as the sample does to draw a shadow:
+defines it for every series; a `Hover` state you define replaces the one of the theme{{ if javascript }}, as the sample does to draw a shadow{{ end }}:
 
 ::: live
 ```json
@@ -218,16 +252,20 @@ defines it for every series; a `Hover` state you define replaces the one of the 
 ```
 :::
 
+{{~ if javascript ~}}
 To change a point only once, when it is measured, see
 [customize each point]({{ website_url }}/docs/{{ platform }}/{{ version }}/CartesianChart.Line%20and%20step%20line%20series#customize-each-point).
+{{~ end ~}}
 
-## Draw on the canvas
+## {{ if javascript }}Draw on the canvas{{ else }}Change a visual on click{{ end }}
 
 This sample places a circle at the data coordinate `(5, 5)`, and animates its size when the chart is clicked.
 
 {{ render_sample "general/drawOnCanvas" }}
 
+{{~ if javascript ~}}
 The chart draws the canvas again in each frame, so anything that you draw in it yourself is erased. To draw with your own
 code, put another canvas over the one of the chart, and use `scaleDataToPixels` in the
 [updateStarted event]({{ website_url }}/docs/{{ platform }}/{{ version }}/Overview.Events#update-events) to know where each
 value is.
+{{~ end ~}}

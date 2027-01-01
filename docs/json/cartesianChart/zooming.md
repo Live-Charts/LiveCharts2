@@ -133,6 +133,7 @@ missing, the chart uses three times the smallest distance between two consecutiv
 Set `minLimit` and `maxLimit` back to `null` to clear the zoom and fit the data to the chart again. The axes need an `id` in
 the JSON:
 
+{{~ if javascript ~}}
 ```js
 for (const id of ['x', 'y']) {
   const axis = chart.get(id);
@@ -140,7 +141,16 @@ for (const id of ['x', 'y']) {
   axis.maxLimit = null;
 }
 ```
+{{~ else if python ~}}
+```python
+for id in ("x", "y"):
+    axis = chart.get(id)
+    axis.minLimit = None
+    axis.maxLimit = None
+```
+{{~ end ~}}
 
+{{~ if javascript ~}}
 ## Reading the visible range
 
 While the user zooms or pans, the chart sets the `minLimit` and `maxLimit` of the axes. `updateStarted` runs in each update,
@@ -159,6 +169,7 @@ await JsonChart.load(canvas, {
   }
 });
 ```
+{{~ end ~}}
 
 ## Paging
 
@@ -169,6 +180,7 @@ any page.
 
 {{ render_sample "axes/paging" }}
 
+{{~ if javascript ~}}
 ## Scrollable chart
 
 A second, smaller chart can work as a scroll bar. In this sample the main chart has `zoomMode` set to `x`. Below it, a second
@@ -184,7 +196,24 @@ The sync goes both ways:
   `maxLimit` of the main chart's X axis.
 
 {{ render_sample "general/scrollable" }}
+{{~ else if python ~}}
+## Scrollable chart
 
+A second, smaller chart can work as a scroll bar. Below the main chart, a second chart plots the same data with hidden axes and no
+tooltips, and a section marks the range visible in the main chart. Both charts set the same left and right `drawMargin`, so
+their plot areas line up.
+
+While the pointer is pressed on the small chart, each move converts the pointer position to data coordinates with
+`scalePixelsToData`, centers the section there keeping its width, and sets the same range as the `minLimit` and `maxLimit` of
+the main chart's X axis.
+
+{{ render_sample "general/scrollable" }}
+
+The limits that the user changes with the zoom stay in the page, Python does not read them. So here the main chart moves only with the
+small one.
+{{~ end ~}}
+
+{{~ if javascript ~}}
 ## Zoom and pan from code
 
 Buttons that zoom or pan only set the limits of the axis, the change is animated:
@@ -202,3 +231,5 @@ function zoom(factor) {
 zoomIn.onclick = () => zoom(0.8);
 zoomOut.onclick = () => zoom(1.25);
 ```
+{{~ end ~}}
+

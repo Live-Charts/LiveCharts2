@@ -18,7 +18,7 @@ case letter, so the API explorer lists all of them:
 
 ## Basic line
 
-A chart is a JSON object. Add an object to `series` with `"type": "line"` and the numbers to draw in `values`. Every
+A chart is a {{ if python }}dictionary{{ else }}JSON object{{ end }}. Add an object to `series` with `"type": "line"` and the numbers to draw in `values`. Every
 point is drawn with a geometry, a circle by default; `geometry` changes it, the second series in this sample uses a
 `star`.
 
@@ -164,6 +164,7 @@ as `cross`, `diamond` and `rectangle`), and two SVG paths in `geometrySvg`.
 
 {{ render_sample "lines/custom" }}
 
+{{~ if javascript ~}}
 ## Customize each point
 
 The `pointMeasured` event runs every time a point gets its size and position. The JSON has the name of the function,
@@ -172,6 +173,7 @@ the item of `values`, and `point.visual` is the shape. This sample stores a wind
 arrow to match it, `mapping` says which property of the item is drawn.
 
 {{ render_sample "lines/custompoints" }}
+{{~ end ~}}
 
 ## Gaps
 
@@ -191,8 +193,8 @@ gaps and data labels in this article work the same way on it.
 ## Data labels
 
 Data labels draw a label next to every point. `dataLabelsFormatter` is the text: `{value:N2}` is the value
-with 2 decimals, in the culture of the browser, and the rest is written as it is. It can also be a function, `"@name"`, that receives the point and returns
-the text. All the positions are in the
+with 2 decimals, in the culture of the browser, and the rest is written as it is. {{ if javascript }}It can also be a function, `"@name"`, that receives the point and returns
+the text. {{ end }} All the positions are in the
 [API explorer]({{ website_url }}/api/{{ version }}/LiveChartsCore.Measure.DataLabelsPosition).
 
 ::: live
@@ -243,6 +245,7 @@ the text. All the positions are in the
 
 - Give the series an `id` to change it later, the chart animates every added, removed or replaced value:
 
+{{~ if javascript ~}}
 ```js
 const chart = await JsonChart.load(canvas, {
   series: [{ type: 'line', id: 'sales', values: [2, 5, 4] }]
@@ -256,5 +259,20 @@ sales.stroke = '#ff0000';
 
 - An item of `values` can be a number, `[x, y]`, or your own object with a `mapping`, as in
   [customize each point](#customize-each-point).
+{{~ else if python ~}}
+```python
+chart = JsonChart({
+    "series": [{"type": "line", "id": "sales", "values": [2, 5, 4]}]
+})
+
+sales = chart.get("sales")
+sales.values.add(7)         # also insert(index, item), removeAt(index) and clear()
+sales.values[0] = 3
+sales.stroke = "#ff0000"
+```
+
+- An item of `values` can be a number, `[x, y]`, or a row of a table with a `mapping`, see
+  [your data]({{ website_url }}/docs/{{ platform }}/{{ version }}/Overview.Installation#your-data).
+{{~ end ~}}
 - `name` is shown in tooltips and legends. When it is not set, the tooltip shows the values without a series name.
 - `zIndex` sets which series draws on top, and `isVisible` shows or hides the series.

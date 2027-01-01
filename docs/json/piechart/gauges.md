@@ -67,9 +67,15 @@ each arc, and hides the background by setting its `fill` to `null`.
 
 Give the series an `id`, then set its `gaugeValue`, and the gauge animates to the new value.
 
+{{~ if javascript ~}}
 ```js
 chart.get('speed').gaugeValue = 65;
 ```
+{{~ else if python ~}}
+```python
+chart.get("speed").gaugeValue = 65
+```
+{{~ end ~}}
 
 {{ render_sample "pies/gauge5" }}
 
@@ -98,9 +104,15 @@ The theme rounds gauge slices with a `cornerRadius` of `8`; this sample sets it 
 
 To move the needle, set its value:
 
+{{~ if javascript ~}}
 ```js
 chart.get('needle').value = 80;
 ```
+{{~ else if python ~}}
+```python
+chart.get("needle").value = 80
+```
+{{~ end ~}}
 
 This gauge changes the color of each part, and formats the labels:
 
