@@ -1,4 +1,4 @@
-// Writes the frames of the charts with the .wasm, SameFramesTests.cs does the same with .NET:
+// Writes the frames of the charts with the .wasm, NetFrames.cs does the same with .NET:
 //
 //   node frames.mjs <folder of the .wasm> <folder of the charts>
 import { readFile, readdir } from 'node:fs/promises';
@@ -24,7 +24,7 @@ const page = {
   call: () => null,
   callMapping: () => null,
   callEasing: (number, progress) => progress,
-  // the same as TestTexts, in SameFramesTests.cs
+  // the same as TestTexts, in NetFrames.cs
   getDefaultFamily: () => 'Test',
   hasFamily: () => true,
   getMetrics: () => [1900, 500, 60, 1450],

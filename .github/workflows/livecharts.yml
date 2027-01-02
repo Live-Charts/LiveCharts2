@@ -244,6 +244,40 @@ jobs:
           retention-days: 30
           path: "**/*.trx"
 
+  # LiveCharts as a native library, the charts that it draws are the same as the ones of .NET
+  test-native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, ubuntu-24.04, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.0.1
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5.0.1
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+
+      - name: Build the library
+        working-directory: src/LiveChartsCore.Native
+        run: dotnet publish -c Release -o out
+
+      - name: Run tests
+        run: dotnet run --project tests/NativeTests/NativeTests.csproj -c Debug --report-trx
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v6.0.0
+        with:
+          name: test-results-native-${{ matrix.os }}--attempt-${{ github.run_attempt }}
+          retention-days: 30
+          path: "**/*.trx"
+
   report-code-coverage:
     runs-on: ubuntu-24.04
     if: ${{ needs.test-core.result == 'success' && needs.test-snapshot.result == 'success' }}

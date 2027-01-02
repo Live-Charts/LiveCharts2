@@ -23,9 +23,6 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text.Json;
-using LiveChartsCore.DrawCommands;
-using LiveChartsCore.DrawCommands.Drawing;
-using LiveChartsCore.Json;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace JavaScriptTests;
@@ -43,12 +40,12 @@ public class SameFramesTests
     [ClassInitialize]
     public static async Task Draw(TestContext context)
     {
-        LiveChartsDrawCommands.Configure(config => config.UseDefaults(new TestTexts()));
+        NetFrames.Configure();
 
         s_wasm = await DrawWithWasm();
 
         var charts = Charts.Select(x => (string)x[0]).ToArray();
-        var frames = await Task.WhenAll(charts.Select(DrawWithNet));
+        var frames = await Task.WhenAll(charts.Select(x => NetFrames.Draw(Path.Combine(s_folder, $"{x}.json"))));
         s_net = charts.Zip(frames).ToDictionary(x => x.First, x => x.Second);
     }
 
@@ -96,47 +93,5 @@ public class SameFramesTests
 
         Assert.AreEqual(0, node.ExitCode, "frames.mjs failed");
         return JsonDocument.Parse(json).RootElement;
-    }
-
-    // the same steps of frames.mjs
-    private static async Task<float[][]> DrawWithNet(string chart)
-    {
-        var view = JsonChart.Load(await File.ReadAllTextAsync(Path.Combine(s_folder, $"{chart}.json"))).View;
-
-        view.Load();
-        view.Resize(600, 400);
-        var loaded = await GetLastFrame();
-
-        view.PointerMove(200, 200);
-        var hovered = await GetLastFrame();
-
-        view.Unload();
-        return [loaded, hovered];
-
-        async Task<float[]> GetLastFrame()
-        {
-            var writer = new CommandsWriter();
-            float[] last = [];
-
-            for (var quiet = 0; quiet < 25; quiet++)
-            {
-                if (view.DrawFrame(writer)) (last, quiet) = (writer.Frame.ToArray(), 0);
-                await Task.Delay(20);
-            }
-
-            return last;
-        }
-    }
-
-    private sealed class TestTexts : ITextMeasurer
-    {
-        public string DefaultFamily => "Test";
-
-        public bool HasFamily(string family) => true;
-
-        public FontMetrics GetMetrics(string family, int weight, int slant) => new(1900, 500, 60, 1450);
-
-        public int[] GetAdvances(string family, int weight, int slant, string text) =>
-            [.. text.EnumerateRunes().Select(x => 200 + x.Value % 7 * 20 + (weight > 400 ? 15 : 0))];
     }
 }
