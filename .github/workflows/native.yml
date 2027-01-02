@@ -1,10 +1,16 @@
-# Compiles LiveCharts as a native library for each system, see src/LiveChartsCore.Native. Run it from the Actions tab to put the files
-# in a release, "native-<version>", where the packages of other languages take them. In a PR it only compiles them.
+# Compiles LiveCharts as a native library for each system, see src/LiveChartsCore.Native, and puts the files in a release,
+# "native-<version>", where the packages of other languages take them:
+# - the tag of a version, 2.3.0, also publishes the NuGet packages, see publish.yml
+# - run it from the Actions tab for a preview, it has no NuGet packages
+# In a PR it only compiles them.
 name: Native
 permissions:
   contents: read
 
 on:
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+*'
   workflow_dispatch:
     inputs:
       version:
@@ -122,12 +128,13 @@ jobs:
 
       # a tag of this workflow does not start publish.yml, and publish.yml ignores the native tags
       - name: Create the release
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ inputs.version }}
+          VERSION: ${{ inputs.version || github.ref_name }}
         run: |
-          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[a-z]+\.[0-9]+)?$ ]] || { echo "$VERSION is not a version"; exit 1; }
-          gh release create "native-$VERSION" release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false \
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || { echo "$VERSION is not a version"; exit 1; }
+          if [[ "$VERSION" == *-* ]]; then preview=true; else preview=false; fi
+          gh release create "native-$VERSION" release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease=$preview --latest=false \
             --title "Native libraries $VERSION" \
             --notes "LiveCharts as a native library, the packages of other languages use these files. For .NET use the NuGet packages."

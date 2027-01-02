@@ -29,8 +29,8 @@ Add `-p:Rid=ios-arm64` for another system:
 | iOS | `ios-arm64`, and `iossimulator-arm64`, `iossimulator-x64` for the simulator | a Mac |
 | Android | `linux-bionic-arm64`, `linux-bionic-arm`, `linux-bionic-x64` | Linux or a Mac, with the `clang` of the Android NDK first in the `PATH` |
 
-GitHub compiles all of them, [native.yml](../../.github/workflows/native.yml). Run it from the Actions tab with a version and the files are
-in a release, `native-<version>`, with their hashes.
+GitHub compiles all of them, [native.yml](../../.github/workflows/native.yml), and puts them in a release, `native-<version>`, with their
+hashes: when the tag of a version is pushed, as the NuGet packages, or from the Actions tab for a preview.
 
 ## Use
 
