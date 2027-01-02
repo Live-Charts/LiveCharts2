@@ -186,6 +186,36 @@ an arrow geometry to match it.
 
 {{ render_sample "lines/custompoints" }}
 
+## Color each segment
+
+The line is drawn by segments, one per point: the segment of a point is the line that goes from the previous point
+to it. In the `PointMeasured` event, `point.Context.Segment` is that segment, and a paint in its `Stroke` draws it
+instead of the `Stroke` of the series; `null` draws it with the series' `Stroke` again. This colors the line by the
+values it joins, here green where it goes up and red where it goes down:
+
+```csharp
+var values = new double[] { 2, 5, 4, 7, 3, 3, 6, 1 };
+var up = new SolidColorPaint(SKColors.ForestGreen) { StrokeThickness = 4 };
+var down = new SolidColorPaint(SKColors.Crimson) { StrokeThickness = 4 };
+
+var series = new LineSeries<double> { Values = values, Fill = null };
+
+series.PointMeasured += point =>
+{
+    var i = point.Index;
+    if (i == 0 || point.Context.Segment is not { } segment) return;
+
+    segment.Stroke = values[i] > values[i - 1] // mark
+        ? up // mark
+        : values[i] < values[i - 1] ? down : null; // mark
+};
+```
+
+Share a few paints between the segments rather than creating one per point: the series does not dispose them.
+The paint draws the stroke only, `Fill` is not affected. The step line and polar line series have segments too; in a
+step line, the segment of a point is the horizontal and the vertical line that lead to it. `Segment` is `null` in the
+series that do not draw a line.
+
 ## Gaps
 
 A `null` value creates a gap in the line, both a `null` number (`double?`, `int?`) and a `null` item in the

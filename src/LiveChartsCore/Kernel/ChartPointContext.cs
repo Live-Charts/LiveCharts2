@@ -22,6 +22,7 @@
 
 using LiveChartsCore.Defaults;
 using LiveChartsCore.Drawing;
+using LiveChartsCore.Drawing.Segments;
 using LiveChartsCore.Kernel.Drawing;
 using LiveChartsCore.Kernel.Sketches;
 
@@ -149,6 +150,19 @@ public class ChartPointContext
     /// Gets the additional visuals, some series might have more than one visual, here you can find the rest of them.
     /// </summary>
     public object? AdditionalVisuals { get; internal set; }
+
+    /// <summary>
+    /// Gets the segment of the line that ends at this point, in the series that draw a line through their
+    /// points (line, step line and polar line series); <c>null</c> in any other series. Use its
+    /// <see cref="Segment.Stroke"/> to draw the line between the previous point and this one with
+    /// another paint.
+    /// </summary>
+    public Segment? Segment => AdditionalVisuals switch
+    {
+        CubicSegmentVisualPoint cubic => cubic.Segment,
+        SegmentVisualPoint step => step.Segment,
+        _ => null
+    };
 
     /// <summary>
     /// Gets the label.
