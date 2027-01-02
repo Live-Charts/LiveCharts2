@@ -72,7 +72,7 @@ public class LibraryTests
         var header = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "native", "livecharts.h"));
         var names = Regex.Matches(header, @"^[\w* ]*?\b(lvc_\w+)\(", RegexOptions.Multiline).Select(x => x.Groups[1].Value).ToArray();
 
-        Assert.HasCount(25, names);
+        Assert.HasCount(26, names);
         foreach (var name in names) Assert.IsTrue(NativeLibrary.TryGetExport(App.Library, name, out _), name);
     }
 
@@ -167,6 +167,32 @@ public class LibraryTests
         CollectionAssert.AreEqual(new[] { "4 8" }, clicked);
         CollectionAssert.AreNotEqual(before, after, "the column has another color");
 
+        App.Run(() => { App.Unload(chart); return true; });
+    }
+
+    [TestMethod]
+    public void AnAppThatStopsIsNotCalled()
+    {
+        const string json = """{ "series": [{ "type": "column", "id": "sales", "values": [1, 2, 3] }] }""";
+
+        for (var i = 0; i < 10; i++)
+        {
+            // the timers of the charts are waiting when the app stops
+            var charts = Enumerable.Range(0, 10).Select(_ => Show(json)).ToArray();
+            Thread.Sleep(i * 5);
+            App.Stop();
+            Thread.Sleep(150);
+            App.Restart();
+
+            // the charts of before are not there
+            App.Run(() => { App.Errors.Clear(); return App.GetObject(charts[0], "sales"); });
+            Assert.HasCount(1, App.Errors);
+        }
+
+        Assert.AreEqual(0, App.LostCalls);
+
+        var chart = Show(json);
+        Assert.IsGreaterThan(20, App.GetLastFrame(chart).Length);
         App.Run(() => { App.Unload(chart); return true; });
     }
 

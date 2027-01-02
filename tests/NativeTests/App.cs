@@ -34,6 +34,7 @@ internal static unsafe class App
     private static readonly string s_folder = Path.Combine(AppContext.BaseDirectory, "native");
     private static readonly BlockingCollection<Action> s_work = [];
     private static int s_thread;
+    private static volatile bool s_isStopped;
 
     public static nint Library { get; } = Open();
 
@@ -45,6 +46,9 @@ internal static unsafe class App
 
     /// <summary>The calls that did not come in the thread of the app.</summary>
     public static int WrongThreads { get; private set; }
+
+    /// <summary>The calls that came while the app was stopped, its functions could not exist.</summary>
+    public static int LostCalls { get; private set; }
 
     /// <summary>The times that the library asked for a frame.</summary>
     public static int Requests { get; private set; }
@@ -74,6 +78,16 @@ internal static unsafe class App
 
         return last;
     }
+
+    /// <summary>The code of the app goes away, it does not come in the thread of the app.</summary>
+    public static void Stop()
+    {
+        ((delegate* unmanaged<void>)Get("lvc_stop"))();
+        s_isStopped = true;
+    }
+
+    /// <summary>The app starts again in the same process.</summary>
+    public static void Restart() => Run(() => { Start(Library); return true; });
 
     public static int Load(string json)
     {
@@ -166,26 +180,32 @@ internal static unsafe class App
         {
             s_thread = Environment.CurrentManagedThreadId;
 
-            // the order is the one of lvc_host
-            var host = stackalloc nint[11];
-            host[0] = (nint)(delegate* unmanaged[Cdecl]<void>)&Wake;
-            host[1] = (nint)(delegate* unmanaged[Cdecl]<int, void>)&RequestFrame;
-            host[2] = (nint)(delegate* unmanaged[Cdecl]<char*, int, void>)&SetError;
-            host[3] = (nint)(delegate* unmanaged[Cdecl]<void>)&GetDefaultFamily;
-            host[4] = (nint)(delegate* unmanaged[Cdecl]<char*, int, int>)&HasFamily;
-            host[5] = (nint)(delegate* unmanaged[Cdecl]<char*, int, int, int, double*, void>)&GetMetrics;
-            host[6] = (nint)(delegate* unmanaged[Cdecl]<char*, int, int, int, char*, int, int*, int>)&GetAdvances;
-            host[7] = (nint)(delegate* unmanaged[Cdecl]<int, char*, int, int>)&FindFunction;
-            host[8] = (nint)(delegate* unmanaged[Cdecl]<int, int, double*, int, int*, int, void>)&Call;
-            host[9] = (nint)(delegate* unmanaged[Cdecl]<int, char*, int, int, double*, int>)&CallMapping;
-            host[10] = (nint)(delegate* unmanaged[Cdecl]<int, double, double>)&CallEasing;
-            ((delegate* unmanaged<nint*, void>)NativeLibrary.GetExport(library, "lvc_init"))(host);
+            Start(library);
 
             foreach (var action in s_work.GetConsumingEnumerable()) action();
         })
         { IsBackground = true }.Start();
 
         return library;
+    }
+
+    private static void Start(nint library)
+    {
+        // the order is the one of lvc_host
+        var host = stackalloc nint[11];
+        host[0] = (nint)(delegate* unmanaged[Cdecl]<void>)&Wake;
+        host[1] = (nint)(delegate* unmanaged[Cdecl]<int, void>)&RequestFrame;
+        host[2] = (nint)(delegate* unmanaged[Cdecl]<char*, int, void>)&SetError;
+        host[3] = (nint)(delegate* unmanaged[Cdecl]<void>)&GetDefaultFamily;
+        host[4] = (nint)(delegate* unmanaged[Cdecl]<char*, int, int>)&HasFamily;
+        host[5] = (nint)(delegate* unmanaged[Cdecl]<char*, int, int, int, double*, void>)&GetMetrics;
+        host[6] = (nint)(delegate* unmanaged[Cdecl]<char*, int, int, int, char*, int, int*, int>)&GetAdvances;
+        host[7] = (nint)(delegate* unmanaged[Cdecl]<int, char*, int, int>)&FindFunction;
+        host[8] = (nint)(delegate* unmanaged[Cdecl]<int, int, double*, int, int*, int, void>)&Call;
+        host[9] = (nint)(delegate* unmanaged[Cdecl]<int, char*, int, int, double*, int>)&CallMapping;
+        host[10] = (nint)(delegate* unmanaged[Cdecl]<int, double, double>)&CallEasing;
+        ((delegate* unmanaged<nint*, void>)NativeLibrary.GetExport(library, "lvc_init"))(host);
+        s_isStopped = false;
     }
 
     private static void SetText(string text)
@@ -201,7 +221,11 @@ internal static unsafe class App
     // what the library asks to the app, the texts have the same size as the ones of NetFrames.cs
 
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-    private static void Wake() => s_work.Add(() => ((delegate* unmanaged<void>)Get("lvc_run_pending"))());
+    private static void Wake()
+    {
+        if (s_isStopped) LostCalls++;
+        else s_work.Add(() => ((delegate* unmanaged<void>)Get("lvc_run_pending"))());
+    }
 
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
     private static void RequestFrame(int chart)
