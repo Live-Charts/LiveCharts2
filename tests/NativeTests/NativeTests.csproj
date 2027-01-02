@@ -1,0 +1,25 @@
+<Project Sdk="MSTest.Sdk/4.0.2">
+
+  <!--
+  Uses the native library as an app of another language does, the charts must be the same as the ones of .NET. It needs the
+  library, see src/LiveChartsCore.Native.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/LiveChartsCore.Json/LiveChartsCore.Json.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="../JavaScriptTests/NetFrames.cs" Link="NetFrames.cs" />
+    <Content Include="../JavaScriptTests/Charts/*.json" LinkBase="Charts" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../src/LiveChartsCore.Native/out/LiveCharts.*" LinkBase="native" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../src/LiveChartsCore.Native/livecharts.h" LinkBase="native" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
