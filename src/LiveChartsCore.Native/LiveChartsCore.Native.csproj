@@ -43,6 +43,11 @@
     <LinkerArg Include="-Wl,-soname,LiveCharts.so" />
   </ItemGroup>
 
+  <!-- in the systems of Apple the build of an app writes the name again, with the place of the library in the app: this is the space for it -->
+  <ItemGroup Condition="$(RuntimeIdentifier.StartsWith('osx')) Or $(RuntimeIdentifier.StartsWith('ios'))">
+    <LinkerArg Include="-Wl,-headerpad_max_install_names" />
+  </ItemGroup>
+
   <!-- what the functions do, the same for all the languages -->
   <ItemGroup>
     <Compile Include="../_Shared.Exports/*.cs" LinkBase="Shared" />
