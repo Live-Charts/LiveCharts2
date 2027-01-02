@@ -1,0 +1,140 @@
+# Compiles LiveCharts as a native library for each system, see src/LiveChartsCore.Native, and puts the files in a release,
+# "native-<version>", where the packages of other languages take them:
+# - the tag of a version, 2.3.0, also publishes the NuGet packages, see publish.yml
+# - run it from the Actions tab for a preview, it has no NuGet packages
+# In a PR it only compiles them.
+name: Native
+permissions:
+  contents: read
+
+on:
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'The version, 2.3.0-preview.1'
+        required: true
+        type: string
+  pull_request:
+    paths:
+      - 'src/LiveChartsCore.Native/**'
+      - 'src/_Shared.Exports/**'
+      - '.github/workflows/native.yml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { rid: win-x64, os: windows-2025, test: true }
+          - { rid: win-arm64, os: windows-2025 }
+          # an app runs in the Linux of the compiler, or in a newer one, so this is the oldest image
+          - { rid: linux-x64, os: ubuntu-22.04, test: true }
+          - { rid: linux-arm64, os: ubuntu-22.04-arm, test: true }
+          - { rid: osx-arm64, os: macos-26, test: true }
+          - { rid: osx-x64, os: macos-26 }
+          - { rid: ios-arm64, os: macos-26 }
+          - { rid: iossimulator-arm64, os: macos-26 }
+          - { rid: iossimulator-x64, os: macos-26 }
+          # Android
+          - { rid: linux-bionic-arm64, os: ubuntu-24.04 }
+          - { rid: linux-bionic-arm, os: ubuntu-24.04 }
+          - { rid: linux-bionic-x64, os: ubuntu-24.04 }
+    name: ${{ matrix.rid }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.0.1
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5.0.1
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+
+      - name: Use the compiler of Android
+        if: startsWith(matrix.rid, 'linux-bionic')
+        run: echo "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin" >> "$GITHUB_PATH"
+
+      - name: Build the library
+        working-directory: src/LiveChartsCore.Native
+        run: dotnet publish -c Release -p:Rid=${{ matrix.rid }} -o out
+
+      - name: Run tests
+        if: matrix.test
+        run: dotnet run --project tests/NativeTests/NativeTests.csproj -c Debug
+
+      # the library has parts of .NET, its licenses go with it
+      - name: Collect the files
+        run: |
+          mkdir files
+          cp src/LiveChartsCore.Native/out/LiveCharts.{dll,so,dylib} files/ 2>/dev/null || true
+          test "$(ls files | wc -l)" -eq 1
+          cp LICENSE files/LICENSE.txt
+          cp src/LiveChartsCore.Native/LICENSE-DOTNET.txt files/
+          cp "$HOME"/.nuget/packages/microsoft.dotnet.ilcompiler/10.*/THIRD-PARTY-NOTICES.TXT files/THIRD-PARTY-NOTICES.txt
+          ls -l files
+
+      - name: Upload the files
+        uses: actions/upload-artifact@v6.0.0
+        with:
+          name: LiveCharts-${{ matrix.rid }}
+          path: files
+
+  # the files of a release, and in a PR only the files of the run
+  release:
+    runs-on: ubuntu-24.04
+    needs: [build]
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.0.1
+
+      - name: Download the files
+        uses: actions/download-artifact@v7.0.0
+        with:
+          path: libraries
+          pattern: LiveCharts-*
+
+      - name: Zip the files
+        run: |
+          mkdir release
+          cp src/LiveChartsCore.Native/livecharts.h release/
+          for folder in libraries/*/; do (cd "$folder" && zip -qX "$GITHUB_WORKSPACE/release/$(basename "$folder").zip" *); done
+          cd release
+          sha256sum * > SHA256SUMS.txt
+          ls -l && cat SHA256SUMS.txt
+
+      - name: Upload the zips
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v6.0.0
+        with:
+          name: release-files
+          path: release
+
+      # a tag of this workflow does not start publish.yml, and publish.yml ignores the native tags
+      - name: Create the release
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version || github.ref_name }}
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || { echo "$VERSION is not a version"; exit 1; }
+          if [[ "$VERSION" == *-* ]]; then preview=true; else preview=false; fi
+          gh release create "native-$VERSION" release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease=$preview --latest=false \
+            --title "Native libraries $VERSION" \
+            --notes "LiveCharts as a native library, the packages of other languages use these files. For .NET use the NuGet packages."
