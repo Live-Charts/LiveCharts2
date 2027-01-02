@@ -50,9 +50,9 @@ public class StringToDoubleArrayTypeConverter : TypeConverter
     public override object? ConvertFrom(ITypeDescriptorContext? context, CultureInfo? culture, object value) =>
         value is not string str
             ? base.ConvertFrom(context, culture, value)
-            : Parse(str);
+            : Parse(str, culture);
 
-    private static object Parse(string hexString)
+    private static object Parse(string hexString, CultureInfo? culture)
     {
         var items = hexString.Split([','], StringSplitOptions.RemoveEmptyEntries);
         var colors = new double[items.Length];
@@ -60,7 +60,7 @@ public class StringToDoubleArrayTypeConverter : TypeConverter
         for (var i = 0; i < items.Length; i++)
         {
             var item = items[i].Trim();
-            colors[i] = double.TryParse(item, out var number)
+            colors[i] = double.TryParse(item, NumberStyles.Float | NumberStyles.AllowThousands, culture, out var number)
                 ? number
                 : 0d;
         }
