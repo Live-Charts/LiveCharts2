@@ -19,6 +19,19 @@ dotnet publish -c Release -o out
 
 It needs the C compiler of the system: Xcode, clang, or the C++ tools of Visual Studio. Each system compiles its own library.
 
+`-r` is for another system:
+
+| | `-r` | Compile it in |
+|---|---|---|
+| Windows | `win-x64`, `win-arm64` | Windows |
+| Linux | `linux-x64`, `linux-arm64` | Linux, with that processor |
+| Mac | `osx-arm64`, `osx-x64` | a Mac |
+| iOS | `ios-arm64`, and `iossimulator-arm64`, `iossimulator-x64` for the simulator | a Mac |
+| Android | `linux-bionic-arm64`, `linux-bionic-arm`, `linux-bionic-x64` | Linux or a Mac, with the `clang` of the Android NDK first in the `PATH` |
+
+GitHub compiles all of them, [native.yml](../../.github/workflows/native.yml). Run it from the Actions tab with a version and the files are
+in a release, `native-<version>`, with their hashes.
+
 ## Use
 
 [livecharts.h](livecharts.h) has all the functions. An app does this:

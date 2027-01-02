@@ -27,6 +27,20 @@
     <InvariantGlobalization>true</InvariantGlobalization>
   </PropertyGroup>
 
+  <!-- iOS and Android (linux-bionic): .NET has them, but only the workloads of MAUI ask for them. Android needs the clang of the NDK in the PATH -->
+  <PropertyGroup Condition="$(RuntimeIdentifier.StartsWith('ios')) Or $(RuntimeIdentifier.StartsWith('linux-bionic'))">
+    <PublishAotUsingRuntimePack>true</PublishAotUsingRuntimePack>
+  </PropertyGroup>
+  <PropertyGroup Condition="$(RuntimeIdentifier.StartsWith('linux-bionic'))">
+    <DisableUnsupportedError>true</DisableUnsupportedError>
+    <ObjCopyName>llvm-objcopy</ObjCopyName>
+  </PropertyGroup>
+
+  <!-- its name, without it an app looks for the library in the folder where the app was compiled -->
+  <ItemGroup Condition="$(RuntimeIdentifier.StartsWith('linux'))">
+    <LinkerArg Include="-Wl,-soname,LiveCharts.so" />
+  </ItemGroup>
+
   <!-- what the functions do, the same for all the languages -->
   <ItemGroup>
     <Compile Include="../_Shared.Exports/*.cs" LinkBase="Shared" />
