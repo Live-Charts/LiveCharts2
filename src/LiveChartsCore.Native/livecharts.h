@@ -57,8 +57,12 @@ typedef struct lvc_host {
     double (*call_easing)(int32_t function, double progress);
 } lvc_host;
 
-// the first call
+// the first call. An app that starts again in the same process calls it again, the charts of before are unloaded
 void lvc_init(const lvc_host* host);
+
+// call it before the functions of "lvc_host" stop to exist, for example when the code of the app is reloaded: the timers do not call
+// "wake" after this returns. It can be called from any thread. Nothing else can be called until the next lvc_init
+void lvc_stop(void);
 
 // runs what needs the thread of the app, after "wake"
 void lvc_run_pending(void);

@@ -32,10 +32,30 @@ namespace LiveChartsCore.Native;
 internal static class AppThread
 {
     private static readonly ConcurrentQueue<Action> s_pending = [];
+    private static readonly object s_sync = new();
+    private static bool s_isRunning;
     private static int s_id;
 
-    /// <summary>The current thread is the one of the app.</summary>
-    public static void SetCurrent() => s_id = Environment.CurrentManagedThreadId;
+    /// <summary>The app starts, the current thread is the one that it uses.</summary>
+    public static void Start()
+    {
+        lock (s_sync)
+        {
+            s_id = Environment.CurrentManagedThreadId;
+            s_isRunning = true;
+        }
+    }
+
+    /// <summary>The functions of the app will not exist, when this returns no thread is using them. It is called from any thread.</summary>
+    public static void Stop()
+    {
+        lock (s_sync)
+        {
+            s_id = 0;
+            s_isRunning = false;
+            s_pending.Clear();
+        }
+    }
 
     /// <summary>Runs an action in the thread of the app, now when it is the current one.</summary>
     public static void Run(Action action)
@@ -46,8 +66,13 @@ internal static class AppThread
             return;
         }
 
-        s_pending.Enqueue(action);
-        Host.Wake();
+        lock (s_sync)
+        {
+            if (!s_isRunning) return;
+
+            s_pending.Enqueue(action);
+            Host.Wake();
+        }
     }
 
     /// <summary>Runs what is waiting. What an action adds waits for the next call, so the app always continues.</summary>

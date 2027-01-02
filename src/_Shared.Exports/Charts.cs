@@ -76,6 +76,12 @@ internal static partial class Charts
         if (s_charts.Remove(chart, out var removed)) removed.View.Unload();
     }
 
+    /// <summary>The app starts again.</summary>
+    public static void UnloadAll()
+    {
+        foreach (var chart in new List<int>(s_charts.Keys)) Unload(chart);
+    }
+
     /// <summary>Gets the number of an object of the chart, by its id.</summary>
     /// <param name="chart">The chart.</param>
     /// <param name="id">The id in the JSON, null for the chart.</param>
