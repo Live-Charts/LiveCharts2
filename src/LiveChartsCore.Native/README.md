@@ -19,9 +19,9 @@ dotnet publish -c Release -o out
 
 It needs the C compiler of the system: Xcode, clang, or the C++ tools of Visual Studio. Each system compiles its own library.
 
-`-r` is for another system:
+Add `-p:Rid=ios-arm64` for another system:
 
-| | `-r` | Compile it in |
+| | `Rid` | Compile it in |
 |---|---|---|
 | Windows | `win-x64`, `win-arm64` | Windows |
 | Linux | `linux-x64`, `linux-arm64` | Linux, with that processor |

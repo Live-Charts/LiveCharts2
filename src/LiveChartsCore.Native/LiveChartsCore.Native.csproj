@@ -21,7 +21,9 @@
   <PropertyGroup>
     <PublishAot>true</PublishAot>
     <NativeLib>Shared</NativeLib>
-    <!-- the system that compiles, -r is for another one -->
+    <!-- the system: -p:Rid=ios-arm64, or the one that compiles. Use it in place of -r, which is also for the other projects, and .NET does
+         not have all the packages that they ask for then -->
+    <RuntimeIdentifier Condition="'$(Rid)' != ''">$(Rid)</RuntimeIdentifier>
     <UseCurrentRuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">true</UseCurrentRuntimeIdentifier>
     <!-- the app gives the culture in the JSON, so the library does not need the ICU of the system -->
     <InvariantGlobalization>true</InvariantGlobalization>

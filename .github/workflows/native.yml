@@ -65,7 +65,7 @@ jobs:
 
       - name: Build the library
         working-directory: src/LiveChartsCore.Native
-        run: dotnet publish -c Release -r ${{ matrix.rid }} -o out
+        run: dotnet publish -c Release -p:Rid=${{ matrix.rid }} -o out
 
       - name: Run tests
         if: matrix.test
