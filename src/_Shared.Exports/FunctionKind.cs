@@ -20,10 +20,10 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-namespace LiveChartsCore.JavaScript;
+namespace LiveChartsCore.Exports;
 
 /// <summary>
-/// What a function of the page receives, functions.js has the same numbers.
+/// What a function of the app receives, the code of each language has the same numbers, functions.js for example.
 /// </summary>
 internal enum FunctionKind
 {

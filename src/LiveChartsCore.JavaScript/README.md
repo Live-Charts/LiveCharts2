@@ -146,8 +146,9 @@ with these differences:
 
 ## How it works
 
-A chart is a number in the `.wasm`, and [Charts.cs](Charts.cs) has the functions that use it. [Page.cs](Page.cs) has what LiveCharts asks
-to the page: a frame, the size of a text, or to call a function. The code of the charts is the same as in the other platforms, the
+A chart is a number in the `.wasm`. [Exports.cs](Exports.cs) has the functions that a page can call, and [Host.cs](Host.cs) has what
+LiveCharts asks to the page: a frame, the size of a text, or to call a function. They are only the door, what the functions do is in
+[_Shared.Exports](../_Shared.Exports), and it does not depend on JavaScript. The code of the charts is the same as in the other platforms, the
 animations, the tooltips and the zoom use the timers of .NET.
 
 The world map is not in the `.wasm`, it is `world.geojson`, next to it. [maps.js](js/maps.js) downloads it, once, when a chart is a map
@@ -157,7 +158,7 @@ without an `activeMap`.
 but they are for any program and they are larger, a page does not need them. `wasm.js` follows the internal rules of a version of
 NetWasm: when the version changes in the project, run all the tests.
 
-When JavaScript reads an object, it gets the number of the object of C# ([Objects.cs](Objects.cs)), and
+When JavaScript reads an object, it gets the number of the object of C# ([Objects.cs](../_Shared.Exports/Objects.cs)), and
 [objects.js](js/objects.js) asks for each property. C# only keeps the object while it is in the chart.
 
 ## Tests

@@ -29,7 +29,12 @@
     <NetWasmTypeNames>None</NetWasmTypeNames>
   </PropertyGroup>
 
-  <!-- the functions of Page.cs, the page gives them when it opens the .wasm -->
+  <!-- what the functions do, the same for all the languages -->
+  <ItemGroup>
+    <Compile Include="../_Shared.Exports/*.cs" LinkBase="Shared" />
+  </ItemGroup>
+
+  <!-- the functions of Host.cs, the page gives them when it opens the .wasm -->
   <ItemGroup>
     <NetWasmJavaScriptModule Include="livecharts" HostSupplied="true" />
   </ItemGroup>

@@ -20,13 +20,29 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-namespace LiveChartsCore.JavaScript;
+using LiveChartsCore.DrawCommands.Drawing;
+
+namespace LiveChartsCore.Exports;
 
 /// <summary>
-/// The dates of a chart have no time zone, JavaScript receives the milliseconds from 1970 to that date and hour, without any zone.
+/// The app measures the texts, with the same fonts that it draws.
 /// </summary>
-internal static class Dates
+internal sealed class HostTexts : ITextMeasurer
 {
-    /// <summary>Gets the milliseconds of a date.</summary>
-    public static double ToMilliseconds(DateTime date) => (double)(date.Ticks - DateTime.UnixEpoch.Ticks) / TimeSpan.TicksPerMillisecond;
+    /// <inheritdoc/>
+    public string DefaultFamily => field ??= Host.GetDefaultFamily();
+
+    /// <inheritdoc/>
+    public bool HasFamily(string family) => Host.HasFamily(family);
+
+    /// <inheritdoc/>
+    public FontMetrics GetMetrics(string family, int weight, int slant)
+    {
+        var m = Host.GetMetrics(family, weight, slant);
+        return new((float)m[0], (float)m[1], (float)m[2], (float)m[3]);
+    }
+
+    /// <inheritdoc/>
+    public int[] GetAdvances(string family, int weight, int slant, string text) =>
+        Host.GetAdvances(family, weight, slant, text);
 }

@@ -51,7 +51,7 @@ export class Functions {
     return number;
   }
 
-  // the functions that C# calls, see Page.cs
+  // the functions that C# calls, see Host.cs
 
   find = (chart, name) => {
     const functions = this.#charts.get(chart) ?? this.#loading;
