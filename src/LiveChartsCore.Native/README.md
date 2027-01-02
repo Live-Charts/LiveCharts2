@@ -45,6 +45,9 @@ hashes: when the tag of a version is pushed, as the NuGet packages, or from the 
 **One thread.** The app uses the library from one thread, the one of its user interface, and its functions are called there. The timers
 of LiveCharts run in other threads; when they need the app they call `wake`, and the app calls `lvc_run_pending` in its thread.
 
+**Stop.** When the functions of the app stop to exist but the process continues, as a hot restart does, call `lvc_stop` before, or a timer
+calls a function that is not there. The app can start again with `lvc_init`, the charts of before are unloaded.
+
 **Cultures.** The library does not have the cultures of the system, as the `.wasm`. An app gives the names of the months and the format of
 the numbers in the `culture` of the JSON, or functions.
 
