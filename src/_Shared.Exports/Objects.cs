@@ -23,10 +23,10 @@
 using System.Runtime.CompilerServices;
 using LiveChartsCore.Kernel;
 
-namespace LiveChartsCore.JavaScript;
+namespace LiveChartsCore.Exports;
 
 /// <summary>
-/// The objects of C# that JavaScript knows, each one has a number there. JavaScript does not say when it does not need an object
+/// The objects of C# that the app knows, each one has a number there. The app does not say when it does not need an object
 /// anymore, so this never keeps one alive: an object lives while it is in its chart.
 /// </summary>
 internal static class Objects

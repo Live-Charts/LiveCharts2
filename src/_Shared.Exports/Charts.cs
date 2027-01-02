@@ -21,7 +21,6 @@
 // SOFTWARE.
 
 using System.Collections;
-using System.Runtime.InteropServices.JavaScript;
 using System.Text.Json;
 using LiveChartsCore.Drawing;
 using LiveChartsCore.DrawCommands;
@@ -32,46 +31,44 @@ using LiveChartsCore.Kernel;
 using LiveChartsCore.Kernel.Sketches;
 using LiveChartsCore.Measure;
 
-namespace LiveChartsCore.JavaScript;
+namespace LiveChartsCore.Exports;
 
 /// <summary>
-/// The functions of the .wasm. A chart is a number here, JavaScript can not have the object of C#.
+/// What the other languages can do with the charts. A chart is a number here, they can not have the object of C#.
 /// </summary>
-public static partial class Charts
+internal static class Charts
 {
     private static readonly Dictionary<int, JsonChart> s_charts = [];
     private static readonly CommandsWriter s_writer = new();
     private static int s_lastChart;
 
-    static Charts() => LiveChartsDrawCommands.Configure(config => config.UseDefaults(new PageTexts()));
+    static Charts() => LiveChartsDrawCommands.Configure(config => config.UseDefaults(new HostTexts()));
 
     /// <summary>Creates a chart.</summary>
     /// <param name="json">The JSON.</param>
     /// <returns>The number of the chart, 0 when it failed.</returns>
-    [JSExport]
     public static int Load(string json)
     {
         try
         {
             var id = ++s_lastChart;
-            var chart = JsonChart.Load(json, new PageFunctions(id).Find);
+            var chart = JsonChart.Load(json, new HostFunctions(id).Find);
 
             s_charts.Add(id, chart);
-            chart.View.CoreCanvas.Invalidated += _ => Page.RequestFrame(id);
+            chart.View.CoreCanvas.Invalidated += _ => Host.RequestFrame(id);
             chart.View.Load();
 
             return id;
         }
         catch (Exception e)
         {
-            Page.SetError(e.Message);
+            Host.SetError(e.Message);
             return 0;
         }
     }
 
-    /// <summary>The page removed the chart.</summary>
+    /// <summary>The app removed the chart.</summary>
     /// <param name="chart">The chart.</param>
-    [JSExport]
     public static void Unload(int chart)
     {
         if (s_charts.Remove(chart, out var removed)) removed.View.Unload();
@@ -80,7 +77,6 @@ public static partial class Charts
     /// <summary>Gets the number of an object of the chart, by its id.</summary>
     /// <param name="chart">The chart.</param>
     /// <param name="id">The id in the JSON, null for the chart.</param>
-    [JSExport]
     public static int GetObject(int chart, string? id) =>
         Try(() => Objects.GetId(id is null ? s_charts[chart].View : s_charts[chart].Get<object>(id)));
 
@@ -89,7 +85,6 @@ public static partial class Charts
     /// <param name="target">The object of the operations without a "target".</param>
     /// <param name="operations">The operations, in JSON.</param>
     /// <returns>The value of the last "get", in JSON.</returns>
-    [JSExport]
     public static string? Apply(int chart, int target, string operations) =>
         Try(() => s_charts[chart].Apply(operations, Objects.Get(target)));
 
@@ -98,7 +93,6 @@ public static partial class Charts
     /// <param name="target">The object.</param>
     /// <param name="name">The name of the property.</param>
     /// <param name="value">The value, in JSON.</param>
-    [JSExport]
     public static void Write(int chart, int target, string name, string value) =>
         Try(() =>
         {
@@ -115,7 +109,6 @@ public static partial class Charts
     /// A value in JSON, "#5" for an object of the chart, "5{...}" for an object that is data, or "*3" for a list with 3 items; 5 is
     /// the number of the object.
     /// </returns>
-    [JSExport]
     public static string? Read(int chart, int target, string name, int index) =>
         Try(() => s_charts[chart].Read(reader =>
         {
@@ -155,7 +148,6 @@ public static partial class Charts
     /// <param name="isLabel">True for its label.</param>
     /// <param name="name">The name of the state.</param>
     /// <param name="isOn">False to turn it off.</param>
-    [JSExport]
     public static void SetState(int chart, int point, bool isLabel, string name, bool isOn) =>
         Change(chart, () =>
         {
@@ -172,9 +164,8 @@ public static partial class Charts
     /// <param name="properties">The names of the properties, "x,y", all of them when it is empty.</param>
     /// <param name="duration">The milliseconds, negative when it does not move.</param>
     /// <param name="easing">The name of an easing of LiveCharts, null when it is a function.</param>
-    /// <param name="function">The number of the function of the page.</param>
+    /// <param name="function">The number of the function of the app.</param>
     /// <param name="repeatTimes">See <see cref="Animation.RepeatTimes"/>.</param>
-    [JSExport]
     public static void SetTransition(
         int chart, int target, string properties, double duration, string? easing, int function, int repeatTimes) =>
         Change(chart, () =>
@@ -192,7 +183,7 @@ public static partial class Charts
 
             Func<float, float> GetEasing()
             {
-                if (easing is null) return progress => (float)Page.CallEasing(function, progress);
+                if (easing is null) return progress => (float)Host.CallEasing(function, progress);
                 using var name = JsonDocument.Parse($"\"{JsonEncodedText.Encode(easing)}\"");
                 return s_charts[chart].Read(reader => reader.ReadEasing(name.RootElement));
             }
@@ -200,14 +191,12 @@ public static partial class Charts
 
     /// <summary>Gets the points in a place of the chart.</summary>
     /// <returns>The numbers of the points.</returns>
-    [JSExport]
     public static int[]? GetPointsAt(int chart, float x, float y, string strategy, string findPointFor) =>
         Try(() => Objects.GetIds(((IChartView)s_charts[chart].View).GetPointsAt(
             new(x, y), Enum.Parse<FindingStrategy>(strategy, true), Enum.Parse<FindPointFor>(findPointFor, true))));
 
     /// <summary>Gets the values of the axes in a place of the chart.</summary>
     /// <returns>The two values in JSON, a date axis has dates.</returns>
-    [JSExport]
     public static string? ScalePixelsToData(int chart, double x, double y, int xAxisIndex, int yAxisIndex) =>
         Try(() => s_charts[chart].Read(reader =>
         {
@@ -231,7 +220,6 @@ public static partial class Charts
         }));
 
     /// <summary>Gets the place of two values of the axes.</summary>
-    [JSExport]
     public static double[]? ScaleDataToPixels(int chart, double x, double y, int xAxisIndex, int yAxisIndex) =>
         Try(() =>
         {
@@ -245,7 +233,6 @@ public static partial class Charts
 
     /// <summary>Shares some axes, they can be in different charts, see <see cref="SharedAxes.Set"/>.</summary>
     /// <param name="axes">The numbers of the axes.</param>
-    [JSExport]
     public static void SetSharedAxes(int[] axes) =>
         Try(() =>
         {
@@ -255,7 +242,6 @@ public static partial class Charts
         });
 
     /// <summary>Turns a globe, see <see cref="GeoMapChart.RotateTo"/>.</summary>
-    [JSExport]
     public static void RotateTo(int chart, double longitude, double latitude, int durationMs) =>
         Change(chart, () =>
         {
@@ -265,43 +251,34 @@ public static partial class Charts
 
     /// <summary>Gets the drawing commands of a chart.</summary>
     /// <param name="chart">The chart.</param>
-    /// <returns>The frame, null when the last one is still valid.</returns>
-    [JSExport]
-    public static float[]? GetFrame(int chart) =>
-        s_charts[chart].View.DrawFrame(s_writer) ? s_writer.Frame.ToArray() : null;
+    /// <returns>The frame until the next call, empty when the last one is still valid.</returns>
+    public static ReadOnlySpan<float> GetFrame(int chart) =>
+        s_charts[chart].View.DrawFrame(s_writer) ? s_writer.Frame : default;
 
     /// <summary>The chart changed its size.</summary>
-    [JSExport]
     public static void Resize(int chart, float width, float height) => s_charts[chart].View.Resize(width, height);
 
     /// <summary>The pointer moved.</summary>
-    [JSExport]
     public static void PointerMove(int chart, float x, float y) => s_charts[chart].View.PointerMove(x, y);
 
     /// <summary>A button, or a finger, was pressed.</summary>
-    [JSExport]
     public static void PointerDown(int chart, float x, float y, bool isSecondary) =>
         s_charts[chart].View.PointerDown(x, y, isSecondary);
 
     /// <summary>The button, or the finger, was released.</summary>
-    [JSExport]
     public static void PointerUp(int chart, float x, float y, bool isSecondary) =>
         s_charts[chart].View.PointerUp(x, y, isSecondary);
 
     /// <summary>The pointer is out of the chart.</summary>
-    [JSExport]
     public static void PointerLeave(int chart) => s_charts[chart].View.PointerLeave();
 
     /// <summary>The wheel moved, a negative delta zooms in. It is false when the chart did not use it.</summary>
-    [JSExport]
     public static bool Wheel(int chart, float x, float y, float delta) => s_charts[chart].View.Wheel(x, y, delta);
 
-    /// <summary>Gets whether the fingers zoom or pan the chart, otherwise they can scroll the page.</summary>
-    [JSExport]
+    /// <summary>Gets whether the fingers zoom or pan the chart, otherwise the app can scroll with them.</summary>
     public static bool UsesTouch(int chart) => s_charts[chart].View.UsesTouch;
 
     /// <summary>Two fingers moved, a scale greater than 1 zooms in.</summary>
-    [JSExport]
     public static void Pinch(int chart, float x, float y, float scale) => s_charts[chart].View.Pinch(x, y, scale);
 
     private static ICartesianChartView GetCartesian(int chart) =>
@@ -331,7 +308,7 @@ public static partial class Charts
         }
         catch (Exception e)
         {
-            Page.SetError(e.Message);
+            Host.SetError(e.Message);
             return default;
         }
     }

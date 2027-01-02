@@ -31,13 +31,13 @@ using LiveChartsCore.Kernel.Sketches;
 using LiveChartsCore.Painting;
 using LiveChartsCore.VisualElements;
 
-namespace LiveChartsCore.JavaScript;
+namespace LiveChartsCore.Exports;
 
 /// <summary>
-/// Creates the delegates of C# that call the functions of the page. A function that fails returns nothing, the page prints its error.
+/// Creates the delegates of C# that call the functions of the app. A function that fails returns nothing, the app prints its error.
 /// </summary>
 /// <param name="chart">The number of the chart.</param>
-internal sealed class PageFunctions(int chart)
+internal sealed class HostFunctions(int chart)
 {
     private static readonly int[] s_noObjects = [];
     private static readonly double[] s_noNumbers = [];
@@ -48,19 +48,19 @@ internal sealed class PageFunctions(int chart)
     /// <param name="type">The type of the delegate.</param>
     public Delegate? Find(JsonReader reader, string name, Type type)
     {
-        var f = Page.FindFunction(chart, name);
+        var f = Host.FindFunction(chart, name);
         if (f == 0) throw reader.Error($"there is no \"{name}\" in the functions of the chart");
 
         if (type == typeof(Func<double, string>)) return (double value) => GetText(f, FunctionKind.Number, value);
         if (type == typeof(Func<DateTime, string>)) return (DateTime value) => GetText(f, FunctionKind.Date, Dates.ToMilliseconds(value));
         if (type == typeof(Func<TimeSpan, string>)) return (TimeSpan value) => GetText(f, FunctionKind.Number, value.TotalMilliseconds);
-        if (type == typeof(Func<float, float>)) return (float progress) => (float)Page.CallEasing(f, progress);
+        if (type == typeof(Func<float, float>)) return (float progress) => (float)Host.CallEasing(f, progress);
         if (type == typeof(Func<GeoTooltipValue, string>))
             return (GeoTooltipValue value) =>
-                Page.Call(f, (int)FunctionKind.LandValue, [value.Value], [Objects.GetId(value.Series)]) ?? string.Empty;
+                Host.Call(f, (int)FunctionKind.LandValue, [value.Value], [Objects.GetId(value.Series)]) ?? string.Empty;
 
         if (type == typeof(Func<SpecModel, int, Coordinate>))
-            return (object? model, int index) => GetCoordinate(Page.CallMapping(f, reader.ToJson(model, markDates: true), index));
+            return (object? model, int index) => GetCoordinate(Host.CallMapping(f, reader.ToJson(model, markDates: true), index));
 
         if (type == typeof(Func<ChartPoint, Paint>)) return (ChartPoint point) => GetPaint(reader, Call(f, point));
         if (type == typeof(Func<IEnumerable<ChartPoint>, Paint>)) return (IEnumerable<ChartPoint> points) => GetPaint(reader, Call(f, points));
@@ -90,7 +90,7 @@ internal sealed class PageFunctions(int chart)
         if (type == typeof(Func<SankeyNode, LvcColor>)) return (SankeyNode node) => GetColor(reader, Call(f, node));
         if (type == typeof(Func<SankeyLink<SankeyNode>, LvcColor>))
             return (SankeyLink<SankeyNode> link) => GetColor(
-                reader, Page.Call(f, (int)FunctionKind.Link, [link.Weight], [Objects.GetId(link.Source), Objects.GetId(link.Target)]));
+                reader, Host.Call(f, (int)FunctionKind.Link, [link.Weight], [Objects.GetId(link.Source), Objects.GetId(link.Target)]));
 
         // a function of a point is also a function of any of its generic types
         if (type.IsAssignableFrom(typeof(Func<ChartPoint, string>))) return (ChartPoint point) => Call(f, point) ?? string.Empty;
@@ -100,31 +100,31 @@ internal sealed class PageFunctions(int chart)
     }
 
     private static string GetText(int f, FunctionKind kind, double value) =>
-        Page.Call(f, (int)kind, [value], s_noObjects) ?? string.Empty;
+        Host.Call(f, (int)kind, [value], s_noObjects) ?? string.Empty;
 
     private static string? Call(int f, ChartPoint point)
     {
         // the point of a null value is empty, there is nothing to show
         if (point.Context.Series is null && point.Context.DataSource is null) return null;
 
-        var result = Page.Call(f, (int)FunctionKind.Point, s_noNumbers, [Objects.GetId(point)]);
-        GC.KeepAlive(point); // the page uses it, and it only has its number
+        var result = Host.Call(f, (int)FunctionKind.Point, s_noNumbers, [Objects.GetId(point)]);
+        GC.KeepAlive(point); // the app uses it, and it only has its number
         return result;
     }
 
     private static string? Call(int f, IEnumerable<ChartPoint> points)
     {
         ChartPoint[] all = [.. points];
-        var result = Page.Call(f, (int)FunctionKind.Points, s_noNumbers, Objects.GetIds(all));
+        var result = Host.Call(f, (int)FunctionKind.Points, s_noNumbers, Objects.GetIds(all));
         GC.KeepAlive(all);
         return result;
     }
 
     private static string? Call(int f, SankeyNode node) =>
-        Page.Call(f, (int)FunctionKind.Node, s_noNumbers, [Objects.GetId(node)]);
+        Host.Call(f, (int)FunctionKind.Node, s_noNumbers, [Objects.GetId(node)]);
 
     private static void Call(int f, FunctionKind kind, double[] numbers, int[] objects) =>
-        _ = Page.Call(f, (int)kind, numbers, objects);
+        _ = Host.Call(f, (int)kind, numbers, objects);
 
     // a color, or a paint in JSON
     private static Paint? GetPaint(JsonReader reader, string? paint)

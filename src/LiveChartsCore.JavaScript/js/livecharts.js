@@ -22,7 +22,7 @@ let lastError = null;
 function openWasm() {
   const texts = new Texts();
 
-  // Page.cs
+  // Host.cs
   const page = {
     requestFrame: chart => charts.get(chart)?.view?.requestFrame(),
     setError: message => { lastError = message; },

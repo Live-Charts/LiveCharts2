@@ -22,12 +22,12 @@
 
 using System.Runtime.InteropServices.JavaScript;
 
-namespace LiveChartsCore.JavaScript;
+namespace LiveChartsCore.Exports;
 
 /// <summary>
 /// What LiveCharts asks to the page, the functions of the "livecharts" module that the page gives when it opens the .wasm.
 /// </summary>
-internal static partial class Page
+internal static partial class Host
 {
     /// <summary>A chart changed, the page must ask for its frame when the screen refreshes.</summary>
     [JSImport("requestFrame", "livecharts")]

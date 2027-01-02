@@ -15,9 +15,9 @@ const EXPORTS = ['Apply', 'GetFrame', 'GetObject', 'GetPointsAt', 'Load', 'Pinch
 
 /**
  * Opens the .wasm.
- * @param page The functions of Page.cs.
+ * @param page The functions of Host.cs.
  * @param file The address of the file.
- * @returns The functions of Charts.cs.
+ * @returns The functions of Exports.cs.
  */
 export async function open(page, file = new URL('./LiveCharts.wasm', import.meta.url)) {
   let wasm, memory;
