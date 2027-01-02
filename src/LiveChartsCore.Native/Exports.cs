@@ -31,13 +31,18 @@ namespace LiveChartsCore.Native;
 /// </summary>
 internal static unsafe class Exports
 {
-    /// <summary>The first call, in the thread that will use the library.</summary>
+    /// <summary>The first call, in the thread that will use the library. An app that starts again does not have the charts of before.</summary>
     [UnmanagedCallersOnly(EntryPoint = "lvc_init")]
     public static void Init(HostCalls* host)
     {
-        AppThread.SetCurrent();
         Host.Use(*host);
+        AppThread.Start();
+        Try(Charts.UnloadAll);
     }
+
+    /// <summary>The functions of the app will not exist, the library does not call them again until the next <see cref="Init"/>.</summary>
+    [UnmanagedCallersOnly(EntryPoint = "lvc_stop")]
+    public static void Stop() => AppThread.Stop();
 
     /// <summary>Runs what the timers of LiveCharts need in the thread of the app, after <see cref="Host.Wake"/>.</summary>
     [UnmanagedCallersOnly(EntryPoint = "lvc_run_pending")]
