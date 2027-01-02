@@ -19,7 +19,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="JsonTests" />
-    <!-- LiveChartsCore.JavaScript -->
+    <!-- LiveChartsCore.JavaScript and LiveChartsCore.Native -->
     <InternalsVisibleTo Include="LiveCharts" />
   </ItemGroup>
 

@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+  LiveCharts for the apps of other languages: this project is compiled to a native library (.dll, .so or .dylib), an app
+  that can call C loads a chart from a JSON and draws its commands. The app does not need .NET.
+
+  dotnet publish -c Release -o out
+
+  It is not in the solutions, and it is not published.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>LiveCharts</AssemblyName>
+    <RootNamespace>LiveChartsCore.Native</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <PublishAot>true</PublishAot>
+    <NativeLib>Shared</NativeLib>
+    <!-- the system that compiles, -r is for another one -->
+    <UseCurrentRuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">true</UseCurrentRuntimeIdentifier>
+    <!-- the app gives the culture in the JSON, so the library does not need the ICU of the system -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <!-- what the functions do, the same for all the languages -->
+  <ItemGroup>
+    <Compile Include="../_Shared.Exports/*.cs" LinkBase="Shared" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../LiveChartsCore.Json/LiveChartsCore.Json.csproj" />
+    <Content Include="livecharts.h" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

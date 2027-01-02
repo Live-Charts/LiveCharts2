@@ -30,13 +30,14 @@ using LiveChartsCore.Json;
 using LiveChartsCore.Kernel;
 using LiveChartsCore.Kernel.Sketches;
 using LiveChartsCore.Measure;
+using LiveChartsGeneratedCode;
 
 namespace LiveChartsCore.Exports;
 
 /// <summary>
 /// What the other languages can do with the charts. A chart is a number here, they can not have the object of C#.
 /// </summary>
-internal static class Charts
+internal static partial class Charts
 {
     private static readonly Dictionary<int, JsonChart> s_charts = [];
     private static readonly CommandsWriter s_writer = new();
@@ -56,6 +57,7 @@ internal static class Charts
 
             s_charts.Add(id, chart);
             chart.View.CoreCanvas.Invalidated += _ => Host.RequestFrame(id);
+            OnLoading(chart.View);
             chart.View.Load();
 
             return id;
@@ -280,6 +282,9 @@ internal static class Charts
 
     /// <summary>Two fingers moved, a scale greater than 1 zooms in.</summary>
     public static void Pinch(int chart, float x, float y, float scale) => s_charts[chart].View.Pinch(x, y, scale);
+
+    /// <summary>A project can prepare the chart for its platform.</summary>
+    static partial void OnLoading(SourceGenDrawnView view);
 
     private static ICartesianChartView GetCartesian(int chart) =>
         s_charts[chart].View as ICartesianChartView ?? throw new InvalidOperationException("this chart has no axes");
