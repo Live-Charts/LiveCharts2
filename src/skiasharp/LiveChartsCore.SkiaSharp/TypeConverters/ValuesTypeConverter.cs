@@ -51,6 +51,7 @@ public class ValuesTypeConverter : TypeConverter
     {
         return value is not string str
             ? base.ConvertFrom(context, culture, value)
-            : Array.ConvertAll(str.Split(','), x => double.TryParse(x, out var parsed) ? parsed : 0d);
+            : Array.ConvertAll(str.Split(','), x =>
+                double.TryParse(x, NumberStyles.Float | NumberStyles.AllowThousands, culture, out var parsed) ? parsed : 0d);
     }
 }
